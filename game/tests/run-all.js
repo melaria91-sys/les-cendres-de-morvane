@@ -1,0 +1,10 @@
+'use strict';
+/* Lance les tests automatiques (caractéristiques + migration, formules, équipement et combat (étape H), affichage, carte et identité de l'île, exploration et découverte des lieux, expédition et tutoriel, sprites, artisanat et métiers, sauvegardes, IA de déplacement des ennemis, interrupteur graphique, références de la refonte graphique) : node tests/run-all.js [racine] [--sim]
+   --sim ajoute les simulations d'équilibrage (plus longues : plusieurs minutes). Prérequis de test : Node ^22.22.2 || ^24.15.0 || >=26.0.0 et jsdom 30 (npm ci, ou NODE_PATH). */
+const {spawnSync}=require('child_process'),path=require('path');
+require('./env-check.js').loadJsdom();   /* contrôle préalable unique : s'arrête ici avec la cause exacte si Node / jsdom ne conviennent pas */
+const root=path.resolve(process.argv[2]&&!process.argv[2].startsWith('--')?process.argv[2]:path.join(__dirname,'..')),sim=process.argv.includes('--sim');
+const only=(process.argv.find(a=>a.startsWith('--only='))||'').slice(7);
+const jobs=[['stats.test.js'],['formulas.test.js'],['equip.test.js'],['ui.test.js'],['map.test.js'],['atlas.test.js'],['discovery.test.js'],['travel.test.js'],['expedition.test.js'],['resume.test.js'],['encounter.test.js'],['tutorial.test.js'],['sprites.test.js'],['craft.test.js'],['foundations.test.js'],['cultivateur.test.js'],['specialisations.test.js'],['recolte.test.js'],['save.test.js'],['save-io.test.js'],['enemy-ai.test.js'],['rendu.test.js'],['reference.test.js']].concat(sim?[['progression.js',root,'6',{ODO:'1'}],['balance.js',root,'40'],['balance.js',root,'40','--gear'],['dungeon.js',root,'20']]:[]).filter(j=>!only||j[0].includes(only));
+let bad=0;for(const[f,...a]of jobs){const env=a.find(x=>x&&typeof x=='object'),args=a.filter(x=>typeof x=='string');console.log('\n=== '+f+(args.includes('--gear')?' --gear':'')+' ===');const r=spawnSync(process.execPath,[path.join(__dirname,f),...(args.length?args:[root])],{stdio:'inherit',env:{...process.env,MORVANE_ENV_CHECKED:'1',...(env||{})}});if(r.status)bad++}
+console.log(bad?`\n✘ ${bad} suite(s) en échec`:'\n✔ toutes les suites réussies');process.exit(bad?1:0);

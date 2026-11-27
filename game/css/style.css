@@ -1,0 +1,477 @@
+:root{--bg:#100e12;--pn:#1b161c;--ln:#3b2e34;--tx:#d8cdb6;--mu:#8c8170;--rd:#9b2226;--au:#a8895a;--bl:#34507a;--gr:#5d7a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0;padding:0}
+html,body{height:100%;background:var(--bg)}
+body{color:var(--tx);font:15px/1.4 Georgia,serif;max-width:480px;margin:auto;display:flex;flex-direction:column;gap:6px;padding:6px 8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1,h2,b,button{font-family:Cinzel,Georgia,serif}
+#top{display:flex;justify-content:space-between;align-items:baseline;color:var(--au)}
+#ck{color:var(--mu);font-size:13px}
+.bar{position:relative;height:16px;background:#0a080b;border:1px solid var(--ln);margin-top:3px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--rd);transition:width .3s}
+.bar.m i{background:var(--bl)}.bar.x i{background:var(--au)}
+.bar span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:14px}
+canvas{align-self:center;border:1px solid var(--ln);touch-action:none}
+#lg{min-height:40px;font-style:italic;color:var(--mu);font-size:14px}
+#ct{display:flex;justify-content:space-between;align-items:center}
+#dp{display:grid;grid-template:44px 44px/44px 44px 44px;gap:3px;grid-template-areas:". u ." "l d r"}
+button{background:var(--pn);color:var(--tx);border:1px solid var(--ln);font-size:15px;padding:0;border-radius:3px}
+button:active{background:var(--rd)}
+button:focus-visible{outline:2px solid var(--au)}
+#ac{display:flex;flex-direction:column;gap:6px}
+#ac button{height:44px;padding:0 16px}
+nav{display:flex;gap:6px;margin-top:auto}
+nav button{flex:1;height:46px;position:relative;z-index:6;font-size:13px}
+nav button.on{border-color:var(--au);color:var(--au)}
+#sh{position:fixed;top:env(safe-area-inset-top,0px);bottom:calc(58px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--pn);border:1px solid var(--ln);padding:14px;overflow:auto;z-index:5;display:none}
+#sh h2{color:var(--au);font-size:18px;margin-bottom:10px}
+.sl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.it{aspect-ratio:1;border:1px solid var(--ln);background:#0e0b0f;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;position:relative;text-align:center}
+.it small{font-size:10px;line-height:1.1;color:var(--mu)}.it em{position:absolute;right:3px;bottom:1px;font-size:11px;font-style:normal;color:var(--au)}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--ln)}
+.row span:first-child{color:var(--mu)}
+.q{padding:9px 0;border-bottom:1px solid var(--ln)}.q b{color:var(--tx)}.q.ok b{color:var(--gr);text-decoration:line-through}
+.q p{color:var(--mu);font-size:13px}
+#cs{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px;max-width:480px;margin:auto;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+#cs h1{font-size:30px;color:var(--rd);line-height:1.1}
+#cs p{color:var(--mu);margin-bottom:6px}
+.cls{text-align:left;padding:14px;font-family:Georgia,serif}
+.cls b{display:block;font-size:19px;color:var(--au);margin-bottom:4px}
+.cls span{color:var(--mu);font-size:13px}
+
+#cst i{font-style:normal;padding:2px 8px;border:1px solid var(--ln);background:var(--pn)}
+.sl.eq{grid-template-columns:repeat(3,1fr)}
+.it{cursor:pointer}.it.sel{outline:2px solid var(--au)}.it small{max-width:100%;overflow:hidden}
+.lk{opacity:.45}
+.det{margin-top:12px;padding:10px;border:1px solid var(--ln);background:#0e0b0f}.det p{color:var(--mu);font-size:13px}
+.det button{margin-top:8px;height:40px;width:100%}
+#tv{display:none;align-items:center;gap:8px;font-size:13px;color:var(--au)}
+.tb{flex:1;height:10px;background:#0a080b;border:1px solid var(--ln)}.tb i{display:block;height:100%;width:0;background:var(--au)}
+#tv button{height:30px;padding:0 10px;font-size:12px}
+#zn{position:fixed;inset:0;background:rgba(5,3,8,.78);z-index:7;display:none;align-items:flex-end;justify-content:center}
+#znc{width:100%;max-width:480px;max-height:85%;overflow:auto;background:var(--pn);border:1px solid var(--au);padding:16px;margin-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#znc h2{color:var(--au);font-size:19px;margin-bottom:8px}#znd p{margin-bottom:8px}#znd .hl{color:var(--au)}#znd .bad{color:#c75a5a}
+#zno{display:flex;flex-direction:column;gap:6px;margin-top:10px}#zno button{height:46px;text-align:left;padding:0 14px}
+
+/* ===== Interface v2 ===== */
+body{gap:8px;padding:8px 10px 0}
+button{border-radius:8px}
+#hd{display:flex;align-items:center;gap:10px;background:linear-gradient(#241c25,#171219);border:1px solid var(--ln);border-radius:12px;padding:8px 10px}
+#av{position:relative;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--au);background:#1b0f12;display:flex;align-items:center;justify-content:center;font-size:24px}
+#av small{position:absolute;right:-5px;bottom:-4px;background:var(--rd);color:#fff;border-radius:9px;min-width:18px;height:18px;font:700 11px/18px Cinzel,serif;text-align:center}
+#hs{flex:1;min-width:0}#hs b{font-size:14px;color:var(--au)}
+#hs .bar{height:15px;margin-top:3px;border-radius:8px;overflow:hidden}
+#hs .bar.x{height:5px}.bar.x span{display:none}
+#hr{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:12px;color:var(--mu)}
+.ib{width:32px;height:28px;font-size:14px;margin-left:4px}
+#mp{position:relative;align-self:center;border-radius:14px;overflow:hidden;border:1px solid var(--au);box-shadow:0 0 22px rgba(0,0,0,.65)}
+#mp canvas{display:block;border:0}
+#loc{position:absolute;left:6px;top:6px;background:rgba(10,8,12,.6);border:1px solid var(--ln);border-radius:8px;padding:3px 9px;pointer-events:none}
+#loc b{display:block;color:var(--au);font-size:14px}#loc span{color:var(--mu);font-size:11px}
+#inf{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:9px 12px;min-height:48px}
+#lg{min-height:20px;font-size:14px;color:var(--tx)}
+#tv{margin-top:8px}
+#ac{display:flex;flex-direction:row;gap:8px}#ac button{flex:1;height:46px;border-radius:12px;font-size:15px;border-color:var(--au);background:linear-gradient(#2a2029,#1b161c);padding:0 8px}
+nav{gap:4px}
+nav button{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;border-radius:12px;background:transparent;border-color:transparent;color:var(--mu)}
+nav button i{font-style:normal;font-size:22px}
+nav button.on{background:var(--pn);border-color:var(--au);color:var(--au)}
+#sh{bottom:calc(66px + env(safe-area-inset-bottom,0px));border-radius:0 0 14px 14px;padding-top:16px}
+#sh .x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;font-size:14px}
+#sh h2{margin-bottom:12px}
+#wm{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#14101a}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mu);margin-top:10px}
+.hint{font-size:12px;color:var(--au);margin-top:6px}
+.it,.det,.q{border-radius:8px}
+#znc{border-radius:16px 16px 0 0}
+
+/* ===== Interface v3 : la carte occupe tout l'espace libre ===== */
+#mw{position:relative;flex:1;min-height:200px}
+#mp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#inf{min-height:100px}
+
+/* ===== Interface v4 : progression de marche sur la carte ===== */
+#tv{position:absolute;left:8px;right:8px;bottom:8px;margin:0;background:rgba(10,8,12,.85);border:1px solid var(--au);border-radius:10px;padding:6px 10px}
+#inf{min-height:48px}
+
+/* ===== Météo ===== */
+#loc span{display:inline}#loc span+span{margin-left:8px}
+#mp.hit{animation:hit .55s ease-out}
+@keyframes hit{0%{box-shadow:inset 0 0 40px 10px rgba(210,40,40,.85)}100%{box-shadow:inset 0 0 0 0 rgba(210,40,40,0)}}
+
+/* ===== Combat v2 : décor isométrique, cartes de sorts, fiche d'info, résultats ===== */
+#cb{position:fixed;inset:0;max-width:480px;margin:auto;background:#0b090d;z-index:8;display:none;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#ctop{display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:50px;background:linear-gradient(#211923,#130f15);border-bottom:1px solid #4a3a30}
+#crd{display:flex;flex-direction:column;line-height:1.15;min-width:100px}
+#crn{font:700 16px Cinzel,Georgia,serif;color:#d9b46a}
+#cph{font-size:12px;color:var(--mu)}#cph.foe{color:#e0604f}
+#cz{font-size:12px;color:var(--mu);white-space:nowrap}
+#ctr{margin-left:auto;display:flex;gap:8px}
+.tk{position:relative;width:40px;height:42px;padding:0;border:1px solid var(--ln);border-radius:10px;background:#160f14;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center}
+.tk i{font-style:normal;margin-bottom:3px}
+.tk small{position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;border-radius:9px;background:#6e1a20;border:1px solid #c0392b;color:#f3e3c3;font:700 10px/15px Cinzel,serif;text-align:center}
+.tk u{position:absolute;left:5px;right:5px;bottom:3px;height:4px;border-radius:2px;background:#07050a;overflow:hidden;text-decoration:none}
+.tk s{display:block;height:100%;background:#c0392b;transition:width .3s;text-decoration:none}
+.tk.on{border-color:#d9b46a;box-shadow:0 0 9px rgba(217,180,106,.55)}.tk.act{border-color:#e0604f}.tk.dead{opacity:.3;filter:grayscale(1)}
+#cvw{position:relative;flex:1;min-height:0}
+#cc{position:absolute;inset:0;display:block;border:0;touch-action:none}
+#cin{position:absolute;left:8px;right:8px;top:8px;pointer-events:none;opacity:0;transform:translateY(-5px);transition:opacity .18s,transform .18s}
+#cin.on{opacity:1;transform:none}
+#cin .ic,#cin .ih{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid #5a4630;background:rgba(14,10,16,.86);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#cin .foe{border-color:#7c2a2a}
+#cin .ic>i{font-style:normal;font-size:30px;line-height:1}
+#cin b{font-size:14px;color:#d9b46a}#cin .foe b{color:#e8806c}
+#cin small{font-size:12px;color:var(--mu);margin-left:6px}
+#cin p{font-size:12px;line-height:1.3;color:var(--tx);margin:1px 0 4px;opacity:.85}
+#cin .ch{display:flex;flex-wrap:wrap;gap:4px}
+#cin .ch span{font-size:11px;padding:1px 8px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+#cin .ih{font-size:13px;justify-content:center;text-align:center}#cin .warn{border-color:#9b2226;color:#f0b0a0}
+#cpn{display:flex;flex-direction:column;gap:8px;padding:8px 10px 8px;background:linear-gradient(#150f16,#0e0a10);border-top:1px solid #3b2e34}
+#chr{display:flex;align-items:center;gap:10px}
+#chav{position:relative;width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--au);background:#1b0f12;display:flex;align-items:center;justify-content:center;font-size:23px}
+#chav small{position:absolute;right:-5px;bottom:-4px;background:var(--rd);color:#fff;border-radius:9px;min-width:18px;height:18px;font:700 11px/18px Cinzel,serif;text-align:center}
+#chs{flex:1;min-width:0}
+#chb{position:relative;height:17px;background:#07050a;border:1px solid var(--ln);border-radius:9px;overflow:hidden}
+#chb u{position:absolute;inset:0 auto 0 0;background:rgba(255,232,200,.55);transition:width .9s .35s;text-decoration:none}
+#chb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#d04040,#8e1d22);transition:width .25s}
+#chb span{position:absolute;inset:0;text-align:center;font:700 11px/16px Cinzel,serif;color:#fff;text-shadow:0 1px 2px #000}
+#cpp{display:flex;align-items:center;gap:5px;margin-top:6px;font:700 11px Cinzel,serif;color:var(--mu)}
+#cpp b{margin:0 2px 0 8px}#cpp b:first-child{margin-left:0}
+#cpp s{width:13px;height:13px;border-radius:50%;background:#1a1318;border:1px solid #3b2e34;display:inline-block;text-decoration:none;transition:background .2s,box-shadow .2s}
+#cpp s.a.on{background:radial-gradient(circle at 35% 30%,#ffe08a,#c98a1c);border-color:#e0a84a;box-shadow:0 0 6px rgba(224,168,74,.65)}
+#cpp s.m.on{background:radial-gradient(circle at 35% 30%,#c4e8ff,#3b86c9);border-color:#5aa0d8;box-shadow:0 0 6px rgba(90,160,216,.65)}
+#act{display:flex;gap:6px}
+#spl{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;padding:4px 0 2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#spl::-webkit-scrollbar{display:none}
+#spl .sc{flex:0 0 80px;scroll-snap-align:start}
+#act>.end{flex:0 0 78px}
+.cdb{display:none;position:absolute;inset:0;border-radius:12px;background:rgba(8,5,9,.72);align-items:center;justify-content:center;font:700 15px Cinzel,serif;color:#ffd890;text-decoration:none}
+.sc{position:relative;height:78px;padding:6px 3px 4px;border-radius:12px;border:1px solid #5a4630;background:linear-gradient(#2a2029,#17121a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--tx);transition:transform .12s,box-shadow .12s,border-color .12s}
+.sc i{font-style:normal;font-size:26px;line-height:1.1}
+.sc b{font-size:11px;line-height:1.1;text-align:center}
+.sc span{font-size:10px;color:var(--mu);font-style:italic;line-height:1.1;text-align:center}
+.sc em{position:absolute;right:5px;top:4px;min-width:18px;height:18px;border-radius:9px;background:radial-gradient(circle at 35% 30%,#ffe08a,#b97a14);color:#2a1a04;font:700 11px/18px Cinzel,serif;text-align:center;font-style:normal}
+.sc.on{border-color:#e0a84a;background:linear-gradient(#3a2428,#1d1318);box-shadow:0 0 14px rgba(210,60,55,.55),inset 0 0 12px rgba(224,168,74,.22);transform:translateY(-3px)}
+.sc:disabled{opacity:.4}.sc.lock{border-style:dashed;opacity:.5}
+.sc.end{border-color:var(--rd);background:linear-gradient(#3a1a1d,#1c0f12)}
+#cl{height:52px;overflow:auto;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.28);font-size:12.5px;line-height:1.35;color:var(--mu)}
+#cl div{margin-bottom:2px}#cl b{color:var(--au)}
+@media(max-height:660px){#cl{display:none}}
+@media(max-width:440px){#cz{display:none}}
+#cres{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:rgba(6,4,8,.76)}
+#cres.on{display:flex;animation:crf .4s ease-out}
+@keyframes crf{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+#crc{width:100%;max-height:72%;overflow:auto;padding:18px 16px;border-radius:16px;border:1px solid #a8895a;background:linear-gradient(#221a24,#130f15);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#crc h2{display:flex;align-items:center;gap:12px;font-size:27px;color:#d9b46a;margin-bottom:12px}
+#crc h2::before,#crc h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#a8895a)}
+#crc h2::after{transform:scaleX(-1)}
+#crc p.rt{margin-bottom:8px}#crc .sm{font-size:13px;color:var(--mu);text-align:center;margin-top:8px}
+.xpr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.xpr b{font-size:20px;color:#ffe08a}.xpr span{font-size:13px;color:var(--mu)}
+.xpb{height:10px;border-radius:5px;background:#07050a;border:1px solid var(--ln);overflow:hidden}
+.xpb i{display:block;height:100%;background:linear-gradient(#e8c880,#a8895a);transition:width .8s ease-out}
+.lvu{margin-top:12px;padding:10px;border:1px solid #e0a84a;border-radius:12px;background:rgba(224,168,74,.09);text-align:center;font:700 21px Cinzel,serif;color:#ffe08a;animation:lvg 1.4s ease-in-out infinite alternate}
+.lvu small{display:block;font:12px Georgia,serif;color:var(--tx);margin-top:2px}.lvu p{font:14px Georgia,serif;color:#ffe08a;margin-top:4px}
+@keyframes lvg{from{box-shadow:0 0 6px rgba(224,168,74,.25)}to{box-shadow:0 0 18px rgba(224,168,74,.6)}}
+.lt{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}
+.lt span{padding:4px 11px;border:1px solid var(--ln);border-radius:999px;font-size:13px;background:#120e14}
+#cres.lose #crc{border-color:#7c1d22}#cres.lose h2{color:#e0604f}#cres.lose h2::before,#cres.lose h2::after{background:linear-gradient(90deg,transparent,#9b2226)}
+#cont{width:100%;max-width:340px;height:52px;font-size:17px;border-color:#a8895a;background:linear-gradient(#3a2b1c,#1f160d);color:#f0dcae;border-radius:14px}
+.tk small.hi{background:#3a1250;border-color:#d070ff;color:#f0d8ff}
+#cin .ch .wr{border-color:#d070ff;color:#f0d8ff;background:rgba(112,40,160,.25)}
+#cstt{margin-left:auto;display:flex;gap:4px}
+.stc{font-style:normal;font-size:12px;padding:0 6px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--tx);line-height:18px}
+#cin .tp{font-style:italic;color:#d9b46a;margin:3px 0 0}
+#ac button{font-size:14px;padding:0 4px}
+#znv{font-size:13px;color:var(--au);margin:-4px 0 8px}#znv:empty{display:none}
+#zno button small{display:block;font-size:12px;color:var(--mu);font-family:Georgia,serif;font-weight:400;margin-top:2px}
+#hsum p{margin:6px 0}.dg0{color:#8ecf6a}.dg1{color:#e0c060}.dg2{color:#f09040}.dg3{color:#e0604f}
+.lt.qm span{border-color:#6fa0d8;color:#bcd8f4}
+#zno button small.dg0{color:#8ecf6a}#zno button small.dg1{color:#e0c060}#zno button small.dg2{color:#f09040}#zno button small.dg3{color:#e0604f}
+.dj{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--ln)}
+.dj>i{font-style:normal;font-size:20px;line-height:1.2;width:26px;text-align:center}
+.dj b{display:block;font-size:14px}.dj small{display:block;font-size:12px;color:var(--mu);line-height:1.3;font-style:italic}
+.dj.ok{opacity:.6}.dj.cur b{color:var(--au)}
+.det button[data-a="dr"]{background:transparent;border-color:#6b2b2b;color:#c99090}
+/* sprites en arrière-plan CSS (règles .sa-<id> créées par core/art.js) : avatars du héros, pastilles et fiche des ennemis */
+.sa{display:block;background-repeat:no-repeat;background-position:center bottom;background-size:contain;font-size:0}
+#ai.sa,#chi.sa{width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center 8%}
+.tk i.sa{width:32px;height:34px;margin:0 0 3px}
+#cin .ic>i.sa{width:40px;height:42px;flex:none;background-position:center}
+
+/* ===== Phase 7 : ergonomie mobile =====
+   Cibles tactiles >= 44 px, panneaux à en-tête et fiche d'objet fixes, objectif de quête, lisibilité, paysage.
+   Section volontairement placée en fin de fichier : elle surcharge les règles des phases précédentes sans les modifier. */
+
+/* -- gestes et défilement : rien n'est bloqué globalement (défilement et zoom au pincement restent libres) ;
+   les conteneurs défilants retiennent seulement leur propre défilement, et la page ne rebondit / ne se recharge pas en tirant -- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overscroll-behavior-y:none}
+*{-webkit-tap-highlight-color:transparent}
+button,.it,canvas{-webkit-touch-callout:none}
+#sh,#znc,#crc,#cl,#cs{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#cs{overflow-y:auto}
+button:focus-visible,.it:focus-visible,#obj:focus-visible{outline:2px solid var(--au);outline-offset:2px}
+
+/* -- en-tête : nom + heure sur une ligne, PV et XP lisibles, deux boutons de 44 px -- */
+#hd{padding:6px 10px}
+#hs b{font-size:15px}
+#hn{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#hn #ck{font-size:12px;color:var(--mu);white-space:nowrap}
+#hs .bar span{font-size:12px;line-height:14px}
+#hs .bar.x{height:14px}
+#hs .bar.x span{display:block;line-height:12px;color:#f3e6cc;text-shadow:0 1px 2px #000}
+#hr{display:flex;flex-direction:row;align-items:center;gap:6px}
+.ib{width:44px;height:44px;margin:0;font-size:19px;border-radius:12px}
+#loc span{font-size:12px}
+nav button{font-size:12px}
+
+/* -- écran principal : objectif de quête au-dessus du journal (toucher = ouvrir les quêtes) -- */
+#obj{display:flex;flex-direction:column;align-items:flex-start;gap:1px;position:relative;width:100%;min-height:44px;margin:0 0 8px;padding:6px 30px 7px 12px;text-align:left;font-family:Georgia,serif;color:var(--tx);border:1px solid rgba(168,137,90,.5);border-radius:10px;background:linear-gradient(rgba(168,137,90,.13),rgba(168,137,90,.04))}
+#obj[hidden]{display:none}
+#obj b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 13px/1.3 Cinzel,Georgia,serif;color:var(--au)}
+#obj b i{font-style:normal;font-weight:400;color:var(--mu)}
+#obj span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.3}
+#obj::after{content:'›';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;color:var(--au)}
+#obj.ok{border-color:rgba(93,122,58,.85);background:linear-gradient(rgba(93,122,58,.2),rgba(93,122,58,.05))}
+#obj.ok b{color:#a6d27c}
+
+/* -- panneaux : titre + ✕ toujours visibles en haut, fiche de l'objet toujours visible en bas -- */
+#sh{padding:0 14px;overflow-x:hidden;overflow-y:auto}
+#sh:not(.hasdet)::after{content:'';display:block;height:16px}
+#sh .ph{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -14px 10px;padding:8px 10px 8px 14px;background:var(--pn);border-bottom:1px solid var(--ln)}
+#sh .ph h2{margin:0;min-width:0}
+#sh .ph .x{position:static;flex:none;width:44px;height:44px;border-radius:50%;font-size:16px}
+.det.pin{position:sticky;bottom:0;z-index:3;margin:12px -14px 0;padding:12px 14px 14px;border:0;border-top:1px solid var(--au);border-radius:0;background:#120d13;box-shadow:0 -14px 18px -8px rgba(0,0,0,.7)}
+.det.pin .dh{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 10px}
+.det.pin .dh b{font-size:16px;line-height:1.25}
+.det.pin .rr{font-size:12px;color:var(--mu)}
+.det.pin .vr{margin-top:3px;font-size:13px;font-weight:700}
+.vr.vu,.vr.vf{color:#9ccf6a}.vr.vd{color:#e0705f}.vr.vm{color:#e0c060}
+.det.pin .cm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cm span{padding:3px 10px;border:1px solid var(--ln);border-radius:999px;font-size:13px;color:var(--tx);background:#1a141b}
+.cm span.up{border-color:rgba(156,207,106,.55)}.cm span.dn{border-color:rgba(224,112,95,.65)}.cm span.ne{opacity:.55}
+.cm em{font-style:normal;font-weight:700}.cm .up em{color:#9ccf6a}.cm .dn em{color:#e0705f}
+.det.pin .rp{margin-top:8px;font-size:12px}
+.det button{height:46px}
+.det .da{display:flex;gap:8px;margin-top:10px}
+.det .da button{flex:1 1 0;width:auto;height:48px;margin:0;padding:0 6px;font-size:15px;line-height:1.1}
+.det .da button:first-child{flex:1.6 1 0}
+
+/* -- grille du sac et fiche du personnage -- */
+.it small{font-size:11px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 2px;word-break:break-word}
+.it em{font-size:12px}
+.it .bd{position:absolute;left:3px;top:3px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#0e0b0f;font:700 10px/14px Cinzel,serif;text-align:center;text-decoration:none}
+.it .bd.up{color:#9ccf6a;border:1px solid #5d7a3a}.it .bd.fr{color:#e0c060;border:1px solid #8a7430}
+.sl.eq .it{aspect-ratio:1.3}
+.row{padding:6px 0}
+#sh .sm{font-size:12px;line-height:1.35;margin:8px 0}
+.hint{font-size:13px}.lgd{font-size:13px}
+
+/* -- journal des quêtes : l'objectif ressort, « à rendre » n'est plus barré -- */
+.q p{font-size:14px}
+.q b+p{color:var(--tx)}
+.q.ok b{text-decoration:none}.q.ok b::before{content:'✅ '}
+
+/* -- barre de marche : bouton d'arrêt de 44 px -- */
+#tv{gap:10px;padding:6px 6px 6px 12px}
+#tv button{height:44px;min-width:84px;font-size:14px}
+
+/* -- fenêtres de zone et résultats : tout tient à l'écran, défilement signalé aux bords, zones de sécurité respectées -- */
+#znc,#crc{background-repeat:no-repeat;background-size:100% 34px,100% 34px,100% 12px,100% 12px,100% 100%;background-position:0 0,0 100%,0 0,0 100%,0 0;background-attachment:local,local,scroll,scroll,scroll}
+#znc{background-image:linear-gradient(var(--pn) 30%,rgba(27,22,28,0)),linear-gradient(rgba(27,22,28,0),var(--pn) 70%),radial-gradient(farthest-side at 50% 0,rgba(168,137,90,.35),rgba(168,137,90,0)),radial-gradient(farthest-side at 50% 100%,rgba(168,137,90,.35),rgba(168,137,90,0)),linear-gradient(var(--pn),var(--pn))}
+#crc{background-image:linear-gradient(#221a24 30%,rgba(34,26,36,0)),linear-gradient(rgba(19,15,21,0),#130f15 70%),radial-gradient(farthest-side at 50% 0,rgba(168,137,90,.35),rgba(168,137,90,0)),radial-gradient(farthest-side at 50% 100%,rgba(168,137,90,.35),rgba(168,137,90,0)),linear-gradient(#221a24,#130f15)}
+#cres{gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#crc{flex:0 1 auto;min-height:0;max-height:none}
+#cont{flex:none}
+
+/* -- combat : jetons d'ennemis de 44 px, textes un peu plus grands -- */
+.tk{flex:0 1 44px;width:44px;height:46px}
+.sc span{font-size:11px}
+#cpp{font-size:12px}#chb span{font-size:12px}#cin .ch span{font-size:12px}
+
+/* -- paysage sur téléphone : carte à gauche, commandes à droite (la barre de navigation reste atteignable), panneaux en volet latéral -- */
+@media (orientation:landscape) and (max-height:520px){
+ body{max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,46vw,440px);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"mw hd" "mw inf" "mw ac" "mw nv";gap:8px;padding:8px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}
+ #hd{grid-area:hd}#mw{grid-area:mw;min-height:0}#inf{grid-area:inf;min-height:0;overflow:auto}#ac{grid-area:ac}nav{grid-area:nv;margin-top:0}
+ nav button{height:52px}
+ #sh{left:auto;right:max(0px,env(safe-area-inset-right,0px));transform:none;width:clamp(300px,46vw,440px);max-width:none;bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+ .det .da button{height:44px}.det.pin{padding:8px 14px 10px}.det.pin .rp,.det.pin .vr{display:none}
+ #znc{max-height:94%}
+ #cs{justify-content:flex-start}
+}
+
+/* ===== Phase 8 : exploration, panneau de découverte compact et repliable =====
+   Une pastille (#dsh) en bas de la carte, qui se déplie vers le haut en fiche (#dsb). Elle ne couvre ni le nom du lieu (#loc, en haut) ni la barre de voyage (#tv) :
+   quand un trajet est en cours (#mp.trv), tout remonte au-dessus de la barre. Le conteneur laisse passer les touchers : seuls la pastille et la fiche les reçoivent.
+   --c = couleur d'accent, donnée par la nature du lieu (calme : or, danger : rouge, indice : violet, PNJ : bleu, donjon : rouge vif), comme les halos de la carte. */
+#dsc{--c:168,137,90;--b:8px;position:absolute;z-index:3;left:8px;right:8px;bottom:var(--b);display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px;max-height:calc(100% - var(--b) - 58px);pointer-events:none}
+#mp.trv #dsc{--b:72px}
+#dsc[hidden]{display:none}
+#dsh{pointer-events:auto;flex:none;display:flex;align-items:center;gap:9px;min-height:44px;max-width:100%;padding:4px 12px 4px 6px;text-align:left;font-family:Georgia,serif;color:var(--tx);border:1px solid rgba(var(--c),.75);border-radius:14px;background-color:rgba(14,10,16,.92);background-image:linear-gradient(rgba(var(--c),.22),rgba(var(--c),.06));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 2px 14px rgba(0,0,0,.55)}
+#dsh:active{background-color:rgba(var(--c),.35)}
+#dsh:disabled{opacity:1}#dsh:disabled em{visibility:hidden}
+#dsh i{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;font-style:normal;font-size:18px;line-height:1;background:rgba(var(--c),.2);border:1px solid rgba(var(--c),.65)}
+#dsh span{min-width:0;display:flex;flex-direction:column}
+#dsh b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 13px/1.25 Cinzel,Georgia,serif;color:var(--au)}
+#dsh small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:1.25;color:var(--mu)}
+#dsh u{flex:none;min-width:20px;height:20px;border-radius:10px;background:var(--rd);color:#fff;font:700 12px/20px Cinzel,serif;text-align:center;text-decoration:none}
+#dsh u[hidden]{display:none}
+#dsh em{flex:none;font-style:normal;font-size:12px;color:var(--au);transition:transform .2s}
+#dsc.open #dsh em{transform:rotate(180deg)}
+/* une seule pulsation, seulement quand un NOUVEAU lieu est repéré (pas en boucle) */
+#dsc.new #dsh{animation:dscp 1.2s ease-out 2}
+@keyframes dscp{0%{box-shadow:0 0 0 0 rgba(var(--c),.7)}100%{box-shadow:0 0 0 16px rgba(var(--c),0)}}
+@media (prefers-reduced-motion:reduce){#dsc.new #dsh{animation:none}}
+#dsb{pointer-events:auto;align-self:stretch;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 12px 12px;border:1px solid rgba(var(--c),.6);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.6);font-size:14px;line-height:1.4;
+/* ombres de défilement : un liseré de la couleur du lieu en haut / en bas, seulement quand du contenu est caché (les deux premiers dégradés, pleins, le masquent aux extrémités) */
+background-color:#0f0b11;background-repeat:no-repeat;background-attachment:local,local,scroll,scroll;background-position:0 0,0 100%,0 0,0 100%;background-size:100% 20px,100% 20px,100% 10px,100% 10px;
+background-image:linear-gradient(#0f0b11,#0f0b11),linear-gradient(#0f0b11,#0f0b11),radial-gradient(farthest-side at 50% 0,rgba(var(--c),.5),rgba(var(--c),0)),radial-gradient(farthest-side at 50% 100%,rgba(var(--c),.5),rgba(var(--c),0))}
+#dsb[hidden]{display:none}
+#dsb p{margin:8px 0 0}#dsb .hl{color:var(--au)}#dsb .bad{color:#c75a5a}#dsb p.dn{margin:10px 0 2px;font-style:italic;color:var(--mu)}
+#dsb .dr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ln)}
+#dsb .dr:first-child{border-top:0}
+#dsb .dr>i{flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-size:19px;background:rgba(var(--c),.18);border:1px solid rgba(var(--c),.55)}
+#dsb .dr>div{flex:1;min-width:0}
+#dsb .dr b{display:block;font-size:14px;line-height:1.25;color:var(--tx)}
+#dsb .dr small{display:block;font-size:12px;line-height:1.3;color:var(--mu)}
+#dsb .dr p{margin:2px 0 0;font-size:12.5px;line-height:1.3;font-style:italic;color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#dsb .dr button{flex:none;min-width:92px;height:44px;padding:0 10px;font-size:14px;border-color:rgba(var(--c),.7);background:linear-gradient(#2a2029,#1b161c)}
+#dsb .do{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+#dsb .do button{min-height:44px;padding:8px 12px;text-align:left;font-size:14px;line-height:1.25;border-color:rgba(var(--c),.55);background:linear-gradient(#2a2029,#1b161c)}
+#dsb .do button:last-child:not(:only-child){background:transparent;border-color:var(--ln);color:var(--mu)}
+/* 📍 Lieux : pastille dorée = nombre de lieux à portée */
+#se{position:relative}
+#se.has::after{content:attr(data-n);position:absolute;right:8px;top:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:radial-gradient(circle at 35% 30%,#ffe08a,#b97a14);color:#2a1a04;font:700 12px/20px Cinzel,serif;text-align:center;box-shadow:0 0 8px rgba(224,168,74,.6)}
+/* temps de voyage restant, toujours visible dans l'en-tête d'un panneau ouvert */
+#sh .ph h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sh .ph #phtv{flex:none;margin-left:auto;font-size:12px;color:var(--au);white-space:nowrap}
+
+/* ===== Phase 9 : métiers et artisanat (panneau #sh, onglet « cr » ; ligne « Métiers » de la fiche du héros) ===== */
+/* Fiche du héros : une ligne par métier (cible tactile >= 48 px) */
+.mrow{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin-top:8px;padding:8px 12px;text-align:left;font-size:14px;line-height:1.25;background:linear-gradient(#2a2029,#1b161c)}
+.mrow span:last-child{flex:none;color:var(--au);font-size:13px;white-space:nowrap}
+/* En-tête du métier : niveau, barre d'XP, atelier */
+.crt{margin:0 0 6px;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:#0e0b0f}
+.crt .crl{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.crt .crl b{font-size:16px;color:var(--au)}.crt .crl span{font-size:13px;color:var(--mu)}
+/* pas de classe « x » ici : #sh .x est le style du bouton ✕ (position absolue, 34 px) */
+.crt .bar{height:10px;margin-top:6px;border-radius:5px;overflow:hidden;background:#221b20;border-color:#54454a}
+.crt .bar i{background:var(--au)}
+.crt .sm{margin:8px 0 0}
+.crh{margin:14px 0 2px;font:700 12px/1.2 Cinzel,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+/* Liste des recettes : lignes tactiles >= 52 px */
+.cr{display:flex;align-items:center;gap:10px;min-height:52px;margin-top:6px;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:#120e14;cursor:pointer}
+.cr .ci{flex:none;width:30px;text-align:center;font-size:24px;line-height:1}
+.cr .cb{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cr .cb b{font-size:14px;line-height:1.25;color:var(--tx)}
+.cr .cb small{font-size:12px;line-height:1.3;color:var(--mu)}
+.cr em{flex:none;max-width:34%;font-style:normal;font-size:12px;line-height:1.2;text-align:right;color:var(--mu)}
+.cr.rdy{border-color:rgba(156,207,106,.55)}.cr.rdy em{color:#9ccf6a}
+.cr.lk{opacity:.62}
+.cr.sel{outline:2px solid var(--au)}
+.cr:focus-visible{outline:2px solid var(--au);outline-offset:2px}
+/* Fiche de la recette choisie (hérite de .det.pin : collante en bas, boutons de 48 px) */
+.det.pin .ing{margin-top:6px}
+.det .ing small{font-size:11px;opacity:.85}
+.det .ing .ar{align-self:center;color:var(--au);font-size:15px}
+.det .bad{margin-top:6px;font-size:13px;line-height:1.3;color:#e0705f}
+.det .da button:disabled{opacity:.7;color:var(--mu);border-style:dashed}
+/* confirmation d'une fabrication : dans la fiche collante (près du bouton), ou en tête de panneau s'il n'y a pas de fiche */
+.crm{margin:0 0 6px;font-size:13px;line-height:1.3;color:var(--au)}
+.crm.ko{color:#e0705f}
+.det .crm{color:var(--au)}.det .crm.ko{color:#e0705f}
+/* Paysage sur téléphone (panneau latéral de 309 px de haut) : la fiche de recette se resserre pour laisser la ligne choisie visible entre l'en-tête et la fiche */
+@media (orientation:landscape) and (max-height:520px){
+ .det.pin.crd .xl{display:none}
+ .det.pin.crd .cm{gap:4px;margin-top:5px}.det.pin.crd .cm span{padding:2px 8px;font-size:12px}
+}
+/* Phase corrective A (sauvegardes) : bandeau d'alerte (même gabarit que #obj, en rouge) et conteneur des boutons de reprise de l'écran de départ */
+#svw{display:block;width:100%;min-height:44px;margin:0 0 8px;padding:6px 12px;text-align:left;font:700 13px/1.3 Georgia,serif;color:#f3d6d6;border:1px solid var(--rd);border-radius:10px;background:linear-gradient(rgba(155,34,38,.38),rgba(155,34,38,.16))}
+#svw[hidden]{display:none}
+#svx{display:flex;flex-direction:column;gap:12px}#svx:empty{display:none}
+/* Écran de départ : centré s'il tient, sinon il défile depuis le haut (justify-content:center rendrait le haut inaccessible) ; un avertissement s'affiche sous le titre, et les boutons d'action principale (réparer, reprendre, réessayer) avant les classes */
+#cs{justify-content:flex-start}
+#cs::before,#cs::after{content:'';margin:auto}#cs::before{order:-9}#cs::after{order:9}
+#cs h1{order:-4}#cs h1+p{order:-3}
+#ldn.warn{order:-2;font-size:14px!important;line-height:1.4;padding:10px 12px;border:1px solid var(--rd);border-radius:10px;background:rgba(155,34,38,.18);color:#f0d0d0}
+#svx.main{order:-1}
+/* Fenêtre 💾 Sauvegarde (export / import / copie en ligne) : au-dessus de l'écran de départ (#cs = 10). Texte sélectionnable (body l'interdit ailleurs) ; champs à 16 px pour que l'iPhone ne zoome pas. */
+#sio{position:fixed;inset:0;z-index:12;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,3,8,.82)}
+#sio[hidden]{display:none}
+#sioc{width:100%;max-width:480px;max-height:92%;overflow-y:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--pn);border:1px solid var(--au);border-radius:16px 16px 0 0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;-webkit-user-select:text;user-select:text}
+#sioc .ph{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-16px -16px 10px;padding:8px 10px 8px 16px;background:var(--pn);border-bottom:1px solid var(--ln)}
+#sioc .ph h2{margin:0}#sioc .ph .x{flex:none;width:44px;height:44px;border-radius:50%;font-size:16px}
+#sioc h2{color:var(--au);font-size:19px}
+#sioc h3{color:var(--au);font-size:15px;margin:16px 0 6px}#sioc h3 small{color:var(--mu);font-family:Georgia,serif;font-weight:400}
+#sioc p{margin-bottom:8px}#sioc .sm{color:var(--mu);font-size:13px}#sioc .ok{color:#8ecf6a}#sioc .bad{color:#e0604f}#sioc .warn{color:#e0c060}
+#sioc textarea{display:block;width:100%;min-height:76px;padding:8px;font:16px/1.3 ui-monospace,Menlo,monospace;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;resize:vertical;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.sior{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.sior button,.sior label{flex:1 1 140px;min-height:44px;padding:8px 12px;text-align:center;line-height:1.2}
+.sior label{display:flex;align-items:center;justify-content:center;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:3px;font:15px Cinzel,Georgia,serif}
+.sior span{flex:1 1 100%}
+.sior input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.svb{display:block;width:100%;min-height:44px;margin:10px 0}
+#svio{padding:10px 14px;border-style:dashed}#svio b{font-size:16px;margin-bottom:2px}
+/* Étape B : fenêtre d'expédition (choix du nombre de cases inconnues). Cibles tactiles de 48 px. */
+.exc{display:flex;gap:8px;margin:4px 0 10px}
+.exc button{flex:1;min-width:48px;height:48px;font-size:18px;border-radius:10px}
+.exc button.on{border-color:var(--au);color:var(--au);background:#241c25;box-shadow:inset 0 0 0 1px var(--au)}
+#znd .sm{font-size:13px;line-height:1.35;color:var(--mu)}
+#tvt{white-space:nowrap}   /* le texte de la barre de voyage (expédition, tempête) ne passe pas à la ligne */
+/* Étape D1 : rencontre en attente — le bouton ⚔️ du bas devient « COMBAT ! » (même bouton que la chasse, hauteur tactile inchangée). */
+#ac #co.enc{border-color:#e0583c;color:#ffe3d6;background:linear-gradient(#6a1f1a,#3a1412);animation:encp 1.4s ease-in-out infinite alternate}
+@keyframes encp{from{box-shadow:0 0 4px rgba(224,88,60,.3)}to{box-shadow:0 0 16px rgba(224,88,60,.85)}}
+@media (prefers-reduced-motion:reduce){#ac #co.enc{animation:none}}
+/* Étape E : parchemin d'Aldric (canevas 640×420 affiché à la largeur de la fenêtre), objectif guide (bouton « Parle à Aldric », ligne « brume »). */
+.csm{display:block;width:100%;height:auto;margin:2px 0 10px;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+#obj small{max-width:100%;font-size:12px;line-height:1.3;color:var(--mu)}
+#obj[data-g]{border-color:var(--au);box-shadow:0 0 0 1px rgba(168,137,90,.35)}
+/* Étape H : fiche Héros en colonnes Base / Équip. / Total (bonus d'équipement en vert, total en gras) ; le reste de la fiche est inchangé. */
+#sh h3.sh3{color:var(--au);font-size:14px;font-weight:600;margin:14px 0 2px}
+.row.r4{display:grid;grid-template-columns:minmax(0,1fr) 3em 3.3em 4em;gap:4px;align-items:baseline}
+.row.r4 span:not(:first-child){text-align:right}
+.row.r4.th{padding:3px 0;font-size:11px;color:var(--mu);border-bottom-color:var(--au)}
+.row.r4 .bq{color:#9ccf6a}.row.r4 .zq{color:var(--mu);opacity:.4}
+.row.r4 b{font-weight:700}.row.r4 small{font-size:10px;color:var(--au);margin-left:3px}
+.lt.rs{justify-content:flex-start;margin-top:6px}.lt.rs span{padding:8px 12px;cursor:pointer}.lt.rs span.sel{border-color:var(--au);color:var(--au)}
+/* ===== Étape I3 : spécialisations (cartes de parchemin sombre : or pour le Gardien, violet pour le Veilleur) et ressources corrompues ===== */
+.spc{margin-top:10px;padding:12px 14px 14px;border:1px solid var(--au);border-radius:6px;background:linear-gradient(165deg,#2c2318 0%,#1d1711 62%,#17120e 100%);box-shadow:inset 0 0 24px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4)}
+.spc h3{font:700 16px/1.25 Cinzel,Georgia,serif;color:#e6d3a3;letter-spacing:.02em}
+.spc .spq{margin-top:6px;font-style:italic;font-size:13px;line-height:1.4;color:#c9b88f}
+.spc ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.spc li{padding:6px 8px;font-size:13px;line-height:1.35;color:var(--tx);background:rgba(0,0,0,.25);border-left:2px solid var(--au);border-radius:0 4px 4px 0}
+.spc .spw{margin-top:10px;font-size:12px;line-height:1.35;color:var(--mu)}
+.spc .spb{margin-top:10px;font:700 13px/1.3 Cinzel,Georgia,serif;color:var(--au)}
+.spc button{display:block;width:100%;min-height:48px;margin-top:12px;font-size:15px;border-color:var(--au);background:linear-gradient(#3a2d1b,#241b11)}
+.spc button:disabled{opacity:.65;color:var(--mu);border-style:dashed;background:#1b161c}
+.spc.cor{border-color:#7a4f8a;background:linear-gradient(165deg,#271c2e 0%,#1a131f 62%,#130e17 100%)}
+.spc.cor h3{color:#d9bde6}
+.spc.cor .spq{color:#bfa3cc}
+.spc.cor li{border-left-color:#8b5fa0}
+.spc.cor button{border-color:#7a4f8a;background:linear-gradient(#35243f,#21162a)}
+.spc.on{box-shadow:inset 0 0 24px rgba(0,0,0,.6),0 0 14px rgba(168,137,90,.28)}
+.spc.cor.on{box-shadow:inset 0 0 24px rgba(0,0,0,.6),0 0 14px rgba(139,95,160,.35)}
+.mrow.spt.rdy{border-color:rgba(168,137,90,.8);color:#e6d3a3}
+#sh .sm.spi{margin:8px 0 0;color:var(--tx)}
+.lt.rs span.cor{border-color:#7a4f8a;color:#d9bde6}
+@media (orientation:landscape) and (max-height:520px){.spc{padding:10px 12px 12px}.spc li{padding:4px 8px;font-size:12px}}
+
+/* ===== Récolte automatique (I3.1) : carte de séance au bas de la carte du jeu (non bloquante), boutons à deux lignes de la fenêtre de zone ===== */
+#hv{position:absolute;z-index:3;left:8px;right:8px;bottom:8px;background:linear-gradient(rgba(36,28,19,.95),rgba(22,17,14,.95));border:1px solid var(--au);border-radius:10px;padding:6px 10px 7px;box-shadow:0 2px 10px rgba(0,0,0,.6);font-size:13px;color:var(--tx)}
+#hv[hidden]{display:none}
+#hv .hh{display:flex;align-items:center;gap:8px;position:relative}
+#hv .hh i{font-style:normal;font-size:24px;line-height:1;width:30px;text-align:center}
+#hv .hh b{flex:1;min-width:0;color:var(--au);font:700 14px/1.2 Cinzel,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hv .hh span{font-variant-numeric:tabular-nums;white-space:nowrap}
+#hv .hh button{height:30px;padding:0 10px;font-size:12px}
+#hv .tb{height:6px;background:#0a080b;border:1px solid var(--ln);margin:5px 0 4px}
+#hv .tb i{display:block;height:100%;width:0;background:var(--gr);transition:width 1s linear}
+#hv .hc{font-size:12px;color:var(--mu)}
+#hv .hg{font-size:12px;margin-top:2px;line-height:1.3}
+#hv .hh i.pop{animation:hvpop .7s ease-out}
+#hv .fl{position:absolute;left:34px;top:-6px;color:#9ccf6a;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;animation:hvfl 1.3s ease-out forwards}
+@keyframes hvpop{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.3) rotate(-14deg)}60%{transform:scale(1.1) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes hvfl{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+#mp.hvs #dsc{--b:112px}
+#zno button.hvb{height:auto;min-height:46px;padding:7px 14px}
+#zno button.hvb.lk{opacity:.55}
+@media (prefers-reduced-motion:reduce){#hv .hh i.pop{animation:none}#hv .fl{display:none}}
+nav button[data-t=atl]{display:none}   /* bouton Atlas du grimoire (rendu « ui ») : masqué dans l'ancien rendu, qui garde ses cinq boutons */

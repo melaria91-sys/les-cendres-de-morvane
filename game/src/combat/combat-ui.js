@@ -1,0 +1,42 @@
+/* Combat : interface (barre du haut, héros, cartes de sorts, fiche d'info, journal, résultats) et saisie tactile. */
+function cl(s){const l=$('cl');l.innerHTML+='<div>'+s+'</div>';l.scrollTop=1e5}
+const dmgR=s=>{const b=bonusOf(s),m=1+P.pp/100;return[Math.floor((s.d[0]+b)*m),Math.ceil((s.d[1]+b)*m)]},rng=s=>s.a==s.b?s.a:s.a+'–'+s.b,scap=s=>s.k=='self'?'sur toi':s.k=='aoe'?'autour de toi':'portée '+rng(s),pips=(v,m,c)=>Array.from({length:m},(_,i)=>`<s class="${c}${i<v?' on':''}"></s>`).join('');
+function cbuild(){$('act').innerHTML='<div id="spl">'+SP[P.cls].map((s,i)=>{const lk=(s.lv||1)>P.lv;return`<button class="sc${lk?' lock':''}" data-s="${i}"${lk?' disabled':''}>${lk?'':`<em>${s.pa}</em>`}<i>${lk?'🔒':s.i}</i><b>${s.n}</b><span>${lk?'niveau '+s.lv:scap(s)}</span><u class="cdb"></u></button>`}).join('')+'</div><button class="sc end" data-s="e"><i>⏭️</i><b>Fin du tour</b></button>';
+artAv($('chi'),P.cls,C.pl.e);$('cz').textContent=C.nm||(B[C.b].e+' '+B[C.b].n+', niv. '+ZL[C.b][0]+' à '+ZL[C.b][1])}
+function threat(e){const m=bfs(e,e.pm),t=new Map();for(const k of m.keys()){const[x,y]=k.split(',').map(Number);for(let a=-e.po;a<=e.po;a++)for(let b=-e.po;b<=e.po;b++){const d=Math.abs(a)+Math.abs(b),nx=x+a,ny=y+b;if(d>0&&d<=e.po&&nx>=0&&ny>=0&&nx<G&&ny<G&&!C.ob.has(nx+','+ny))t.set(nx+','+ny,1)}}return t}
+function cinfo(){const n=$('cin');let h='';
+if(C.over)h='';
+else if(C.sel!=null){const s=SP[P.cls][C.sel],r=dmgR(s),x=[];if((s.k||'dmg')!='self'&&s.d[1]>0)x.push('Dégâts '+r[0]+'–'+r[1]);x.push(scap(s).replace(/^./,c=>c.toUpperCase()),s.pa+' PA');if(s.cd)x.push('Recharge '+s.cd);if(s.use)x.push(s.use+'×/combat');if(s.pen)x.push('Ignore l\'armure');
+h=`<div class="ic"><i>${s.i}</i><div><b>${s.n}</b><p>${s.t}</p><div class="ch">${x.map(v=>`<span>${v}</span>`).join('')}</div>${s.k=='self'||s.k=='aoe'?'<p class="tp">Touche-toi (ou la carte) pour lancer.</p>':''}</div></div>`}
+else if(C.ins&&C.ins.hp>0){const e=C.ins,sts=(e.st||[]).map(v=>`<span>${STX[v.k][0]} ${STX[v.k][1]}</span>`).join('');h=`<div class="ic foe">${artI(e)}<div><b>${e.n}</b><small>niveau ${e.lv}${e.lv>P.lv?' (+'+(e.lv-P.lv)+')':''}</small><p>${e.ab||e.t}</p><div class="ch"><span>PV ${Math.max(0,e.hp)}/${e.hpm}</span><span>Dégâts ${e.d[0]}–${e.d[1]}</span>${e.ar?`<span>Armure ${e.ar}</span>`:''}<span>Portée ${e.po}</span><span>${e.pm?'Déplacement '+e.pm:'Immobile'}</span>${e.lv-P.lv>=5?'<span class="wr">Très dangereux</span>':''}${sts}</div></div></div>`}
+else if(!C.ep&&!C.busy&&C.rd<2)h='<div class="ih">Touche une case bleue pour bouger, ou choisis un sort.</div>';
+n.innerHTML=h;n.className=h?'on':''}
+let tst=0;function toast(m){const n=$('cin');n.innerHTML=`<div class="ih warn">${m}</div>`;n.className='on';clearTimeout(tst);tst=setTimeout(()=>{if(C)cinfo()},1500)}
+function ui(){if(!C||!C.pl)return;const pl=C.pl,hp=Math.max(0,P.hp),can=!C.busy&&!C.over;if(C.ins&&C.ins.hp<=0)C.ins=null;
+$('crn').textContent='Tour '+C.rd;const ph=$('cph');ph.textContent=C.over?(C.lost?'Défaite':'Victoire'):C.ep?'Les ennemis agissent':C.busy?'…':'À toi de jouer';ph.className=C.ep?'foe':'';
+const w=Math.min(100,hp/pl.hpm*100)+'%',hb=$('chb').children;hb[0].style.width=w;hb[1].style.width=w;hb[2].textContent=Math.round(hp)+' / '+pl.hpm;$('chl').textContent=P.lv;
+$('cpp').innerHTML='<b>PA</b>'+pips(pl.pa,6,'a')+'<b>PM</b>'+pips(pl.pm,pmOf(),'m')+'<span id="cstt">'+(pl.st||[]).map(v=>`<i class="stc" title="${STX[v.k][1]}">${STX[v.k][0]}${['psn','brn','shield','arm','weak','mark'].includes(v.k)?v.v:''}</i>`).join('')+'</span>';
+$('act').querySelectorAll('.sc').forEach(b=>{const s=b.dataset.s;if(s=='e'){b.disabled=!can;return}const i=+s,sc=SP[P.cls][i],cd=C.cd[i]||0,ex=!!sc.use&&(C.us[i]||0)<=0;b.disabled=!can||(sc.lv||1)>P.lv||pl.pa<sc.pa||cd>0||ex;b.classList.toggle('on',C.sel==i);if(C.sel==i){const sp=$('spl'),r=b.getBoundingClientRect(),q=sp.getBoundingClientRect();if(r.right>q.right)sp.scrollLeft+=r.right-q.right+6;else if(r.left<q.left)sp.scrollLeft-=q.left-r.left+6}const u=b.querySelector('.cdb');if(u){u.textContent=cd>0?'⏳'+cd:ex?'utilisé':'';u.style.display=cd>0||ex?'flex':'none'}});
+$('ctr').innerHTML=C.en.map((e,i)=>e.mn&&e.hp<=0?'':`<button class="tk${e.hp<=0?' dead':''}${C.ins==e?' on':''}${C.act==e?' act':''}" data-i="${i}">${artI(e)}<small class="${e.lv-P.lv>=5?'hi':''}">${e.lv}</small><u><s style="width:${Math.max(0,e.hp/e.hpm*100)}%"></s></u></button>`).join('');
+C.rch=can&&C.sel==null?bfs(pl,pl.pm):null;C.thr=C.ins&&C.ins.hp>0?threat(C.ins):null;cinfo()}
+/* zones de toucher : celles d'origine (inchangées) + le corps du sprite quand il dépasse l'ancienne zone (u.tp = hauteur dessinée, posée par cunit) ; jamais plus petites qu'avant */
+const heroAt=(mx,my)=>{const[a,c]=pj(C.pl.vx,C.pl.vy),h=C.pl.tp;return Math.min(Math.hypot(mx-a,(my-(c+th*.5-tw*.3))*.85),h?Math.hypot(mx-a,(my-(c+th*.5-h*.5))*.85):1e9)<tw*.5};
+function doSelf(s){if(s.k=='aoe'&&!C.en.some(e=>e.hp>0&&dm(C.pl,e)<=(s.r||1)))return toast('Aucun ennemi à portée.');cast(s,null)}
+function unitAt(mx,my){let b=null,bd=1e9;for(const e of C.en){if(e.hp<=0)continue;const[a,c]=pj(e.vx,e.vy),k=e.s||1,d=Math.min(Math.hypot(mx-a,(my-(c+th*.5-tw*.3*k))*.85),e.tp?Math.hypot(mx-a,(my-(c+th*.5-e.tp*.5))*.85):1e9);if(d<tw*.46*k&&d<bd){bd=d;b=e}}return b}
+cc.onclick=ev=>{if(!C||!C.pl||C.busy||C.over)return;const r=cc.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,dx=(mx-ox)/(tw/2),dy=(my-oy)/(th/2),x=Math.floor((dx+dy)/2),y=Math.floor((dy-dx)/2),pl=C.pl,u=unitAt(mx,my)||C.en.find(v=>v.hp>0&&v.x==x&&v.y==y);
+if(C.sel!=null){const s=SP[P.cls][C.sel],k=s.k||'dmg';if(k=='self'||k=='aoe'){if(heroAt(mx,my))return doSelf(s);C.sel=null;return ui()}if(u){if(!inRng(s,u))return toast('Cible hors de portée.');if(s.dash&&!dashPath(u))return toast('Aucun passage jusqu\'à la cible.');return cast(s,u)}C.sel=null;return ui()}
+if(u){C.ins=C.ins==u?null:u;return ui()}
+const m=C.rch||bfs(pl,pl.pm),c=m.get(x+','+y);if(c>0){const p=bpath(pl,x,y);pl.pm-=c;pl.x=x;pl.y=y;pl.wp=p;sfx(180,.08);C.ins=null;ui()}else if(C.ins){C.ins=null;ui()}};
+$('act').onclick=e=>{const b=e.target.closest('button');if(!b||!C||C.busy||C.over||b.disabled)return;const s=b.dataset.s;if(s=='e')return endT();const i=+s,sp=SP[P.cls][i];if(C.sel==i&&(sp.k=='self'||sp.k=='aoe'))return doSelf(sp);C.sel=C.sel==i?null:i;C.ins=null;ui()};
+$('ctr').onclick=e=>{const b=e.target.closest('button');if(!b||!C||C.over)return;const u=C.en[+b.dataset.i];if(u.hp<=0)return;C.sel=null;C.ins=C.ins==u?null:u;ui()};
+function cfit(){const v=$('cvw'),W=v.clientWidth,H=v.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!W||!H||!C||!C.pl)return;
+CBT.W=W;CBT.H=H;CBT.d=d;CBT.spr={};cc.width=Math.round(W*d);cc.height=Math.round(H*d);cc.style.width=W+'px';cc.style.height=H+'px';cz.setTransform(d,0,0,d,0,0);
+const top=76,bot=10,av=H-top-bot;tw=Math.max(24,Math.min((W-16)/G,av/(.9+.5*(G+.75))));const R=Math.min(.64,Math.max(.5,(av/tw-.9)/(G+.75)));th=tw*R;ox=W/2;oy=top+Math.max(0,(av-tw*(.9+R*(G+.75)))/2)+.9*tw;cscene()}
+addEventListener('resize',()=>{if(C&&C.pl&&$('cb').style.display=='flex')cfit()});
+function cres(r){if(!C)return;const c=$('crc');let h='';
+if(!r.w)h=`<h2>Défaite</h2><p class="rt">Tes forces t'abandonnent. Des villageois te ramènent à Cendrebourg.</p><p class="sm">Tu te réveilles avec ${Math.round(P.hp)} PV.</p>`;
+else{const n0=xpNeed(r.lv0),up=r.lv1>r.lv0;h=`<h2>Victoire</h2><div class="xpr"><b>+${r.x} XP</b><span>série ×${r.stk}</span></div><div class="xpb"><i id="xpi" style="width:${r.xp0/n0*100}%"></i></div>`
++(up?`<div class="lvu">Niveau ${r.lv1} !<small>${lvGainTxt()}</small>${r.ns.map(s=>`<p>Nouveau sort : ${s.i} ${s.n}</p>`).join('')}</div>`:'')
++(r.out.length||r.res.length?`<div class="lt">${r.out.map(o=>`<span style="border-color:${RAR[o.i.r][1]};color:${RAR[o.i.r][1]}">${o.i.e} ${o.i.n}${(m=>m=='▲'?' · ▲ mieux':m=='✚'?' · ✚ libre':'')(itMark(o.i))}${o.ok==1?'':' (📦 en attente)'}</span>`).join('')}${r.res.map(o=>`<span>${o.e} ${o.n}${o.q?' ×'+o.q:''}${o.h?' (📦 '+o.h+' en attente)':''}</span>`).join('')}</div>`:'<p class="sm">Aucun butin cette fois.</p>')}
+if(r.qm&&r.qm.length)h+=`<div class="lt qm">${r.qm.map(m=>`<span>${m}</span>`).join('')}</div>`;c.innerHTML=h;$('cres').className='on'+(r.w?'':' lose');
+if(r.w){const bi=$('xpi'),up=r.lv1>r.lv0,n1=xpNeed(r.lv1);setTimeout(()=>{bi.style.width=(up?100:r.xp1/n1*100)+'%'},300);if(up)setTimeout(()=>{bi.style.transition='none';bi.style.width='0';void bi.offsetWidth;bi.style.transition='';bi.style.width=(r.xp1/n1*100)+'%'},1250)}}

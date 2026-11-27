@@ -1,0 +1,103 @@
+/* Nouveau rendu, zone « ui » — refonte graphique, phase 2 : le grimoire (coque du livre, onglets de chapitres, marque-pages du Journal).
+   TOUT est sous html.rn-ui (RENDU, src/core/rendu.js) : sans cette classe ce fichier ne change rien. Chargé après css/rendu-ui.css (phase 1, pages Sac et Héros, réutilisée telle quelle).
+   html.pg = le livre est ouvert : toujours, une fois la partie lancée (src/ui/grimoire.js, grShell). Il n'y a plus de « livre fermé » ni de barre d'onglets en bas : html.at = chapitre Atlas (aucun panneau ouvert), dont le contenu est la carte d'exploration (fin de ce fichier).
+   Les 5 boutons de <nav> SONT les onglets (mêmes boutons, même gestionnaire) : texte d'origine masqué (font-size:0), libellé du chapitre en ::after.
+   Boîte de la page : --g-l / --g-r / --g-t / --g-b ; tranche (onglets) à droite en portrait, des deux côtés en paysage. Aucune animation. */
+html.rn-ui{--g-l:20px;--g-r:38px;--g-t:calc(env(safe-area-inset-top,0px) + 10px);--g-b:calc(env(safe-area-inset-bottom,0px) + 14px);--g-tt:calc(var(--g-t) + 30px)}
+
+/* ---- Onglets : parchemin vieilli, filet intérieur, relief discret (même habillage dans les six chapitres) ---- */
+html.rn-ui nav button,html.rn-ui.pg nav button{position:relative;display:flex;align-items:center;justify-content:center;gap:0;padding:0;border:0;font-size:0;line-height:0;color:var(--rn-encre);
+ background:linear-gradient(rgba(74,46,16,.3),rgba(74,46,16,.3)),var(--rn-papier);box-shadow:inset 0 0 9px rgba(80,52,18,.5),0 2px 4px rgba(0,0,0,.55)}
+html.rn-ui nav button i{display:none}
+html.rn-ui nav button::before{content:'';position:absolute;inset:4px;border:1px solid rgba(90,66,40,.5);pointer-events:none}
+html.rn-ui nav button::after{font:400 15px/1 var(--rn-sc);letter-spacing:.07em;color:var(--rn-encre);text-shadow:0 1px 0 rgba(255,244,214,.5)}
+html.rn-ui nav button[data-t=atl]::after{content:'Atlas'}
+html.rn-ui nav button[data-t=map]::after{content:'Carte'}
+html.rn-ui nav button[data-t=atl]{order:0}
+html.rn-ui nav button[data-t=map]{order:1}
+html.rn-ui nav button[data-t=sp]::after{content:'Combat'}
+html.rn-ui nav button[data-t=st]::after{content:'Héros'}
+html.rn-ui nav button[data-t=inv]::after{content:'Sac'}
+html.rn-ui nav button[data-t=inv][data-st="1"]::after{content:'Sac 📦'}
+html.rn-ui nav button[data-t=qu]::after{content:'Journal'}
+html.rn-ui.pg nav button.on{background:var(--rn-papier);color:var(--rn-encre);border:0;box-shadow:inset 0 0 0 1px var(--rn-or),inset 0 0 14px rgba(255,248,226,.5),0 3px 8px rgba(0,0,0,.6)}
+html.rn-ui.pg nav button.on::before{border-color:rgba(216,181,91,.9)}
+
+html.rn-ui nav button[data-t=sp]{order:2}
+html.rn-ui nav button[data-t=st]{order:3}
+html.rn-ui nav button[data-t=inv]{order:4}
+html.rn-ui nav button[data-t=qu]{order:5}
+
+/* Livre ouvert : fond sombre plein écran, couverture de cuir, reliure à gauche, page épaisse, onglets sur la tranche droite */
+html.rn-ui.pg nav{height:58px}
+html.rn-ui.pg::before{content:'';position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(130% 80% at 50% 38%,#2b1b10,var(--rn-fond) 72%)}
+html.rn-ui.pg body::before{content:'';position:fixed;z-index:4;pointer-events:none;left:5px;right:calc(var(--g-r) - 17px);top:calc(var(--g-t) - 7px);bottom:calc(var(--g-b) - 12px);border-radius:7px 11px 11px 7px;
+ background:linear-gradient(90deg,#1a0f08 0,#52361c 7px,#3a2414 16px,#2e1c10);box-shadow:inset 0 0 0 1px rgba(216,181,91,.3),inset 0 0 0 4px rgba(0,0,0,.22),0 10px 26px 4px rgba(0,0,0,.7)}
+html.rn-ui.pg::after{content:'';position:fixed;z-index:4;pointer-events:none;left:5px;width:17px;top:calc(var(--g-t) - 7px);bottom:calc(var(--g-b) - 12px);border-radius:7px 0 0 7px;
+ background:repeating-linear-gradient(180deg,rgba(216,181,91,.75) 0 5px,transparent 5px 10px) 10px 0/2px 100% no-repeat,
+  linear-gradient(180deg,rgba(0,0,0,.5),rgba(216,181,91,.3) 45%,rgba(0,0,0,.4)) 0 10%/100% 9px no-repeat,linear-gradient(180deg,rgba(0,0,0,.5),rgba(216,181,91,.3) 45%,rgba(0,0,0,.4)) 0 37%/100% 9px no-repeat,
+  linear-gradient(180deg,rgba(0,0,0,.5),rgba(216,181,91,.3) 45%,rgba(0,0,0,.4)) 0 63%/100% 9px no-repeat,linear-gradient(180deg,rgba(0,0,0,.5),rgba(216,181,91,.3) 45%,rgba(0,0,0,.4)) 0 90%/100% 9px no-repeat}
+html.rn-ui.pg #sh,html.rn-ui.pg body::after{left:var(--g-l);right:var(--g-r);width:auto;max-width:none;transform:none;top:var(--g-t);bottom:var(--g-b)}
+html.rn-ui.pg #sh{--rn-pad:20px;border-radius:2px 5px 5px 2px;outline:0;
+ box-shadow:1px 1px 0 #7b6543,2px 2px 0 #dccca5,3px 3px 0 #6b5638,4px 4px 0 #cfbd94,5px 5px 0 #5c4a30,6px 6px 0 #bfab81,7px 7px 0 #4a3a24,inset 9px 0 14px -7px rgba(50,30,10,.6)}
+html.rn-ui.pg body::after{border-radius:2px 5px 5px 2px}
+html.rn-ui.pg nav button{position:fixed;z-index:6;right:3px;left:auto;width:44px;height:84px;margin:0;writing-mode:vertical-rl;border-radius:4px 17px 17px 4px}
+html.rn-ui.pg nav button::before{inset:5px 5px 5px 9px;border-radius:2px 12px 12px 2px}
+html.rn-ui.pg nav button.on{width:50px}
+html.rn-ui.pg nav button[data-t=atl]{top:var(--g-tt)}
+html.rn-ui.pg nav button[data-t=map]{top:calc(var(--g-tt) + 90px)}
+html.rn-ui.pg nav button[data-t=sp]{top:calc(var(--g-tt) + 180px)}
+html.rn-ui.pg nav button[data-t=st]{top:calc(var(--g-tt) + 270px)}
+html.rn-ui.pg nav button[data-t=inv]{top:calc(var(--g-tt) + 360px)}
+html.rn-ui.pg nav button[data-t=qu]{top:calc(var(--g-tt) + 450px)}
+
+/* Marque-pages du Journal (Quêtes · Métiers · Sauvegarde) : rubans de parchemin pendus sous le titre, queue d'aronde ; le marque-page ouvert est plus long, filet doré */
+html.rn-ui.pg #sh .gm{display:flex;align-items:flex-start;gap:6px;margin:14px -44px 0;padding:0}   /* déborde du retrait de 62 px de l'en-tête : toute la largeur de la page */
+html.rn-ui.pg #sh .gm button{flex:1 1 auto;min-width:0;height:46px;margin:0;padding:0 6px 9px;border:1px solid rgba(90,66,40,.6);border-bottom:0;border-radius:3px 3px 0 0;color:var(--rn-txt);font:400 13.5px/1 var(--rn-sc);letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,244,214,.5);
+ background:linear-gradient(rgba(74,46,16,.28),rgba(74,46,16,.28)),var(--rn-papier);box-shadow:inset 0 0 8px rgba(80,52,18,.45);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
+html.rn-ui.pg #sh .gm button.on{height:54px;padding-bottom:12px;border-color:var(--rn-or);color:var(--rn-encre);background:var(--rn-papier);box-shadow:inset 0 0 12px rgba(255,248,226,.5),inset 0 1px 0 var(--rn-or)}
+
+/* Titre de page : peut passer sur deux lignes plutôt que d'être tronqué (« Travailleur du cuir ») */
+html.rn-ui.pg #sh .ph h2{font-size:21px;letter-spacing:.03em;line-height:1.15;white-space:normal;overflow:visible;text-overflow:clip}
+
+/* Chapitres sans page dédiée en phase 1 (Atlas, Combat, Journal) : l'ancien contenu sur parchemin (couleurs du thème sombre redéfinies localement) */
+html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]){--tx:var(--rn-txt);--mu:var(--rn-mute);--au:var(--rn-ocre);--ln:var(--rn-trait);--gr:var(--rn-vert);--rd:var(--rn-rouge)}
+html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) .q b{font:400 17px/1.25 var(--rn-sc);letter-spacing:.03em}
+html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) .q p{font-size:14.5px}
+html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) .crt,html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) .cr{background:rgba(255,246,222,.3);border-color:var(--rn-trait)}
+html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) .bar{background:rgba(74,46,16,.25);border-color:var(--rn-trait)}
+html.rn-ui.pg #sh[data-t=map] #wm{border:1px solid var(--rn-bord);box-shadow:0 0 0 3px rgba(255,246,222,.3)}
+html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) button:not(.x){background:linear-gradient(#e6d8b3,#cdbb90);border:1px solid var(--rn-bord);color:var(--rn-encre);font-family:var(--rn-sc);letter-spacing:.03em}
+
+@media (orientation:landscape) and (max-height:520px){
+ /* Double page : page de gauche = la scène de jeu (carte) posée sur le parchemin, page de droite = le chapitre ; onglets des deux côtés */
+ html.rn-ui{--g-sl:env(safe-area-inset-left,0px);--g-sr:env(safe-area-inset-right,0px);--g-t:calc(env(safe-area-inset-top,0px) + 13px);--g-b:calc(env(safe-area-inset-bottom,0px) + 12px);--g-pw:clamp(300px,46vw,440px);--g-tt:calc(var(--g-t) + 14px)}
+ html.rn-ui body{padding-left:calc(var(--g-sl) + 44px);padding-right:calc(var(--g-sr) + 6px);grid-template-columns:minmax(0,1fr) calc(var(--g-pw) + 34px)}
+ html.rn-ui.pg nav{height:52px}
+ html.rn-ui.pg #mw{z-index:5}
+ html.rn-ui.pg body::before{left:calc(var(--g-sl) + 22px);right:calc(var(--g-sr) + 22px)}
+ html.rn-ui.pg::after{top:var(--g-t);bottom:var(--g-b);left:calc(var(--g-sl) + 36px);right:calc(var(--g-sr) + 42px + var(--g-pw));width:auto;border-radius:5px 2px 2px 5px;background:var(--rn-papier);
+  box-shadow:-1px 1px 0 #7b6543,-2px 2px 0 #dccca5,-3px 3px 0 #6b5638,-4px 4px 0 #cfbd94,-5px 5px 0 #5c4a30,-6px 6px 0 #bfab81,-7px 7px 0 #4a3a24,inset -14px 0 16px -8px rgba(50,30,10,.65)}
+ html.rn-ui.pg #sh,html.rn-ui.pg body::after{left:auto;right:calc(var(--g-sr) + 40px);width:var(--g-pw)}
+ html.rn-ui.pg #sh .ph{padding-top:19px;padding-bottom:13px}
+ html.rn-ui.pg #sh .ph .x{top:13px}
+ html.rn-ui.pg nav button{width:44px;height:70px;right:calc(var(--g-sr) + 3px)}
+ html.rn-ui.pg nav button[data-t=atl],html.rn-ui.pg nav button[data-t=map],html.rn-ui.pg nav button[data-t=sp]{right:auto;left:calc(var(--g-sl) + 3px);transform:rotate(180deg)}
+ html.rn-ui.pg nav button[data-t=atl]{top:var(--g-tt)}
+ html.rn-ui.pg nav button[data-t=map]{top:calc(var(--g-tt) + 76px)}
+ html.rn-ui.pg nav button[data-t=sp]{top:calc(var(--g-tt) + 152px)}
+ html.rn-ui.pg nav button[data-t=st]{top:var(--g-tt)}
+ html.rn-ui.pg nav button[data-t=inv]{top:calc(var(--g-tt) + 76px)}
+ html.rn-ui.pg nav button[data-t=qu]{top:calc(var(--g-tt) + 152px)}
+}
+
+/* ---- Chapitre Atlas : même coque que les cinq autres chapitres (couverture, reliure, page #sh vide, cadre, six onglets) ; seul le CONTENU change :
+   les blocs de l'exploration (HUD, carte, journal de bord, actions) se posent au-dessus de la page, dans sa boîte. Aucun second système de navigation. ---- */
+html.rn-ui.pg.at body{max-width:none;margin:0;padding:calc(var(--g-t) - env(safe-area-inset-top,0px) + 24px) calc(var(--g-r) + 20px) calc(var(--g-b) - env(safe-area-inset-bottom,0px) + 22px) calc(var(--g-l) + 20px)}
+html.rn-ui.pg.at #hd,html.rn-ui.pg.at #mw,html.rn-ui.pg.at #inf,html.rn-ui.pg.at #ac{position:relative;z-index:6}
+html.rn-ui.pg.at nav{height:0;margin:0}   /* <nav> ne porte plus que les onglets (fixes) : aucune place réservée en bas */
+html.rn-ui.pg.at #sh{pointer-events:none}
+@media (orientation:landscape) and (max-height:520px){
+ html.rn-ui.pg.at body{padding:calc(var(--g-t) - env(safe-area-inset-top,0px) + 22px) calc(var(--g-sr) + 6px) calc(var(--g-b) - env(safe-area-inset-bottom,0px) + 14px) calc(var(--g-sl) + 44px)}
+ html.rn-ui.pg.at #hd,html.rn-ui.pg.at #inf,html.rn-ui.pg.at #ac{margin:0 58px 0 24px}   /* colonne de droite = page de droite (cadre de 16 px) ; 34 px de plus du côté des onglets */
+}

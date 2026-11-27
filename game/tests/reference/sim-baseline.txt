@@ -1,0 +1,200 @@
+##### progression (code de sortie 0)
+Racine : <racine> — chaîne du village (quêtes de niveau ≤ 5) + 6 lieux fixes + chaîne d'Odo + donjon du Moulin, bot, 2 ennemi(s) par combat choisi
+
+== Guerrier (6 parties) ==
+fin de la chaîne du village : niveau 6,5 (min 6, max 7) · XP cumulée moy 1829 · combats moy 16,0
+après chaque quête rendue (niveau moyen · XP · combats) :
+  a1: niv 2,7 · 361 XP · 6 cb
+  e1: niv 3,0 · 401 XP · 6 cb
+  m1: niv 4,0 · 845 XP · 12 cb
+  a2: niv 4,3 · 905 XP · 12 cb
+  s1: niv 4,5 · 945 XP · 12 cb
+  e2: niv 4,7 · 1095 XP · 13 cb
+  s3: niv 4,8 · 1140 XP · 13 cb
+  h1: niv 4,7 · 1086 XP · 12 cb
+  s4: niv 4,7 · 1126 XP · 12 cb
+  m2: niv 5,5 · 1390 XP · 16 cb
+  a3: niv 5,5 · 1470 XP · 16 cb
+  s2: niv 5,7 · 1539 XP · 16 cb
+  h2: niv 5,7 · 1669 XP · 16 cb
+  m3: niv 5,7 · 1634 XP · 16 cb
+  m4: niv 6,5 · 1829 XP · 16 cb
+  o1: niv 7,8 · 2584 XP · 22 cb
+  o2: niv 9,3 · 3201 XP · 26 cb
+  o3: niv 10,8 · 3940 XP · 32 cb
+  o4: niv 12,7 · 4995 XP · 37 cb
+XP par source (moy) : combat 3310 · quêtes 1580 · lieux 105 · exploration 0 · autre 0
+  ✔ Guerrier : aucun combat « de trop » dans le village (quête verrouillée par un niveau pas atteint) — total sur 6 parties : 0
+  ✔ Guerrier : toutes les quêtes du village terminées dans chaque partie
+  ✔ Guerrier : défaites par partie ≤ 0,5 (obtenu 0,0)
+  ✔ Guerrier : niveau de fin de chaîne entre 5,5 et 7 (cible 6) : 6,5
+ouverture des quêtes d'Odo (niveau moyen · combats de trop avant) : o1 niv 6,5 · 0,0 | o2 niv 7,8 · 0,0 | o3 niv 9,3 · 0,0 | o4 niv 10,8 · 0,0
+combats « de trop » par partie avant o1/o2/o3/o4 : 0,0 / 0,0 / 0,0 / 0,0
+donjon : niveau d'entrée moy 10,8 · tentatives moy 1,0 · réussi 6/6 · quête validée par le boss 6/6
+  ✔ Guerrier : o1 et o2 sans combat de trop (≤ 0,5 par partie) : 0,0
+  ✔ Guerrier : combats de trop avant o3 + o4 ≤ 1,5 par partie : 0,0
+  ✔ Guerrier : donjon réussi en 3 tentatives max dans ≥ 90 % des parties (6/6)
+  ✔ Guerrier : la victoire contre le boss valide la quête o4
+
+== Archer (6 parties) ==
+fin de la chaîne du village : niveau 6,8 (min 6, max 7) · XP cumulée moy 1994 · combats moy 18,8
+après chaque quête rendue (niveau moyen · XP · combats) :
+  a1: niv 2,8 · 409 XP · 7 cb
+  e1: niv 3,0 · 449 XP · 7 cb
+  m1: niv 4,3 · 941 XP · 14 cb
+  a2: niv 4,3 · 1001 XP · 14 cb
+  s1: niv 4,3 · 1041 XP · 14 cb
+  e2: niv 5,2 · 1324 XP · 16 cb
+  s3: niv 5,2 · 1369 XP · 16 cb
+  h1: niv 4,7 · 1163 XP · 14 cb
+  s4: niv 5,0 · 1203 XP · 14 cb
+  m2: niv 5,7 · 1536 XP · 19 cb
+  a3: niv 5,8 · 1616 XP · 19 cb
+  s2: niv 5,8 · 1704 XP · 19 cb
+  h2: niv 6,3 · 1828 XP · 19 cb
+  m3: niv 6,5 · 1818 XP · 19 cb
+  m4: niv 6,8 · 1994 XP · 19 cb
+  o1: niv 8,7 · 2878 XP · 26 cb
+  o2: niv 10,2 · 3579 XP · 32 cb
+  o3: niv 11,2 · 4056 XP · 35 cb
+  o4: niv 12,8 · 5100 XP · 40 cb
+XP par source (moy) : combat 3415 · quêtes 1580 · lieux 105 · exploration 0 · autre 0
+  ✔ Archer : aucun combat « de trop » dans le village (quête verrouillée par un niveau pas atteint) — total sur 6 parties : 0
+  ✔ Archer : toutes les quêtes du village terminées dans chaque partie
+  ✔ Archer : défaites par partie ≤ 0,5 (obtenu 0,2)
+  ✔ Archer : niveau de fin de chaîne entre 5,5 et 7 (cible 6) : 6,8
+ouverture des quêtes d'Odo (niveau moyen · combats de trop avant) : o1 niv 6,8 · 0,0 | o2 niv 8,7 · 0,0 | o3 niv 10,2 · 0,0 | o4 niv 11,2 · 0,0
+combats « de trop » par partie avant o1/o2/o3/o4 : 0,0 / 0,0 / 0,0 / 0,0
+donjon : niveau d'entrée moy 11,2 · tentatives moy 1,0 · réussi 6/6 · quête validée par le boss 6/6
+  ✔ Archer : o1 et o2 sans combat de trop (≤ 0,5 par partie) : 0,0
+  ✔ Archer : combats de trop avant o3 + o4 ≤ 1,5 par partie : 0,0
+  ✔ Archer : donjon réussi en 3 tentatives max dans ≥ 90 % des parties (6/6)
+  ✔ Archer : la victoire contre le boss valide la quête o4
+
+✔ tous les critères de progression sont satisfaits
+
+##### equilibrage (code de sortie 0)
+Racine : <racine>  (sans équipement)  — 40 combats par case, héros à PV pleins
+cl niv zone n | victoire% | PV perdus % (victoires) | >30% PV | tours | XP/combat
+g  1   v    1 |  100.0    |     4.5                |    0.0 |   2.8 |    27
+g  1   v    2 |  100.0    |    18.5                |   15.0 |   4.4 |    57
+g  1   v    3 |   95.0    |    32.3                |   50.0 |   6.0 |    92
+g  2   v    1 |  100.0    |     4.1                |    0.0 |   2.8 |    31
+g  2   v    2 |  100.0    |     9.0                |    0.0 |   4.0 |    57
+g  2   v    3 |  100.0    |    30.3                |   45.0 |   6.3 |    97
+g  3   v    1 |  100.0    |     2.6                |    0.0 |   2.6 |    31
+g  3   v    2 |  100.0    |     6.4                |    0.0 |   3.9 |    60
+g  3   v    3 |  100.0    |    26.8                |   35.0 |   6.0 |   102
+g  4   v    1 |  100.0    |     2.8                |    0.0 |   2.6 |    32
+g  4   v    2 |  100.0    |     7.5                |    0.0 |   4.1 |    58
+g  4   v    3 |  100.0    |    16.9                |   15.0 |   5.7 |    91
+g  5   v    1 |  100.0    |     1.9                |    0.0 |   2.2 |    29
+g  5   v    2 |  100.0    |     4.6                |    0.0 |   3.2 |    57
+g  5   v    3 |  100.0    |    15.8                |    2.5 |   4.9 |    91
+a  1   v    1 |  100.0    |     3.9                |    0.0 |   2.1 |    28
+a  1   v    2 |   97.5    |    19.9                |   17.5 |   3.9 |    57
+a  1   v    3 |   97.5    |    41.4                |   67.5 |   5.3 |    92
+a  2   v    1 |  100.0    |     3.1                |    0.0 |   2.0 |    33
+a  2   v    2 |  100.0    |    16.4                |   15.0 |   3.9 |    61
+a  2   v    3 |   85.0    |    40.5                |   52.5 |   5.5 |    90
+a  3   v    1 |  100.0    |     3.3                |    0.0 |   2.1 |    30
+a  3   v    2 |  100.0    |     9.8                |    5.0 |   3.5 |    59
+a  3   v    3 |  100.0    |    23.6                |   32.5 |   5.2 |   103
+a  4   v    1 |  100.0    |     1.4                |    0.0 |   1.8 |    28
+a  4   v    2 |  100.0    |     7.2                |    5.0 |   3.5 |    54
+a  4   v    3 |  100.0    |    17.8                |   17.5 |   4.6 |    92
+a  5   v    1 |  100.0    |     1.0                |    0.0 |   1.8 |    27
+a  5   v    2 |  100.0    |     6.1                |    0.0 |   3.3 |    54
+a  5   v    3 |  100.0    |    11.3                |    2.5 |   4.3 |    87
+g  5   c    1 |  100.0    |     6.0                |    0.0 |   2.8 |    53
+g  5   c    2 |  100.0    |    23.0                |   25.0 |   5.0 |   110
+g  5   c    3 |   97.5    |    44.7                |   82.5 |   7.1 |   174
+a  5   c    1 |  100.0    |     6.5                |    2.5 |   2.8 |    55
+a  5   c    2 |  100.0    |    25.3                |   32.5 |   4.7 |   107
+a  5   c    3 |   97.5    |    46.9                |   75.0 |   6.5 |   174
+
+Critères de viabilité (sans équipement)
+  ✔ Guerrier : victoires ≥ 90 % (niv. 1-2) ou 95 % (niv. 3-5) et PV perdus ≤ 45 % dans chaque rencontre habituelle
+  ✔ Guerrier : champs niv. 5 (1-3 ennemis) : victoires ≥ 90 % et PV perdus ≤ 55 %
+  ✔ Archer : victoires ≥ 90 % (niv. 1-2) ou 95 % (niv. 3-5) et PV perdus ≤ 45 % dans chaque rencontre habituelle
+  ✔ Archer : champs niv. 5 (1-3 ennemis) : victoires ≥ 90 % et PV perdus ≤ 55 %
+  ✔ écart de PV perdus entre les deux classes ≤ 12 points dans chaque rencontre habituelle (max 7.3)
+  ✔ écart de PV perdus entre les deux classes ≤ 15 points dans les champs (max 2.3)
+  ✔ aucune classe ne domine : écart moyen de PV perdus Guerrier − Archer = -0.8 point(s) (≤ 5 en valeur absolue)
+  ✔ écart de victoires entre classes ≤ 10 points dans chaque cas (max 3)
+  (information : le Guerrier perd moins de PV dans 8/13 cas, l'Archer dans 5/13 ; écarts ≥ 5 points : niv2v2 -7.3)
+
+✔ tous les critères de viabilité sont satisfaits
+
+##### equilibrage-equipe (code de sortie 0)
+Racine : <racine>  (avec équipement attendu)  — 40 combats par case, héros à PV pleins
+cl niv zone n | victoire% | PV perdus % (victoires) | >30% PV | tours | XP/combat
+g  1   v    1 |  100.0    |     4.5                |    0.0 |   2.8 |    27
+g  1   v    2 |  100.0    |    18.5                |   15.0 |   4.4 |    57
+g  1   v    3 |   95.0    |    32.3                |   50.0 |   6.0 |    92
+g  2   v    1 |  100.0    |     3.8                |    0.0 |   2.8 |    30
+g  2   v    2 |  100.0    |    10.6                |    2.5 |   4.1 |    60
+g  2   v    3 |  100.0    |    23.1                |   30.0 |   6.1 |    98
+g  3   v    1 |  100.0    |     2.5                |    0.0 |   2.6 |    33
+g  3   v    2 |  100.0    |     6.8                |    0.0 |   4.2 |    60
+g  3   v    3 |  100.0    |    15.9                |   12.5 |   5.6 |   100
+g  4   v    1 |  100.0    |     1.6                |    0.0 |   2.4 |    27
+g  4   v    2 |  100.0    |     5.5                |    0.0 |   3.8 |    61
+g  4   v    3 |  100.0    |    11.8                |    0.0 |   5.6 |    93
+g  5   v    1 |  100.0    |     0.6                |    0.0 |   2.0 |    28
+g  5   v    2 |  100.0    |     3.5                |    0.0 |   3.1 |    54
+g  5   v    3 |  100.0    |     8.7                |    0.0 |   4.5 |    94
+a  1   v    1 |  100.0    |     3.9                |    0.0 |   2.1 |    28
+a  1   v    2 |   97.5    |    19.9                |   17.5 |   3.9 |    57
+a  1   v    3 |   97.5    |    41.4                |   67.5 |   5.3 |    92
+a  2   v    1 |  100.0    |     2.6                |    0.0 |   2.0 |    33
+a  2   v    2 |  100.0    |     9.1                |    5.0 |   3.4 |    65
+a  2   v    3 |   90.0    |    28.1                |   42.5 |   5.5 |    95
+a  3   v    1 |  100.0    |     2.4                |    0.0 |   2.3 |    30
+a  3   v    2 |  100.0    |     5.7                |    0.0 |   3.5 |    64
+a  3   v    3 |  100.0    |    13.1                |    5.0 |   4.9 |    96
+a  4   v    1 |  100.0    |     0.5                |    0.0 |   1.7 |    29
+a  4   v    2 |  100.0    |     4.9                |    0.0 |   3.3 |    58
+a  4   v    3 |  100.0    |     7.1                |    0.0 |   4.2 |    99
+a  5   v    1 |  100.0    |     0.7                |    0.0 |   1.8 |    28
+a  5   v    2 |  100.0    |     1.9                |    0.0 |   2.8 |    54
+a  5   v    3 |  100.0    |     5.6                |    2.5 |   4.0 |    85
+g  5   c    1 |  100.0    |     3.3                |    0.0 |   2.7 |    53
+g  5   c    2 |  100.0    |    11.3                |    0.0 |   4.4 |   109
+g  5   c    3 |  100.0    |    23.7                |   25.0 |   6.0 |   177
+a  5   c    1 |  100.0    |     2.8                |    0.0 |   2.4 |    54
+a  5   c    2 |  100.0    |    11.5                |    7.5 |   4.0 |   111
+a  5   c    3 |  100.0    |    21.0                |   17.5 |   5.8 |   179
+
+Critères de viabilité (avec équipement)
+  ✔ Guerrier : victoires ≥ 90 % (niv. 1-2) ou 95 % (niv. 3-5) et PV perdus ≤ 45 % dans chaque rencontre habituelle
+  ✔ Guerrier : champs niv. 5 (1-3 ennemis) : victoires ≥ 90 % et PV perdus ≤ 55 %
+  ✔ Archer : victoires ≥ 90 % (niv. 1-2) ou 95 % (niv. 3-5) et PV perdus ≤ 45 % dans chaque rencontre habituelle
+  ✔ Archer : champs niv. 5 (1-3 ennemis) : victoires ≥ 90 % et PV perdus ≤ 55 %
+  ✔ écart de PV perdus entre les deux classes ≤ 12 points dans chaque rencontre habituelle (max 4.7)
+  ✔ écart de PV perdus entre les deux classes ≤ 15 points dans les champs (max 2.7)
+  ✔ aucune classe ne domine : écart moyen de PV perdus Guerrier − Archer = +1.4 point(s) (≤ 5 en valeur absolue)
+  ✔ écart de victoires entre classes ≤ 10 points dans chaque cas (max 3)
+  (information : le Guerrier perd moins de PV dans 2/13 cas, l'Archer dans 11/13 ; écarts ≥ 5 points : aucun)
+
+✔ tous les critères de viabilité sont satisfaits
+
+##### donjon (code de sortie 1)
+Racine : <racine> — donjon du Moulin (4 salles + boss niv. 10), équipement de fin de chaîne, N = 20
+Guerrier niv 6 : donjon réussi  90 % | salles vaincues en moyenne 4.9/5 | PV à l'entrée du boss 226 | échecs par salle {"4":2}
+Guerrier niv 7 : donjon réussi 100 % | salles vaincues en moyenne 5.0/5 | PV à l'entrée du boss 238 | échecs par salle {}
+Guerrier niv 8 : donjon réussi 100 % | salles vaincues en moyenne 5.0/5 | PV à l'entrée du boss 250 | échecs par salle {}
+Guerrier niv 9 : donjon réussi 100 % | salles vaincues en moyenne 5.0/5 | PV à l'entrée du boss 262 | échecs par salle {}
+Archer   niv 6 : donjon réussi  75 % | salles vaincues en moyenne 4.7/5 | PV à l'entrée du boss 167 | échecs par salle {"2":1,"4":4}
+Archer   niv 7 : donjon réussi 100 % | salles vaincues en moyenne 5.0/5 | PV à l'entrée du boss 175 | échecs par salle {}
+Archer   niv 8 : donjon réussi 100 % | salles vaincues en moyenne 5.0/5 | PV à l'entrée du boss 183 | échecs par salle {}
+Archer   niv 9 : donjon réussi 100 % | salles vaincues en moyenne 5.0/5 | PV à l'entrée du boss 191 | échecs par salle {}
+
+Critères
+  ✔ Guerrier : niveau 8 (conseillé) réussi à 100 % (≥ 90 %)
+  ✘ Guerrier : niveau 6 (deux niveaux sous le conseillé) réussi à 90 % (≤ 80 %)
+  ✔ Archer : niveau 8 (conseillé) réussi à 100 % (≥ 90 %)
+  ✔ Archer : niveau 6 (deux niveaux sous le conseillé) réussi à 75 % (≤ 80 %)
+
+✘ 1 critère(s) en échec
+
