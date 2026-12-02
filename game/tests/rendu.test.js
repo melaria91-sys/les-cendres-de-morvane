@@ -1,5 +1,5 @@
 'use strict';
-/* Interrupteur graphique (refonte, phases 0, 1 et 2 : grimoire) : ancien rendu par défaut, choix par zone, jamais dans la sauvegarde ; classe rn-ui / html.pg de la zone « ui » — jsdom, sans rendu.
+/* Interrupteur graphique : atlas + grimoire par défaut, combat inchangé ; repli ancien explicite ; classe rn-ui / html.pg — jsdom, sans rendu.
    Usage : node tests/rendu.test.js [racine] */
 const {loadGame}=require('./harness.js'),fs=require('fs'),path=require('path');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));
@@ -11,27 +11,27 @@ const on=g=>JSON.stringify(['atlas','combat','ui'].map(z=>g.ev(`RENDU.on('${z}')
 const src=g=>g.ev('RENDU.state().source');
 const keys=g=>{const s=g.w.localStorage,r=[];for(let i=0;i<s.length;i++)r.push(s.key(i));return r.sort()};
 const sv=g=>JSON.parse(g.w.localStorage.getItem('morvane_save_v2')),strip=d=>{const c=JSON.parse(JSON.stringify(d));delete c.ts;delete c.sid;return c};
-const NEW='[true,true,true]',OLD='[false,false,false]';
-{const g=G({});check('par défaut : aucune zone sur le nouveau rendu (atlas, combat, ui), source « defaut »',on(g)===OLD&&src(g)==='defaut'&&g.errs.length===0,g.errs[0])}
+const NEW='[true,true,true]',OLD='[false,false,false]',DEFAULT='[true,false,true]';
+{const g=G({});check('par défaut : nouvel atlas + grimoire, combat inchangé, source « defaut »',on(g)===DEFAULT&&src(g)==='defaut'&&g.errs.length===0,g.errs[0])}
 check('?rendu=nouveau : les trois zones, source « adresse »',(g=>on(g)===NEW&&src(g)==='adresse')(G({search:'?rendu=nouveau'})));
 check('?rendu=combat : seulement le combat',on(G({search:'?rendu=combat'}))==='[false,true,false]');
 check('?rendu=atlas,ui et ?rendu=atlas%2Cui : deux zones',on(G({search:'?rendu=atlas,ui'}))==='[true,false,true]'&&on(G({search:'?rendu=atlas%2Cui'}))==='[true,false,true]');
-check('valeur inconnue (?rendu=zzz, ?rendu=) : ignorée, ancien rendu',on(G({search:'?rendu=zzz'}))===OLD&&on(G({search:'?rendu='}))===OLD);
+check('valeur inconnue (?rendu=zzz, ?rendu=) : ignorée, ancien rendu',on(G({search:'?rendu=zzz'}))===DEFAULT&&on(G({search:'?rendu='}))===DEFAULT);
 check('adresse #rendu-ui et #rendu-atlas-combat (forme compatible avec un lien d’artefact)',on(G({search:'#rendu-ui'}))==='[false,false,true]'&&on(G({search:'#rendu-atlas-combat'}))==='[true,true,false]');
 check('mémoire locale seule (morvane_rendu = combat,ui) : ces deux zones, source « memoire »',(g=>on(g)==='[false,true,true]'&&src(g)==='memoire')(G({ls:{morvane_rendu:'combat,ui'}})));
 check('priorité : l’adresse l’emporte sur la mémoire locale',on(G({search:'?rendu=atlas',ls:{morvane_rendu:'combat'}}))==='[true,false,false]');
 check('?rendu=ancien force l’ancien rendu même si la mémoire locale demande le nouveau (retour d’urgence)',on(G({search:'?rendu=ancien',ls:{morvane_rendu:'nouveau'}}))===OLD);
 {const g=G({}),K=()=>g.w.localStorage.getItem('morvane_rendu');
- g.ev("RENDU.set('combat',true)");const a=on(g)==='[false,true,false]'&&K()==='combat';
- g.ev("RENDU.set('atlas',true)");const b=on(g)==='[true,true,false]'&&K()==='atlas,combat';
- g.ev("RENDU.set('combat',false)");const c=on(g)==='[true,false,false]'&&K()==='atlas';
+ g.ev("RENDU.set('combat',true)");const a=on(g)===NEW&&K()==='atlas,combat,ui';
+ g.ev("RENDU.set('atlas',true)");const b=on(g)===NEW&&K()==='atlas,combat,ui';
+ g.ev("RENDU.set('combat',false)");const c=on(g)===DEFAULT&&K()==='atlas,ui';
  g.ev("RENDU.set('tout',true)");const d=on(g)===NEW;
- g.ev("RENDU.reset()");const e=on(g)===OLD&&K()===null&&src(g)==='defaut';
- check('set / reset : mémorisation par zone, « tout », retour à l’ancien rendu et clé effacée',a&&b&&c&&d&&e,[a,b,c,d,e].join())}
+ g.ev("RENDU.reset()");const e=on(g)===DEFAULT&&K()===null&&src(g)==='defaut';
+ check('set / reset : mémorisation par zone depuis le nouveau défaut, « tout », retour au défaut et clé effacée',a&&b&&c&&d&&e,[a,b,c,d,e].join())}
 {const g=G({});check('zone inconnue : set() refuse, on() renvoie false, rien n’est mémorisé',g.ev("RENDU.set('zzz',true)")===false&&g.ev("RENDU.on('zzz')")===false&&g.w.localStorage.getItem('morvane_rendu')===null)}
 {const g=G({pre:w=>{const gi=w.Storage.prototype.getItem,si=w.Storage.prototype.setItem;w.Storage.prototype.getItem=function(k){if(k==='morvane_rendu')throw new Error('panne');return gi.call(this,k)};w.Storage.prototype.setItem=function(k,v){if(k==='morvane_rendu')throw new Error('panne');return si.call(this,k,v)}}});
  let thrown=false;try{g.ev("RENDU.set('ui',true)")}catch(e){thrown=true}
- check('stockage indisponible pour cette clé : ancien rendu, aucune exception, le jeu démarre',!thrown&&on(g)===OLD&&g.errs.length===0,g.errs[0])}
+ check('stockage indisponible pour cette clé : ancien rendu, aucune exception, le jeu démarre',!thrown&&on(g)===DEFAULT&&g.errs.length===0,g.errs[0])}
 {const mk=(o,f)=>{const g=G(o);g.ev("csStart('g')");if(f)f(g);g.ev('saveGame(1)');return g};
  const a=mk({}),b=mk({search:'?rendu=nouveau'},g=>g.ev("RENDU.set('tout',true)")),sa=JSON.stringify(strip(sv(a))),sb=JSON.stringify(strip(sv(b)));
  check('la sauvegarde est identique (hors horodatage et identifiant de session) avec ou sans le nouveau rendu',sa===sb,sa===sb?'':'différence de contenu');
@@ -45,12 +45,12 @@ check('?rendu=ancien force l’ancien rendu même si la mémoire locale demande 
  check('un seul fichier définit RENDU : src/core/rendu.js',r.length===1&&r[0].replace(/\\/g,'/')==='core/rendu.js',r.join())}
 /* Phase 1 (zone « ui ») : classe rn-ui sur <html> selon RENDU ; html.pg = page Sac / Héros ouverte ; la feuille css/rendu-ui.css n'agit que sous html.rn-ui */
 {const H=g=>g.w.document.documentElement.classList,R=g=>H(g).contains('rn-ui'),pg=(g,t)=>{g.ev(`tab=${t};panel()`);return H(g).contains('pg')};
- check('classe rn-ui sur <html> : absente par défaut, présente avec ?rendu=ui, #rendu-ui et ?rendu=nouveau, absente si seules atlas/combat sont demandées',!R(G({}))&&R(G({search:'?rendu=ui'}))&&R(G({search:'#rendu-ui'}))&&R(G({search:'?rendu=nouveau'}))&&!R(G({search:'?rendu=atlas,combat'}))&&!R(G({search:'?rendu=ancien',ls:{morvane_rendu:'ui'}})));
+ check('classe rn-ui sur <html> : absente par défaut, présente avec ?rendu=ui, #rendu-ui et ?rendu=nouveau, absente si seules atlas/combat sont demandées',R(G({}))&&R(G({search:'?rendu=ui'}))&&R(G({search:'#rendu-ui'}))&&R(G({search:'?rendu=nouveau'}))&&!R(G({search:'?rendu=atlas,combat'}))&&!R(G({search:'?rendu=ancien',ls:{morvane_rendu:'ui'}})));
  {const g=G({});g.ev("RENDU.set('ui',true)");const a=R(g);g.ev("RENDU.set('ui',false)");const b=!R(g);g.ev("RENDU.set('tout',true)");const c=R(g);g.ev('RENDU.reset()');const d=!R(g);
   check('RENDU.set / reset : la classe rn-ui suit la zone « ui » immédiatement (retour à l\'ancien rendu sans recharger)',a&&b&&c&&d,[a,b,c,d].join())}
  {const g=G({search:'?rendu=ui'});g.ev("csStart('g')");const r=['null','\'inv\'','\'st\'','\'sp\'','\'qu\'','\'map\''].map(t=>pg(g,t)).join();
   check('html.pg avec ?rendu=ui (phase 2) : posée en permanence une fois la partie lancée (Atlas compris : le livre n\'est jamais fermé), jamais sur l\'écran de titre',r==='true,true,true,true,true,true'&&!H(G({search:'?rendu=ui'})).contains('pg'),r&&g.errs[0]);
-  const o=G({});o.ev("csStart('g')");const ro=['null','\'inv\'','\'st\'','\'sp\'','\'qu\'','\'map\''].map(t=>pg(o,t)).join();
+  const o=G({search:'?rendu=ancien'});o.ev("csStart('g')");const ro=['null','\'inv\'','\'st\'','\'sp\'','\'qu\'','\'map\''].map(t=>pg(o,t)).join();
   check('html.pg dans l\'ancien rendu : inchangée (Sac et Héros seulement, comme en phase 1)',ro==='false,true,true,false,false,false',ro);
    const at=(g,t)=>{g.ev(`tab=${t};panel()`);return H(g).contains('at')},ra=['null','\'inv\'','\'st\'','\'sp\'','\'qu\'','\'map\''].map(t=>at(g,t)).join(),rb=['null','\'inv\'','\'st\''].map(t=>at(o,t)).join();
    check('html.at (chapitre Atlas) : posée seulement quand aucun panneau n\'est ouvert, en rendu « ui » ; jamais dans l\'ancien rendu ; #sh (la page) est affichée pour Atlas comme pour les autres chapitres',ra==='true,false,false,false,false,false'&&rb==='false,false,false'&&(g.ev('tab=null;panel()'),g.ev("document.getElementById('sh').style.display")==='block'&&g.ev("document.getElementById('sh').dataset.t")==='atl')&&(o.ev('tab=null;panel()'),o.ev("document.getElementById('sh').style.display")==='none'),ra+' / '+rb)}
@@ -61,7 +61,7 @@ check('?rendu=ancien force l’ancien rendu même si la mémoire locale demande 
   check('index.html charge css/rendu-ui.css après css/style.css ; css/style.css ne mentionne pas rn-ui',/css\/style\.css"[^>]*>\s*<link[^>]*css\/rendu-ui\.css/.test(fs.readFileSync(path.join(root,'index.html'),'utf8'))&&!/rn-ui/.test(fs.readFileSync(path.join(root,'css','style.css'),'utf8')))}}
 /* Phase 2 (grimoire) : chapitres = panneaux existants (mêmes contenus), marque-pages du Journal, ancien rendu intact */
 {const q=(g,e)=>g.w.document.querySelector(e),qa=(g,e)=>[...g.w.document.querySelectorAll(e)],
- mk=s=>{const g=G({search:s});g.ev("csStart('g')");return g},old=mk(''),gr=mk('?rendu=ui'),idx=fs.readFileSync(path.join(root,'index.html'),'utf8'),
+ mk=s=>{const g=G({search:s});g.ev("csStart('g')");return g},old=mk('?rendu=ancien'),gr=mk('?rendu=ui'),idx=fs.readFileSync(path.join(root,'index.html'),'utf8'),
  open=(g,t)=>{if(t=='cr')g.ev('crOpen()');else g.ev(`tab='${t}';selIt=null;panel()`)},nogm=h=>h.replace(/<div class="gm"[\s\S]*?<\/div>/,'');
  check('index.html charge css/rendu-grimoire.css après css/rendu-ui.css, et src/ui/grimoire.js après src/ui/panels.js',/css\/rendu-ui\.css"[^>]*>\s*<link[^>]*css\/rendu-grimoire\.css/.test(idx)&&/src\/ui\/panels\.js"><\/script>\s*<script src="src\/ui\/grimoire\.js/.test(idx));
  check('six chapitres : Atlas, Carte, Combat, Héros, Sac, Journal (les 5 boutons de <nav> existants + Atlas, qui n\'est jamais un panneau)',JSON.stringify(gr.ev('Object.values(GR_N)'))==='["Atlas","Carte","Combat","Héros","Sac","Journal"]'&&qa(gr,'nav button').map(b=>b.dataset.t).sort().join()==='atl,inv,map,qu,sp,st');
