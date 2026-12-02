@@ -7,7 +7,7 @@
 const RENDU=(()=>{const Z=['atlas','combat','ui'],K='morvane_rendu',DEF={atlas:true,combat:false,ui:true};let cur={},src='defaut';
  const parse=s=>{s=String(s==null?'':s).toLowerCase().trim();if(!s)return null;const r={};
   if(/^(nouveau|tout)$/.test(s)){Z.forEach(z=>r[z]=true);return r}
-  if(/^(ancien|defaut|défaut)$/.test(s)){Z.forEach(z=>r[z]=false);return r}
+  if(/^(ancien)$/.test(s)){Z.forEach(z=>r[z]=false);return r}
   const l=s.split(/[\s,+-]+/).filter(z=>Z.includes(z));if(!l.length)return null;Z.forEach(z=>r[z]=l.includes(z));return r};
  const lsGet=()=>{try{return localStorage.getItem(K)}catch(e){return null}};
  const lsSet=v=>{try{if(v)localStorage.setItem(K,v);else localStorage.removeItem(K)}catch(e){}};
