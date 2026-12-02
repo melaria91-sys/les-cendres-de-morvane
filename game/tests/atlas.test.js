@@ -31,8 +31,8 @@ check('le dessin ne consomme aucun hasard du jeu (mêmes deux tirages suivants)'
 check('aucune erreur dans les trois séances (ancien, atlas, ancien forcé)',A.errs.length+B.errs.length+C.errs.length===0,[...A.errs,...B.errs,...C.errs][0]);
 const ALL=`(()=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)seen.add(x+','+y);bake();for(let i=0;i<5;i++)mdraw(2000+i*16);return seen.size})()`;
 check('carte entièrement découverte : cache et images sans erreur, ancien rendu comme atlas',A.ev(ALL)===1024&&B.ev(ALL)===1024&&A.errs.length+B.errs.length===0,B.errs[0]);
-const D=G('?rendu=ancien');D.ev(`(()=>{revealAt(3,3,6);bake();mdraw(1000)})()`);D.ev(`RENDU.set('atlas',true)`);const flip=D.ev(`(()=>{mdraw(1016);return bAtl===true&&atlOn()})()`);D.ev(`RENDU.set('atlas',false)`);
-check('bascule en cours de séance : le cache est refait, puis retour à l’ancien rendu sans erreur',flip&&D.ev('(()=>{mdraw(1032);return bAtl===false})()')&&D.errs.length===0,D.errs[0]);
+const D=G();D.ev(`(()=>{revealAt(3,3,6);bake();mdraw(1000)})()`);D.ev(`RENDU.set('atlas',false)`);const off=D.ev(`(()=>{mdraw(1016);return bAtl===false&&!atlOn()})()`);D.ev(`RENDU.set('atlas',true)`);const flip=D.ev(`(()=>{mdraw(1032);return bAtl===true&&atlOn()})()`);
+check('bascule en cours de séance : le cache suit le passage nouveau → historique → nouveau sans erreur',off&&flip&&D.errs.length===0,D.errs[0]);
 check('la sauvegarde ne garde aucune trace du choix (clé morvane_rendu absente avec ?rendu=atlas)',(()=>{const s=B.w.localStorage;for(let i=0;i<s.length;i++)if(s.key(i)==='morvane_rendu')return false;return true})());
 const src=fs.readFileSync(path.join(root,'src/world/atlas.js'),'utf8');
 check('atlas.js : aucun Math.random (hasard pur rnd uniquement), aucun accès à localStorage ni à la sauvegarde',!/Math\.random|localStorage|sessionStorage/.test(src.replace(/\/\*[\s\S]*?\*\//g,'')));
