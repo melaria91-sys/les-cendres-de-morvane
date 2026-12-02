@@ -16,7 +16,7 @@ const NEW='[true,true,true]',OLD='[false,false,false]',DEFAULT='[true,false,true
 check('?rendu=nouveau : les trois zones, source « adresse »',(g=>on(g)===NEW&&src(g)==='adresse')(G({search:'?rendu=nouveau'})));
 check('?rendu=combat : seulement le combat',on(G({search:'?rendu=combat'}))==='[false,true,false]');
 check('?rendu=atlas,ui et ?rendu=atlas%2Cui : deux zones',on(G({search:'?rendu=atlas,ui'}))==='[true,false,true]'&&on(G({search:'?rendu=atlas%2Cui'}))==='[true,false,true]');
-check('valeur inconnue (?rendu=zzz, ?rendu=) : ignorée, ancien rendu',on(G({search:'?rendu=zzz'}))===DEFAULT&&on(G({search:'?rendu='}))===DEFAULT);
+check('valeur inconnue (?rendu=zzz, ?rendu=) : ignorée, nouveau défaut',on(G({search:'?rendu=zzz'}))===DEFAULT&&on(G({search:'?rendu='}))===DEFAULT);
 check('adresse #rendu-ui et #rendu-atlas-combat (forme compatible avec un lien d’artefact)',on(G({search:'#rendu-ui'}))==='[false,false,true]'&&on(G({search:'#rendu-atlas-combat'}))==='[true,true,false]');
 check('mémoire locale seule (morvane_rendu = combat,ui) : ces deux zones, source « memoire »',(g=>on(g)==='[false,true,true]'&&src(g)==='memoire')(G({ls:{morvane_rendu:'combat,ui'}})));
 check('priorité : l’adresse l’emporte sur la mémoire locale',on(G({search:'?rendu=atlas',ls:{morvane_rendu:'combat'}}))==='[true,false,false]');
@@ -31,7 +31,7 @@ check('?rendu=ancien force l’ancien rendu même si la mémoire locale demande 
 {const g=G({});check('zone inconnue : set() refuse, on() renvoie false, rien n’est mémorisé',g.ev("RENDU.set('zzz',true)")===false&&g.ev("RENDU.on('zzz')")===false&&g.w.localStorage.getItem('morvane_rendu')===null)}
 {const g=G({pre:w=>{const gi=w.Storage.prototype.getItem,si=w.Storage.prototype.setItem;w.Storage.prototype.getItem=function(k){if(k==='morvane_rendu')throw new Error('panne');return gi.call(this,k)};w.Storage.prototype.setItem=function(k,v){if(k==='morvane_rendu')throw new Error('panne');return si.call(this,k,v)}}});
  let thrown=false;try{g.ev("RENDU.set('ui',true)")}catch(e){thrown=true}
- check('stockage indisponible pour cette clé : ancien rendu, aucune exception, le jeu démarre',!thrown&&on(g)===DEFAULT&&g.errs.length===0,g.errs[0])}
+ check('stockage indisponible : le nouveau défaut reste actif, sans exception',!thrown&&on(g)===DEFAULT&&g.errs.length===0,g.errs[0])}
 {const mk=(o,f)=>{const g=G(o);g.ev("csStart('g')");if(f)f(g);g.ev('saveGame(1)');return g};
  const a=mk({}),b=mk({search:'?rendu=nouveau'},g=>g.ev("RENDU.set('tout',true)")),sa=JSON.stringify(strip(sv(a))),sb=JSON.stringify(strip(sv(b)));
  check('la sauvegarde est identique (hors horodatage et identifiant de session) avec ou sans le nouveau rendu',sa===sb,sa===sb?'':'différence de contenu');
@@ -45,7 +45,7 @@ check('?rendu=ancien force l’ancien rendu même si la mémoire locale demande 
  check('un seul fichier définit RENDU : src/core/rendu.js',r.length===1&&r[0].replace(/\\/g,'/')==='core/rendu.js',r.join())}
 /* Phase 1 (zone « ui ») : classe rn-ui sur <html> selon RENDU ; html.pg = page Sac / Héros ouverte ; la feuille css/rendu-ui.css n'agit que sous html.rn-ui */
 {const H=g=>g.w.document.documentElement.classList,R=g=>H(g).contains('rn-ui'),pg=(g,t)=>{g.ev(`tab=${t};panel()`);return H(g).contains('pg')};
- check('classe rn-ui sur <html> : absente par défaut, présente avec ?rendu=ui, #rendu-ui et ?rendu=nouveau, absente si seules atlas/combat sont demandées',R(G({}))&&R(G({search:'?rendu=ui'}))&&R(G({search:'#rendu-ui'}))&&R(G({search:'?rendu=nouveau'}))&&!R(G({search:'?rendu=atlas,combat'}))&&!R(G({search:'?rendu=ancien',ls:{morvane_rendu:'ui'}})));
+ check('classe rn-ui sur <html> : présente par défaut, présente avec ?rendu=ui, #rendu-ui et ?rendu=nouveau, absente si seules atlas/combat sont demandées',R(G({}))&&R(G({search:'?rendu=ui'}))&&R(G({search:'#rendu-ui'}))&&R(G({search:'?rendu=nouveau'}))&&!R(G({search:'?rendu=atlas,combat'}))&&!R(G({search:'?rendu=ancien',ls:{morvane_rendu:'ui'}})));
  {const g=G({});g.ev("RENDU.set('ui',true)");const a=R(g);g.ev("RENDU.set('ui',false)");const b=!R(g);g.ev("RENDU.set('tout',true)");const c=R(g);g.ev('RENDU.reset()');const d=!R(g);
   check('RENDU.set / reset : la classe rn-ui suit la zone « ui » immédiatement (retour à l\'ancien rendu sans recharger)',a&&b&&c&&d,[a,b,c,d].join())}
  {const g=G({search:'?rendu=ui'});g.ev("csStart('g')");const r=['null','\'inv\'','\'st\'','\'sp\'','\'qu\'','\'map\''].map(t=>pg(g,t)).join();
