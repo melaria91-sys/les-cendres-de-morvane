@@ -46,7 +46,7 @@ check('?rendu=ancien force l’ancien rendu même si la mémoire locale demande 
 /* Phase 1 (zone « ui ») : classe rn-ui sur <html> selon RENDU ; html.pg = page Sac / Héros ouverte ; la feuille css/rendu-ui.css n'agit que sous html.rn-ui */
 {const H=g=>g.w.document.documentElement.classList,R=g=>H(g).contains('rn-ui'),pg=(g,t)=>{g.ev(`tab=${t};panel()`);return H(g).contains('pg')};
  check('classe rn-ui sur <html> : présente par défaut, présente avec ?rendu=ui, #rendu-ui et ?rendu=nouveau, absente si seules atlas/combat sont demandées',R(G({}))&&R(G({search:'?rendu=ui'}))&&R(G({search:'#rendu-ui'}))&&R(G({search:'?rendu=nouveau'}))&&!R(G({search:'?rendu=atlas,combat'}))&&!R(G({search:'?rendu=ancien',ls:{morvane_rendu:'ui'}})));
- {const g=G({});g.ev("RENDU.set('ui',true)");const a=R(g);g.ev("RENDU.set('ui',false)");const b=!R(g);g.ev("RENDU.set('tout',true)");const c=R(g);g.ev('RENDU.reset()');const d=!R(g);
+ {const g=G({});g.ev("RENDU.set('ui',true)");const a=R(g);g.ev("RENDU.set('ui',false)");const b=!R(g);g.ev("RENDU.set('tout',true)");const c=R(g);g.ev('RENDU.reset()');const d=R(g);
   check('RENDU.set / reset : la classe rn-ui suit la zone « ui » immédiatement (retour à l\'ancien rendu sans recharger)',a&&b&&c&&d,[a,b,c,d].join())}
  {const g=G({search:'?rendu=ui'});g.ev("csStart('g')");const r=['null','\'inv\'','\'st\'','\'sp\'','\'qu\'','\'map\''].map(t=>pg(g,t)).join();
   check('html.pg avec ?rendu=ui (phase 2) : posée en permanence une fois la partie lancée (Atlas compris : le livre n\'est jamais fermé), jamais sur l\'écran de titre',r==='true,true,true,true,true,true'&&!H(G({search:'?rendu=ui'})).contains('pg'),r&&g.errs[0]);
