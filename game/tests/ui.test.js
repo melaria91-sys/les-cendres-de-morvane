@@ -59,7 +59,7 @@ console.log('\n[2] Démarrage réel avec une ancienne sauvegarde (bouton « Cont
   g.ev("selIt=null;panel()");
   check('sans objet choisi : pas de fiche et le panneau quitte le mode « hasdet »',g.ev("!document.querySelector('#sh .det.pin')&&!document.getElementById('sh').classList.contains('hasdet')"));
   check('en-tête de panneau fixe : titre + bouton ✕ (aria-label) dans .ph, pour les 5 onglets',['inv','st','sp','qu','map'].every(t=>g.ev(`tab='${t}';selIt=null;panel();(function(){const h=document.querySelector('#sh .ph');return !!h&&!!h.querySelector('h2')&&!!h.querySelector('button.x[data-a=cl][aria-label=Fermer]')&&document.querySelectorAll('#sh h2').length>=1})()`)));
-  check('le bouton ✕ ferme toujours le panneau',g.ev("tab='inv';panel();document.querySelector('#sh .ph .x').click();tab===null&&document.getElementById('sh').style.display==='none'"));
+  check('le bouton ✕ ferme toujours le panneau',g.ev("tab='inv';panel();document.querySelector('#sh .ph .x').click();tab===null&&!document.querySelector('#sh .ph')&&(RENDU.on('ui')?document.getElementById('sh').style.display==='block'&&document.getElementById('sh').dataset.t==='atl':document.getElementById('sh').style.display==='none')"));
   // « Jeter » : le 2e toucher immédiat ne confirme pas ; une confirmation posée a la durée voulue fonctionne
   g.ev("inv=[['Pain rassis','🍞',2],['Plume sans reflet','🪶',4]];tab='inv';selIt={k:'i',v:1};panel()");
   g.ev("document.querySelector('#sh [data-a=dr]').click()");const armed=g.ev("typeof selIt.c=='number'&&selIt.c>0&&/Confirmer/.test(document.querySelector('#sh [data-a=dr]').textContent)");
