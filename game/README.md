@@ -24,7 +24,7 @@ Les documents de référence actuels du projet sont à la racine du dépôt : `P
 Les documents détaillés des anciennes phases sont conservés dans `docs/archive/`. Ils servent d'archives historiques et ne doivent pas être considérés comme les consignes actuelles sans vérification.
 
 ## Rendu graphique
-Le nouveau grimoire et le nouvel atlas sont les rendus visuels retenus pour la suite du projet. Dans l'état actuel de cette branche, leur activation passe encore par `src/core/rendu.js` : le basculement permanent du jeu vers le nouveau rendu reste à finaliser et à tester. Ne pas supprimer les fonctions de dessin historiques avant d'avoir vérifié qu'elles ne sont plus utilisées par les zones non couvertes par l'atlas (notamment l'eau et certains effets de carte).
+Le nouveau grimoire et le nouvel atlas sont les rendus visuels retenus pour la suite du projet. Sur cette branche, l'atlas et le grimoire sont activés par défaut. Le rendu de combat reste inchangé. Le mode historique demeure accessible uniquement par un paramètre de diagnostic (`?rendu=ancien`) et dans les tests de non-régression. Ne pas supprimer les fonctions de dessin historiques avant d'avoir vérifié qu'elles ne sont plus utilisées par les zones non couvertes par l'atlas (notamment l'eau et certains effets de carte).
 
 ## Tests
 `npm ci` puis `npm test` depuis ce dossier. Le lanceur permet de cibler une suite avec `node tests/run-all.js --only=atlas` (ou un autre nom de fichier de test). Si aucun fichier ne correspond au filtre, le lanceur doit échouer au lieu d'annoncer un succès.
