@@ -79,7 +79,7 @@ for(const cls of['g','a']){const g=G(4);setup(g,cls);ready(g);
  const r=g.ev(`(function(){try{let d=0;const o=atlTreeSpr;atlTreeSpr=(s,kd,...a)=>{if(kd==1)d++;return o(s,kd,...a)};const m=artMapHero;let h=0;artMapHero=(...a)=>{const r=m(...a);h+=r;return r};
   for(let y=0;y<N&&d<1;y++)for(let x=0;x<N&&d<1;x++)if(map[y][x]=='f'&&TR[x+','+y]&&TR[x+','+y].some(t=>t[4]==1)&&pass(x,y)){px=x;py=y;vx=x;vy=y;for(let j=0;j<N;j++)for(let i=0;i<N;i++)seen.add(i+','+j);bSize=-1;dirty=1;for(let i=0;i<4;i++)mdraw(1000+i*16)}
   atlTreeSpr=o;artMapHero=m;return d+','+h}catch(e){return e.stack}})()`);
- check('carte (rendu par défaut, atlas) : arbres morts dessinés par l'atlas et héros dessiné en image, sans erreur ('+r+')',/^[1-9]\d*,[1-9]\d*$/.test(r),r)}
+ check('carte (rendu par défaut, atlas) : arbres morts dessinés par l\'atlas et héros dessiné en image, sans erreur ('+r+')',/^[1-9]\d*,[1-9]\d*$/.test(r),r)}
 /* Repli ?rendu=ancien : les arbres morts gardent leurs images. */
 {const g=loadGame(root,{seed:6,search:'?rendu=ancien'});setup(g,'a');ready(g);
  const r=g.ev(`(function(){try{let n=0;const o=artTree;artTree=(...a)=>{const r=o(...a);n+=r;return r};const m=artMapHero;let h=0;artMapHero=(...a)=>{const r=m(...a);h+=r;return r};
