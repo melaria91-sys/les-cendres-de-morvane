@@ -9,7 +9,8 @@ const {loadGame}=require('./harness.js'),fs=require('fs'),path=require('path');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));
 let ok=0,ko=0;const fails=[];
 const check=(name,cond,detail)=>{if(cond){ok++;console.log('  ✔ '+name)}else{ko++;fails.push(name);console.log('  ✘ '+name+(detail?'  → '+detail:''))}};
-const G=(seed=1)=>loadGame(root,{seed});
+/* Cette suite conserve les contrôles historiques de taille et de toucher : le combat est explicitement en repli isométrique, tandis que l'Atlas et le grimoire restent actifs. */
+const G=(seed=1)=>loadGame(root,{seed,search:'?rendu=atlas,ui'});
 const sdir=path.join(root,'assets','sprites'),ids=fs.readdirSync(sdir).filter(f=>f.endsWith('.png')).map(f=>f.slice(0,-4)).sort();
 const png=n=>fs.readFileSync(path.join(sdir,n+'.png')),dim=n=>{const b=png(n);return[b.readUInt32BE(16),b.readUInt32BE(20)]};
 console.log('Racine testée :',root);

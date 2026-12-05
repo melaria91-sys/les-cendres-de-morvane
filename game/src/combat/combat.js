@@ -8,7 +8,7 @@ inRng=(s,u)=>{const d=dm(C.pl,u),k=s.k||'dmg';return k=='aoe'?d<=(s.r||1):k=='se
 function startCombat(b,o={}){hvStop('combat');const ty=o.types,xe=o.en,n=xe?xe.length:ty?ty.length:(o.n||Math.min(3,rl(2)+(P.lv>2?1:0))),pool=xe?null:MON[b],zl=xe?null:ZL[b],ob=new Map(),en=[],now=performance.now(),cd={},us={};
 SP[P.cls].forEach((s,i)=>{if(s.use)us[i]=s.use});
 const pl={p:1,get hp(){return P.hp},set hp(v){P.hp=v},get hpm(){return P.hpm},get lv(){return P.lv},x:1,y:6,vx:1,vy:6,pa:6,pm:pmOf(),e:P.cls=='g'?'🛡️':'🏹',s:1,au:'#d9b46a',sp:now+120,st:[]};
-C={pl,en,ob,oa:new Map(),b,lb:o.lb,nm:o.nm,dj:o.dj,sel:null,ins:null,rd:1,fl:[],fx:[],pt:[],busy:1,ep:0,act:null,drop:o.drop||[],cd,us,wc:0,xr:o.xr};
+C={pl,en,ob,oa:new Map(),b,lb:o.lb,nm:o.nm,dj:o.dj,sel:null,ins:null,rd:1,fl:[],fx:[],pt:[],busy:1,ep:0,act:null,drop:o.drop||[],cd,us,wc:0,xr:o.xr,td:tdOn()};
 for(let i=0;i<n;i++){const m=xe?xe[i][0]:ty?pool[ty[i]]:pool[rl(pool.length)-1],l=xe?xe[i][1]:Math.max(zl[0],Math.min(rr(zl[0],zl[1]),P.lv+2));let x,y;do{x=rr(4,7);y=rr(0,3)}while(en.some(e=>e.x==x&&e.y==y));const e=mstat(m,l);e.x=e.vx=x;e.y=e.vy=y;e.sp=now+300+i*230;en.push(e)}
 for(let k=0;k<40;k++){ob.clear();while(ob.size<(o.obn==null?7:o.obn)){const x=rr(0,7),y=rr(0,7);if(!(x<3&&y>4)&&!en.some(e=>e.x==x&&e.y==y))ob.set(x+','+y,rl(3)-1)}const m=bfs(pl,99);if(en.every(e=>A4.some(([a,c])=>m.has((e.x+a)+','+(e.y+c)))))break}
 $('cb').style.display='flex';$('cres').className='';$('cl').innerHTML='';cbuild();cfit();

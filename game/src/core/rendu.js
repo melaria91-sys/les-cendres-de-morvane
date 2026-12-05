@@ -1,10 +1,10 @@
-/* Configuration graphique : le grimoire et l'atlas sont le rendu normal. Le combat conserve son rendu actuel.
+/* Configuration graphique : l'atlas, le grimoire et la vue du dessus en combat sont les rendus normaux.
    Zones : 'atlas' (carte d'exploration), 'combat', 'ui' (interface / grimoire).
-   Priorité : 1) adresse ?rendu=… ou #rendu-… (diagnostic ponctuel) ; 2) mémoire locale 'morvane_rendu' ; 3) nouveau rendu par défaut (atlas + ui).
+   Priorité : 1) adresse ?rendu=… ou #rendu-… (diagnostic ponctuel) ; 2) mémoire locale 'morvane_rendu' ; 3) nouveau rendu par défaut (atlas + combat + ui).
    Valeurs : nouveau | ancien | une ou plusieurs zones. ?rendu=ancien reste un repli de diagnostic, pas un choix proposé en jeu.
    Le choix n'entre JAMAIS dans la sauvegarde. Les fonctions historiques de dessin restent nécessaires à certaines couches (eau, effets et compatibilité).
    Console : RENDU.set('atlas',false) · RENDU.reset() · RENDU.state(). */
-const RENDU=(()=>{const Z=['atlas','combat','ui'],K='morvane_rendu',DEF={atlas:true,combat:false,ui:true};let cur={},src='defaut';
+const RENDU=(()=>{const Z=['atlas','combat','ui'],K='morvane_rendu',DEF={atlas:true,combat:true,ui:true};let cur={},src='defaut';
  const parse=s=>{s=String(s==null?'':s).toLowerCase().trim();if(!s)return null;const r={};
   if(/^(nouveau|tout)$/.test(s)){Z.forEach(z=>r[z]=true);return r}
   if(/^(ancien)$/.test(s)){Z.forEach(z=>r[z]=false);return r}

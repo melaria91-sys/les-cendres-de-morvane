@@ -1,5 +1,5 @@
 'use strict';
-/* Interrupteur graphique : atlas + grimoire par défaut, combat inchangé ; repli ancien explicite ; classe rn-ui / html.pg — jsdom, sans rendu.
+/* Interrupteur graphique : atlas + grimoire + combat vu du dessus par défaut ; repli ancien explicite ; classe rn-ui / html.pg — jsdom, sans rendu.
    Usage : node tests/rendu.test.js [racine] */
 const {loadGame}=require('./harness.js'),fs=require('fs'),path=require('path');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));
@@ -11,8 +11,12 @@ const on=g=>JSON.stringify(['atlas','combat','ui'].map(z=>g.ev(`RENDU.on('${z}')
 const src=g=>g.ev('RENDU.state().source');
 const keys=g=>{const s=g.w.localStorage,r=[];for(let i=0;i<s.length;i++)r.push(s.key(i));return r.sort()};
 const sv=g=>JSON.parse(g.w.localStorage.getItem('morvane_save_v2')),strip=d=>{const c=JSON.parse(JSON.stringify(d));delete c.ts;delete c.sid;return c};
-const NEW='[true,true,true]',OLD='[false,false,false]',DEFAULT='[true,false,true]';
-{const g=G({});check('par défaut : nouvel atlas + grimoire, combat inchangé, source « defaut »',on(g)===DEFAULT&&src(g)==='defaut'&&g.errs.length===0,g.errs[0])}
+const NEW='[true,true,true]',OLD='[false,false,false]',DEFAULT='[true,true,true]',OLD_COMBAT='[true,false,true]';
+{const g=G({});check('par défaut : atlas + grimoire + combat vu du dessus, source « defaut »',on(g)===DEFAULT&&src(g)==='defaut'&&g.errs.length===0,g.errs[0])}
+{const idx=fs.readFileSync(path.join(root,'index.html'),'utf8'),top=G({}),old=G({search:'?rendu=atlas,ui'});
+ top.ev("csStart('g');startCombat('v',{n:1})");old.ev("csStart('g');startCombat('v',{n:1})");
+ check('index : combat-top.js suit combat-render.js ; le combat par défaut démarre en vue du dessus',idx.indexOf('src/combat/combat-render.js')<idx.indexOf('src/combat/combat-top.js')&&idx.indexOf('src/combat/combat-top.js')<idx.indexOf('src/ui/class-select.js')&&top.ev("C.td===true&&typeof tdDraw==='function'")&&top.errs.length===0,top.errs[0]);
+ check('repli ?rendu=atlas,ui : le combat démarre en isométrique et l’Atlas reste actif',old.ev("C.td===false&&RENDU.on('atlas')===true")&&old.errs.length===0,old.errs[0])}
 check('?rendu=nouveau : les trois zones, source « adresse »',(g=>on(g)===NEW&&src(g)==='adresse')(G({search:'?rendu=nouveau'})));
 check('?rendu=combat : seulement le combat',on(G({search:'?rendu=combat'}))==='[false,true,false]');
 check('?rendu=atlas,ui et ?rendu=atlas%2Cui : deux zones',on(G({search:'?rendu=atlas,ui'}))==='[true,false,true]'&&on(G({search:'?rendu=atlas%2Cui'}))==='[true,false,true]');
@@ -24,7 +28,7 @@ check('?rendu=ancien force l’ancien rendu même si la mémoire locale demande 
 {const g=G({}),K=()=>g.w.localStorage.getItem('morvane_rendu');
  g.ev("RENDU.set('combat',true)");const a=on(g)===NEW&&K()==='atlas,combat,ui';
  g.ev("RENDU.set('atlas',true)");const b=on(g)===NEW&&K()==='atlas,combat,ui';
- g.ev("RENDU.set('combat',false)");const c=on(g)===DEFAULT&&K()==='atlas,ui';
+ g.ev("RENDU.set('combat',false)");const c=on(g)===OLD_COMBAT&&K()==='atlas,ui';
  g.ev("RENDU.set('tout',true)");const d=on(g)===NEW;
  g.ev("RENDU.reset()");const e=on(g)===DEFAULT&&K()===null&&src(g)==='defaut';
  check('set / reset : mémorisation par zone depuis le nouveau défaut, « tout », retour au défaut et clé effacée',a&&b&&c&&d&&e,[a,b,c,d,e].join())}

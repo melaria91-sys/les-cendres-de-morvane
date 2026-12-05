@@ -9,7 +9,7 @@ if(C.over)h='';
 else if(C.sel!=null){const s=SP[P.cls][C.sel],r=dmgR(s),x=[];if((s.k||'dmg')!='self'&&s.d[1]>0)x.push('Dégâts '+r[0]+'–'+r[1]);x.push(scap(s).replace(/^./,c=>c.toUpperCase()),s.pa+' PA');if(s.cd)x.push('Recharge '+s.cd);if(s.use)x.push(s.use+'×/combat');if(s.pen)x.push('Ignore l\'armure');
 h=`<div class="ic"><i>${s.i}</i><div><b>${s.n}</b><p>${s.t}</p><div class="ch">${x.map(v=>`<span>${v}</span>`).join('')}</div>${s.k=='self'||s.k=='aoe'?'<p class="tp">Touche-toi (ou la carte) pour lancer.</p>':''}</div></div>`}
 else if(C.ins&&C.ins.hp>0){const e=C.ins,sts=(e.st||[]).map(v=>`<span>${STX[v.k][0]} ${STX[v.k][1]}</span>`).join('');h=`<div class="ic foe">${artI(e)}<div><b>${e.n}</b><small>niveau ${e.lv}${e.lv>P.lv?' (+'+(e.lv-P.lv)+')':''}</small><p>${e.ab||e.t}</p><div class="ch"><span>PV ${Math.max(0,e.hp)}/${e.hpm}</span><span>Dégâts ${e.d[0]}–${e.d[1]}</span>${e.ar?`<span>Armure ${e.ar}</span>`:''}<span>Portée ${e.po}</span><span>${e.pm?'Déplacement '+e.pm:'Immobile'}</span>${e.lv-P.lv>=5?'<span class="wr">Très dangereux</span>':''}${sts}</div></div></div>`}
-else if(!C.ep&&!C.busy&&C.rd<2)h='<div class="ih">Touche une case bleue pour bouger, ou choisis un sort.</div>';
+else if(!C.ep&&!C.busy&&C.rd<2)h='<div class="ih">Touche une case '+(C.td?'dorée':'bleue')+' pour bouger, ou choisis un sort.</div>';
 n.innerHTML=h;n.className=h?'on':''}
 let tst=0;function toast(m){const n=$('cin');n.innerHTML=`<div class="ih warn">${m}</div>`;n.className='on';clearTimeout(tst);tst=setTimeout(()=>{if(C)cinfo()},1500)}
 function ui(){if(!C||!C.pl)return;const pl=C.pl,hp=Math.max(0,P.hp),can=!C.busy&&!C.over;if(C.ins&&C.ins.hp<=0)C.ins=null;
@@ -20,10 +20,10 @@ $('act').querySelectorAll('.sc').forEach(b=>{const s=b.dataset.s;if(s=='e'){b.di
 $('ctr').innerHTML=C.en.map((e,i)=>e.mn&&e.hp<=0?'':`<button class="tk${e.hp<=0?' dead':''}${C.ins==e?' on':''}${C.act==e?' act':''}" data-i="${i}">${artI(e)}<small class="${e.lv-P.lv>=5?'hi':''}">${e.lv}</small><u><s style="width:${Math.max(0,e.hp/e.hpm*100)}%"></s></u></button>`).join('');
 C.rch=can&&C.sel==null?bfs(pl,pl.pm):null;C.thr=C.ins&&C.ins.hp>0?threat(C.ins):null;cinfo()}
 /* zones de toucher : celles d'origine (inchangées) + le corps du sprite quand il dépasse l'ancienne zone (u.tp = hauteur dessinée, posée par cunit) ; jamais plus petites qu'avant */
-const heroAt=(mx,my)=>{const[a,c]=pj(C.pl.vx,C.pl.vy),h=C.pl.tp;return Math.min(Math.hypot(mx-a,(my-(c+th*.5-tw*.3))*.85),h?Math.hypot(mx-a,(my-(c+th*.5-h*.5))*.85):1e9)<tw*.5};
+const heroAt=(mx,my)=>{if(C.td)return tdHeroAt(mx,my);const[a,c]=pj(C.pl.vx,C.pl.vy),h=C.pl.tp;return Math.min(Math.hypot(mx-a,(my-(c+th*.5-tw*.3))*.85),h?Math.hypot(mx-a,(my-(c+th*.5-h*.5))*.85):1e9)<tw*.5};
 function doSelf(s){if(s.k=='aoe'&&!C.en.some(e=>e.hp>0&&dm(C.pl,e)<=(s.r||1)))return toast('Aucun ennemi à portée.');cast(s,null)}
-function unitAt(mx,my){let b=null,bd=1e9;for(const e of C.en){if(e.hp<=0)continue;const[a,c]=pj(e.vx,e.vy),k=e.s||1,d=Math.min(Math.hypot(mx-a,(my-(c+th*.5-tw*.3*k))*.85),e.tp?Math.hypot(mx-a,(my-(c+th*.5-e.tp*.5))*.85):1e9);if(d<tw*.46*k&&d<bd){bd=d;b=e}}return b}
-cc.onclick=ev=>{if(!C||!C.pl||C.busy||C.over)return;const r=cc.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,dx=(mx-ox)/(tw/2),dy=(my-oy)/(th/2),x=Math.floor((dx+dy)/2),y=Math.floor((dy-dx)/2),pl=C.pl,u=unitAt(mx,my)||C.en.find(v=>v.hp>0&&v.x==x&&v.y==y);
+function unitAt(mx,my){if(C.td)return tdUnitAt(mx,my);let b=null,bd=1e9;for(const e of C.en){if(e.hp<=0)continue;const[a,c]=pj(e.vx,e.vy),k=e.s||1,d=Math.min(Math.hypot(mx-a,(my-(c+th*.5-tw*.3*k))*.85),e.tp?Math.hypot(mx-a,(my-(c+th*.5-e.tp*.5))*.85):1e9);if(d<tw*.46*k&&d<bd){bd=d;b=e}}return b}
+cc.onclick=ev=>{if(!C||!C.pl||C.busy||C.over)return;const r=cc.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,dx=(mx-ox)/(tw/2),dy=(my-oy)/(th/2),q=C.td?tdCell(mx,my):null,x=q?q[0]:Math.floor((dx+dy)/2),y=q?q[1]:Math.floor((dy-dx)/2),pl=C.pl,u=unitAt(mx,my)||C.en.find(v=>v.hp>0&&v.x==x&&v.y==y);
 if(C.sel!=null){const s=SP[P.cls][C.sel],k=s.k||'dmg';if(k=='self'||k=='aoe'){if(heroAt(mx,my))return doSelf(s);C.sel=null;return ui()}if(u){if(!inRng(s,u))return toast('Cible hors de portée.');if(s.dash&&!dashPath(u))return toast('Aucun passage jusqu\'à la cible.');return cast(s,u)}C.sel=null;return ui()}
 if(u){C.ins=C.ins==u?null:u;return ui()}
 const m=C.rch||bfs(pl,pl.pm),c=m.get(x+','+y);if(c>0){const p=bpath(pl,x,y);pl.pm-=c;pl.x=x;pl.y=y;pl.wp=p;sfx(180,.08);C.ins=null;ui()}else if(C.ins){C.ins=null;ui()}};
@@ -31,6 +31,7 @@ $('act').onclick=e=>{const b=e.target.closest('button');if(!b||!C||C.busy||C.ove
 $('ctr').onclick=e=>{const b=e.target.closest('button');if(!b||!C||C.over)return;const u=C.en[+b.dataset.i];if(u.hp<=0)return;C.sel=null;C.ins=C.ins==u?null:u;ui()};
 function cfit(){const v=$('cvw'),W=v.clientWidth,H=v.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!W||!H||!C||!C.pl)return;
 CBT.W=W;CBT.H=H;CBT.d=d;CBT.spr={};cc.width=Math.round(W*d);cc.height=Math.round(H*d);cc.style.width=W+'px';cc.style.height=H+'px';cz.setTransform(d,0,0,d,0,0);
+if(C.td)return tdFit();
 const top=76,bot=10,av=H-top-bot;tw=Math.max(24,Math.min((W-16)/G,av/(.9+.5*(G+.75))));const R=Math.min(.64,Math.max(.5,(av/tw-.9)/(G+.75)));th=tw*R;ox=W/2;oy=top+Math.max(0,(av-tw*(.9+R*(G+.75)))/2)+.9*tw;cscene()}
 addEventListener('resize',()=>{if(C&&C.pl&&$('cb').style.display=='flex')cfit()});
 function cres(r){if(!C)return;const c=$('crc');let h='';
