@@ -265,7 +265,7 @@ console.log('\n[13] Interface : accès, panneau compact, recettes, raisons d\'in
  moveTo(g,[3,3]);g.ev("tab='st';selIt=null;panel()");const rows=qa('#sh .mrow');
  check('fiche du héros : section « Métiers » avec le niveau et l\'XP du métier (une ligne tactile)',rows.length===1&&/Travailleur du cuir/.test(rows[0].textContent)&&/Niv\. 2/.test(rows[0].textContent),rows.map(r=>r.textContent).join('|'));
  rows[0].click();check('toucher cette ligne ouvre le panneau du métier',g.ev('tab')==='cr'&&/Travailleur du cuir/.test(q('#sh .ph').textContent));
- q('#sh [data-a=cl]').click();check('✕ ferme le panneau',g.ev("tab===null&&!document.querySelector('#sh .ph')&&(RENDU.on('ui')?document.getElementById('sh').style.display==='block'&&document.getElementById('sh').dataset.t==='atl':document.getElementById('sh').style.display==='none')"));
+ q('#sh [data-a=cl]').click();check('✕ ferme le panneau : retour au chapitre Atlas, le livre reste ouvert sur la carte (rendu par défaut)',g.ev("(tab===null&&(RENDU.on('ui')?document.getElementById('sh').style.display==='block'&&document.getElementById('sh').dataset.t==='atl':document.getElementById('sh').style.display==='none'))"));
  g.ev("tab='inv';selIt={k:'r',v:'peau_brute'};panel()");T=q('#sh .det.pin').textContent;
  check('fiche d\'une peau dans la réserve (étape I1) : « Matière première » et les recettes qui l\'utilisent (plus de « Objet sans effet »)',/Matière première/.test(T)&&/Tanner les peaux/.test(T)&&/Tannage soigné/.test(T)&&!/Objet sans effet/.test(T),T);
  g.ev("add('Herbe sombre','🌿',1)");g.ev("selIt={k:'r',v:'herbe_sombre'};panel()");T=q('#sh .det.pin').textContent;
