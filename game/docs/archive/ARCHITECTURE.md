@@ -1,3 +1,5 @@
+<!-- Archive historique : ne pas utiliser comme documentation de référence courante. Voir les cinq documents à la racine du dépôt. -->
+
 # Architecture
 
 ## Principes

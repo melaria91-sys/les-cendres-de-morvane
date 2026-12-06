@@ -11,13 +11,12 @@
 <div id="mw"><main id="mp"><canvas id="cv"></canvas><div id="loc"><b id="lcn"></b><span id="lcp"></span><span id="lcw"></span></div><div id="dsc" hidden><button id="dsh" type="button" data-a="tg" aria-expanded="false" aria-controls="dsb"><i id="dsi"></i><span><b id="dst"></b><small id="dss"></small></span><u id="dsn" hidden></u><em aria-hidden="true">▾</em></button><div id="dsb" role="region" aria-label="Lieux à proximité" hidden></div></div><div id="tv"><div class="tb"><i id="tvb"></i></div><span id="tvt"></span><button class="ib" id="tvc" style="width:auto;padding:0 10px">Annuler</button></div><div id="hv" hidden></div></main></div>
 <section id="inf"><button id="svw" type="button" hidden></button><button id="obj" type="button" hidden></button><div id="lg">Touche une case de la carte pour voyager.</div></section>
 <div id="ac"><button id="se">📍 Lieux</button><button id="co">⚔️ Combat</button><button id="re">🔥 Camp</button></div>
-<nav><button data-t="atl"><i>🧭</i>Atlas</button><button data-t="map"><i>🗺️</i>Carte</button><button data-t="inv"><i>🎒</i>Sac</button><button data-t="st"><i>🧙</i>Héros</button><button data-t="sp"><i>📖</i>Sorts</button><button data-t="qu"><i>❗</i>Quêtes</button></nav>
-<div id="cb"><div id="ctop"><div id="crd"><b id="crn"></b><span id="cph"></span></div><span id="cz"></span><div id="ctr"></div></div>
+<nav><button data-t="atl"><i>🧭</i>Atlas</button><button data-t="map"><i>🗺️</i>Carte</button><button data-t="fight" hidden><i>⚔️</i>Combat</button><button data-t="inv"><i>🎒</i>Sac</button><button data-t="st"><i>🧙</i>Héros</button><button data-t="sp"><i>📖</i>Sorts</button><button data-t="qu"><i>❗</i>Quêtes</button></nav>
+<div id="zn"><div id="znc"><h2 id="znt"></h2><div id="znv"></div><div id="znd"></div><div id="zno"></div></div></div>
+<div id="sh"><div id="shp"></div><div id="cb" style="display:none"><div id="ctop"><div id="crd"><b id="crn"></b><span id="cph"></span></div><span id="cz"></span><div id="ctr"></div></div>
 <div id="cvw"><canvas id="cc"></canvas><div id="cin"></div></div>
 <div id="cpn"><div id="chr"><div id="chav"><span id="chi"></span><small id="chl"></small></div><div id="chs"><div id="chb"><u></u><i></i><span></span></div><div id="cpp"></div></div></div><div id="act"></div><div id="cl"></div></div>
-<div id="cres"><div id="crc"></div><button id="cont">Continuer</button></div></div>
-<div id="zn"><div id="znc"><h2 id="znt"></h2><div id="znv"></div><div id="znd"></div><div id="zno"></div></div></div>
-<div id="sh"></div>
+<div id="cres"><div id="crc"></div><button id="cont">Continuer</button></div></div></div>
 <div id="sio" hidden><div id="sioc"></div></div>
 <div id="cs"><h1>Les Cendres de Morvane</h1><p>Le soleil ne se lève plus qu'à moitié sur ces terres. Choisis ta voie.</p>
 <button class="cls" id="ld" style="display:none"><b>Continuer</b><span id="ldi"></span></button>
@@ -72,6 +71,7 @@
 <script src="src/combat/enemy-ai.js"></script>
 <script src="src/combat/combat-scene.js"></script>
 <script src="src/combat/combat-render.js"></script>
+<script src="src/combat/combat-top.js"></script>
 <script src="src/ui/class-select.js"></script>
 <script src="src/game/save-io.js"></script>
 <script src="src/game/save-cloud.js"></script>

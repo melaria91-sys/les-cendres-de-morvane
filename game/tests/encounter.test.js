@@ -121,7 +121,7 @@ T(()=>{const g=start(1,ALL);begin(g,5);
   g.ev("zshow('Alentours','<p>fenêtre ouverte par le joueur</p>',[['Fermer',zclose]]);after=function(){globalThis.__apres=1};tab='inv';panel();sio()");
   check('jeu d’essai : une fenêtre (avec un « après » en attente), le panneau Sac et l’écran d’export sont ouverts pendant l’expédition',g.ev('zopen()')&&g.ev("tab==='inv'")&&!el(g,'sio').hidden&&g.ev('typeof after')==='function'&&el(g,'sh').style.display==='block');
   let k=0;while(g.ev('!!trav')&&k++<40)tick(g);
-  check('la rencontre ferme tout : fenêtre (son « après » ne se lance pas), panneau, écran d’export ; le combat est au premier plan',!!g.ev('C')&&!g.ev('zopen()')&&g.ev('tab')===null&&el(g,'sh').style.display==='none'&&el(g,'sio').hidden&&g.ev('after')===null&&g.ev('typeof __apres')==='undefined'&&sameMonsters(g),g.ev('zopen()')+' '+g.ev('tab')+' '+el(g,'sio').hidden);
+  check('la rencontre ferme tout : fenêtre (son « après » ne se lance pas), écran d’export ; le combat est au premier plan dans son onglet',!!g.ev('C')&&!g.ev('zopen()')&&g.ev("tab==='fight'")&&el(g,'sh').style.display==='block'&&el(g,'sh').dataset.t==='fight'&&el(g,'cb').style.display!=='none'&&el(g,'sio').hidden&&g.ev('after')===null&&g.ev('typeof __apres')==='undefined'&&sameMonsters(g),g.ev('zopen()')+' '+g.ev('tab')+' '+el(g,'sio').hidden);
   const cell=pos(g),k1=g.ev('xped.k');finish(g,'win');g.advance(2000);el(g,'cont').click();
   check('après la victoire l’expédition reprend toute seule (case suivante en vol, même case, même compteur), sans fenêtre à fermer',!g.ev('C')&&g.ev('!!trav')&&pos(g)===cell&&g.ev('xped.k')===k1&&!g.ev('zopen()')&&g.ev('xped.en')===null)});
 

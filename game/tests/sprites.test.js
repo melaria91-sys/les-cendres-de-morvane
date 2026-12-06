@@ -9,7 +9,8 @@ const {loadGame}=require('./harness.js'),fs=require('fs'),path=require('path');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));
 let ok=0,ko=0;const fails=[];
 const check=(name,cond,detail)=>{if(cond){ok++;console.log('  ✔ '+name)}else{ko++;fails.push(name);console.log('  ✘ '+name+(detail?'  → '+detail:''))}};
-const G=(seed=1)=>loadGame(root,{seed});
+/* Cette suite conserve les contrôles historiques de taille et de toucher : le combat est explicitement en repli isométrique, tandis que l'Atlas et le grimoire restent actifs. */
+const G=(seed=1)=>loadGame(root,{seed,search:'?rendu=atlas,ui'});
 const sdir=path.join(root,'assets','sprites'),ids=fs.readdirSync(sdir).filter(f=>f.endsWith('.png')).map(f=>f.slice(0,-4)).sort();
 const png=n=>fs.readFileSync(path.join(sdir,n+'.png')),dim=n=>{const b=png(n);return[b.readUInt32BE(16),b.readUInt32BE(20)]};
 console.log('Racine testée :',root);
@@ -74,11 +75,18 @@ for(const cls of['g','a']){const g=G(4);setup(g,cls);ready(g);
   const n=g.ev(`(function(){let c=0;const o=artProp;artProp=(z,id,...a)=>{const r=o(z,id,...a);if(id=='cloche')c+=r;return r};cdraw(4000);cdraw(4016);artProp=o;return c/2})()`),has=g.ev('[...C.ob.values()].some(v=>v==0)');
   max=Math.max(max,n);if(has&&n>=1)any++}
  check('la cloche brisée est unique dans une arène de village (max '+max+' sur 14 arènes, présente dans '+any+')',max<=1&&any>=3)}
+/* Rendu par défaut (atlas) : les arbres morts sont dessinés par l'atlas (atlTreeSpr), le héros reste dessiné en image. */
 {const g=G(6);setup(g,'a');ready(g);
+ const r=g.ev(`(function(){try{let d=0;const o=atlTreeSpr;atlTreeSpr=(s,kd,...a)=>{if(kd==1)d++;return o(s,kd,...a)};const m=artMapHero;let h=0;artMapHero=(...a)=>{const r=m(...a);h+=r;return r};
+  for(let y=0;y<N&&d<1;y++)for(let x=0;x<N&&d<1;x++)if(map[y][x]=='f'&&TR[x+','+y]&&TR[x+','+y].some(t=>t[4]==1)&&pass(x,y)){px=x;py=y;vx=x;vy=y;for(let j=0;j<N;j++)for(let i=0;i<N;i++)seen.add(i+','+j);bSize=-1;dirty=1;for(let i=0;i<4;i++)mdraw(1000+i*16)}
+  atlTreeSpr=o;artMapHero=m;return d+','+h}catch(e){return e.stack}})()`);
+ check('carte (rendu par défaut, atlas) : arbres morts dessinés par l\'atlas et héros dessiné en image, sans erreur ('+r+')',/^[1-9]\d*,[1-9]\d*$/.test(r),r)}
+/* Repli ?rendu=ancien : les arbres morts gardent leurs images. */
+{const g=loadGame(root,{seed:6,search:'?rendu=ancien'});setup(g,'a');ready(g);
  const r=g.ev(`(function(){try{let n=0;const o=artTree;artTree=(...a)=>{const r=o(...a);n+=r;return r};const m=artMapHero;let h=0;artMapHero=(...a)=>{const r=m(...a);h+=r;return r};
   for(let y=0;y<N&&n<1;y++)for(let x=0;x<N&&n<1;x++)if(map[y][x]=='f'&&TR[x+','+y]&&TR[x+','+y].some(t=>t[4]==1)&&pass(x,y)){px=x;py=y;vx=x;vy=y;for(let j=0;j<N;j++)for(let i=0;i<N;i++)seen.add(i+','+j);bSize=-1;dirty=1;for(let i=0;i<4;i++)mdraw(1000+i*16)}
   artTree=o;artMapHero=m;return n+','+h}catch(e){return e.stack}})()`);
- check('carte : arbres morts et héros dessinés en images, sans erreur ('+r+')',/^[1-9]\d*,[1-9]\d*$/.test(r),r)}
+ check('carte (repli ?rendu=ancien) : arbres morts et héros dessinés en images, sans erreur ('+r+')',/^[1-9]\d*,[1-9]\d*$/.test(r),r)}
 
 console.log('\n[5] Rien d\'autre n\'a bougé : sauvegarde, état de combat, zones de toucher');
 {const g=G(7);setup(g,'g');fight(g,'c','{types:[0,1,2]}');

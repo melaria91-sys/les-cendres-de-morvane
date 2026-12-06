@@ -1,3 +1,5 @@
+<!-- Archive historique : ne pas utiliser comme documentation de référence courante. Voir les cinq documents à la racine du dépôt. -->
+
 # Projet « Les Cendres de Morvane » : RPG dark fantasy mobile (HTML5 canvas)
 
 ## Rôle et préférences

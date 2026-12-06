@@ -13,7 +13,7 @@ const exDir=(dx,dy)=>['est','sud-est','sud','sud-ouest','ouest','nord-ouest','no
 const exKnown=(x,y)=>seen.has(x+','+y);
 
 /* Point d'entrée d'un toucher sur la carte (appelé par askTravel) : route selon ce qui est découvert. */
-function exGo(x,y){const p=pathTo(x,y,2);if(!p)return log('Aucun chemin ne mène là-bas.');
+function exGo(x,y){if(C)return;const p=pathTo(x,y,2);if(!p)return log('Aucun chemin ne mène là-bas.');
 const i=p.findIndex(([u,v])=>!exKnown(u,v));
 if(i<0){xpend=null;return exWalk(p,0)}                  /* tout est découvert : marche classique */
 if(i==0){xpend=null;return exSheet([x,y])}              /* déjà à la lisière : fenêtre d'expédition */
@@ -35,7 +35,7 @@ function exStart(tg,n){if(trav||C||xped)return;xped={sd:exSeed(),tg,n,k:0,lg:0,n
 $('tv').style.display='flex';log('🔥 Tu allumes ta torche et t\'enfonces dans l\'inconnu.');exNext();xpMsg='';tickTravel();dscRender();saveGame()}
 
 /* Prépare la case suivante (ou termine). Appelée au départ, puis à chaque arrivée d'une case d'expédition. Chaque case est une « jambe » d'un seul trav (q vide) : u = case inconnue entrée, g = secondes de jeu créditées. */
-function exNext(){const e=xped;if(!e)return;
+function exNext(){if(C)return;const e=xped;if(!e)return;
 if(e.stop)return exEnd('stop');
 if(e.pl&&px==e.tg[0]&&py==e.tg[1])return exEnd('but');   /* destination = un lieu DÉJÀ découvert (quête) : on s'arrête en y arrivant ; une destination inconnue n'est qu'un cap */
 if(e.k>=e.n)return exEnd('n');
@@ -61,13 +61,13 @@ const fx=u-px,fy=v-py,s=fx*dx+fy*dy-.5*Math.abs(fx*dy-fy*dx)-.3*(d+1);   /* en a
 if(!bs||s>bs.s+1e-9||(s>bs.s-1e-9&&(v<bs.y||v==bs.y&&u<bs.x)))bs={s,x:u,y:v}}}
 if(!bs)return false;e.tg=[bs.x,bs.y];e.pl=0;return true}
 
-function exEnd(why){const e=xped;xped=null;xpend=null;trav=null;$('tv').style.display='none';$('tvc').textContent='Annuler';$('znv').textContent='';trvWx='';
+function exEnd(why){if(C||!xped)return;const e=xped;xped=null;xpend=null;trav=null;$('tv').style.display='none';$('tvc').textContent='Annuler';$('znv').textContent='';trvWx='';
 const k=e?e.k:0,nw=e?seen.size-e.s0:0,dt=e?Math.round(t-e.t0):0,pl=(n,s)=>n+' '+s+(n>1?'s':''),
 sum=k?pl(k,'case')+' inconnue'+(k>1?'s':'')+' explorée'+(k>1?'s':'')+', '+pl(nw,'case')+' révélée'+(nw>1?'s':'')+', '+fmt(dt)+' de temps de jeu.':'',
 head={but:'🎯 Tu atteins ta destination.',n:'🔥 Expédition terminée.',stop:'🛑 Expédition interrompue.',bloque:'🚧 Tu ne peux plus avancer : tout ce qui est accessible est déjà découvert.'}[why]||'Expédition terminée.';
 xpMsg=head+(sum?' '+sum:'');xpEnd={why,k,nw,dt};log(xpMsg);dscRender()}
 
-function exStop(){if(!xped||xped.stop||xped.en)return;xped.stop=1;log('🛑 La case en cours se termine, puis tu t\'arrêtes.');saveGame()}   /* la demande d'arrêt survit à une fermeture */
+function exStop(){if(C||!xped||xped.stop||xped.en)return;xped.stop=1;log('🛑 La case en cours se termine, puis tu t\'arrêtes.');saveGame()}   /* la demande d'arrêt survit à une fermeture */
 
 /* Case inconnue atteinte : révèle le disque de rayon EXP.rad (seul endroit où l'expédition découvre quelque chose) et lance l'anneau de révélation. */
 function exReveal(){const n0=seen.size;revealAt(px,py,EXP.rad);if(xped){xped.k++;xped.nw+=seen.size-n0}xpfx={x:px,y:py,ts:performance.now()}}
@@ -112,18 +112,18 @@ function exAfter(){if(!xped||xped.en)return;exNext();if(trav){$('tv').style.disp
 function exEncUi(){const w=!!(xped&&xped.en),c=$('co'),lab=w?'⚔️ COMBAT !':'⚔️ Combat';if(c.textContent!=lab)c.textContent=lab;c.classList.toggle('enc',w);
 if(w){$('tv').style.display='flex';$('tvt').textContent='⚔️ Une rencontre ! Touche COMBAT !';$('tvb').style.width='100%';$('tvc').style.display='none'}else if($('tvc').style.display)$('tvc').style.display=''}
 /* Arrivée d'une case d'expédition SANS effet d'interface : temps de jeu (registre), position, biome, révélation (case inconnue), tempête, puis case suivante ou fin. Source unique : exArrive (en direct) et exCatchUp (rattrapage). */
-function exCore(){const L=trav;t+=L.g!=null?L.g:L.dur/1000;px=L.x;py=L.y;const b=map[py][px],zc=b!=lastB;lastB=b;vis[b]=1;
+function exCore(){if(C||!trav||!trav.ex)return null;const L=trav;t+=L.g!=null?L.g:L.dur/1000;px=L.x;py=L.y;const b=map[py][px],zc=b!=lastB;lastB=b;vis[b]=1;
 if(L.u)exReveal();
 const hit=exStorm(),en=L.u?exEnc(b,xped.lg):null;xped.lg++;
 if(en){xped.en=en;xped.ne++;trav=null;return{hit,zc,b,enc:1}}   /* rencontre : l'expédition s'arrête ici, aucune case en vol */
 exNext();return{hit,zc,b}}
 /* Arrivée en direct : exCore, puis les effets d'interface d'une arrivée (quêtes, lieux, HUD et sauvegarde, journal). */
-function exArrive(){const c=exCore();if(c.hit){const m=$('mp');m.classList.remove('hit');void m.offsetWidth;m.classList.add('hit')}
+function exArrive(){if(C||!trav||!trav.ex)return;const c=exCore();if(c.hit){const m=$('mp');m.classList.remove('hit');void m.offsetWidth;m.classList.add('hit')}
 quests();const dn=dscArrive(c.zc),mm=xpMsg;xpMsg='';hud();
 log(c.enc?[c.hit,dn,'⚔️ Une rencontre te barre la route !'].filter(Boolean).join(' · '):mm?[c.hit,mm,dn].filter(Boolean).join(' · '):c.hit&&dn?c.hit+' · '+dn:c.hit||dn||B[c.b].n+' — '+AMB[c.b][Math.floor(Math.random()*2)]);
 if(c.enc)exAuto()}   /* rencontre : hud() vient d'enregistrer xped.en, le combat démarre aussitôt */
 /* Rattrapage : termine, dans l'ordre, toutes les cases dont l'heure de fin est passée. Ni HUD, ni sauvegarde, ni journal par case. */
-function exCatchUp(now){const r={legs:0,hits:[],zc:false};let g=0;
+function exCatchUp(now){const r={legs:0,hits:[],zc:false};if(C)return r;let g=0;
 while(xped&&trav&&trav.ex&&now>=trav.t0+trav.dur&&g<EXMAX){const c=exCore();g++;r.legs++;if(c.hit)r.hits.push(c.hit);if(c.enc)r.enc=1;r.zc=r.zc||c.zc}
 if(g>=EXMAX&&xped)exEnd('bloque');return r}
 /* Rapport d'expédition (fenêtre) : ce qui s'est passé pendant l'absence. b = état avant le rattrapage. */
