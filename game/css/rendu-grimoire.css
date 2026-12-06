@@ -13,9 +13,10 @@ html.rn-ui nav button::before{content:'';position:absolute;inset:4px;border:1px 
 html.rn-ui nav button::after{font:400 15px/1 var(--rn-sc);letter-spacing:.07em;color:var(--rn-encre);text-shadow:0 1px 0 rgba(255,244,214,.5)}
 html.rn-ui nav button[data-t=atl]::after{content:'Atlas'}
 html.rn-ui nav button[data-t=map]::after{content:'Carte'}
+html.rn-ui nav button[data-t=fight]::after{content:'Combat'}
 html.rn-ui nav button[data-t=atl]{order:0}
 html.rn-ui nav button[data-t=map]{order:1}
-html.rn-ui nav button[data-t=sp]::after{content:'Combat'}
+html.rn-ui nav button[data-t=sp]::after{content:'Sorts'}
 html.rn-ui nav button[data-t=st]::after{content:'Héros'}
 html.rn-ui nav button[data-t=inv]::after{content:'Sac'}
 html.rn-ui nav button[data-t=inv][data-st="1"]::after{content:'Sac 📦'}
@@ -23,10 +24,12 @@ html.rn-ui nav button[data-t=qu]::after{content:'Journal'}
 html.rn-ui.pg nav button.on{background:var(--rn-papier);color:var(--rn-encre);border:0;box-shadow:inset 0 0 0 1px var(--rn-or),inset 0 0 14px rgba(255,248,226,.5),0 3px 8px rgba(0,0,0,.6)}
 html.rn-ui.pg nav button.on::before{border-color:rgba(216,181,91,.9)}
 
-html.rn-ui nav button[data-t=sp]{order:2}
-html.rn-ui nav button[data-t=st]{order:3}
-html.rn-ui nav button[data-t=inv]{order:4}
-html.rn-ui nav button[data-t=qu]{order:5}
+html.rn-ui nav button[data-t=fight]{order:2}
+html.rn-ui nav button[data-t=sp]{order:3}
+html.rn-ui nav button[data-t=st]{order:4}
+html.rn-ui nav button[data-t=inv]{order:5}
+html.rn-ui nav button[data-t=qu]{order:6}
+html.rn-ui nav button[hidden]{display:none!important}
 
 /* Livre ouvert : fond sombre plein écran, couverture de cuir, reliure à gauche, page épaisse, onglets sur la tranche droite */
 html.rn-ui.pg nav{height:58px}
@@ -45,11 +48,12 @@ html.rn-ui.pg nav button{position:fixed;z-index:6;right:3px;left:auto;width:44px
 html.rn-ui.pg nav button::before{inset:5px 5px 5px 9px;border-radius:2px 12px 12px 2px}
 html.rn-ui.pg nav button.on{width:50px}
 html.rn-ui.pg nav button[data-t=atl]{top:var(--g-tt)}
-html.rn-ui.pg nav button[data-t=map]{top:calc(var(--g-tt) + 90px)}
-html.rn-ui.pg nav button[data-t=sp]{top:calc(var(--g-tt) + 180px)}
-html.rn-ui.pg nav button[data-t=st]{top:calc(var(--g-tt) + 270px)}
-html.rn-ui.pg nav button[data-t=inv]{top:calc(var(--g-tt) + 360px)}
-html.rn-ui.pg nav button[data-t=qu]{top:calc(var(--g-tt) + 450px)}
+html.rn-ui.pg nav button[data-t=map]{top:calc(var(--g-tt) + 80px)}
+html.rn-ui.pg nav button[data-t=fight]{top:calc(var(--g-tt) + 160px)}
+html.rn-ui.pg nav button[data-t=sp]{top:calc(var(--g-tt) + 240px)}
+html.rn-ui.pg nav button[data-t=st]{top:calc(var(--g-tt) + 320px)}
+html.rn-ui.pg nav button[data-t=inv]{top:calc(var(--g-tt) + 400px)}
+html.rn-ui.pg nav button[data-t=qu]{top:calc(var(--g-tt) + 480px)}
 
 /* Marque-pages du Journal (Quêtes · Métiers · Sauvegarde) : rubans de parchemin pendus sous le titre, queue d'aronde ; le marque-page ouvert est plus long, filet doré */
 html.rn-ui.pg #sh .gm{display:flex;align-items:flex-start;gap:6px;margin:14px -44px 0;padding:0}   /* déborde du retrait de 62 px de l'en-tête : toute la largeur de la page */
@@ -82,13 +86,17 @@ html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) button:not(.x){background:l
  html.rn-ui.pg #sh .ph{padding-top:19px;padding-bottom:13px}
  html.rn-ui.pg #sh .ph .x{top:13px}
  html.rn-ui.pg nav button{width:44px;height:70px;right:calc(var(--g-sr) + 3px)}
- html.rn-ui.pg nav button[data-t=atl],html.rn-ui.pg nav button[data-t=map],html.rn-ui.pg nav button[data-t=sp]{right:auto;left:calc(var(--g-sl) + 3px);transform:rotate(180deg)}
+ html.rn-ui.pg nav button[data-t=atl],html.rn-ui.pg nav button[data-t=map],html.rn-ui.pg nav button[data-t=fight],html.rn-ui.pg nav button[data-t=sp]{right:auto;left:calc(var(--g-sl) + 3px);transform:rotate(180deg)}
  html.rn-ui.pg nav button[data-t=atl]{top:var(--g-tt)}
  html.rn-ui.pg nav button[data-t=map]{top:calc(var(--g-tt) + 76px)}
- html.rn-ui.pg nav button[data-t=sp]{top:calc(var(--g-tt) + 152px)}
+ html.rn-ui.pg nav button[data-t=fight]{top:calc(var(--g-tt) + 152px)}
+ html.rn-ui.pg nav button[data-t=sp]{top:calc(var(--g-tt) + 228px)}
  html.rn-ui.pg nav button[data-t=st]{top:var(--g-tt)}
  html.rn-ui.pg nav button[data-t=inv]{top:calc(var(--g-tt) + 76px)}
  html.rn-ui.pg nav button[data-t=qu]{top:calc(var(--g-tt) + 152px)}
+ html.rn-ui.pg #sh[data-t=fight]{left:calc(var(--g-sl) + 36px)!important;right:calc(var(--g-sr) + 42px)!important;top:var(--g-t)!important;bottom:var(--g-b)!important;width:auto!important;max-width:none!important;padding:8px 12px!important;overflow:hidden!important}
+ html.rn-ui.pg #sh[data-t=fight] #shp .ph{height:42px;padding:1px 52px}
+ html.rn-ui.pg #sh[data-t=fight] #cb{inset:46px 8px 6px;padding:0}
 }
 
 /* ---- Chapitre Atlas : même coque que les cinq autres chapitres (couverture, reliure, page #sh vide, cadre, six onglets) ; seul le CONTENU change :

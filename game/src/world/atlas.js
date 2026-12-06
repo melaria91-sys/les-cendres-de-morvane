@@ -11,7 +11,9 @@ const atlReset=()=>{cx.globalAlpha=1;cx.globalCompositeOperation='source-over';c
 const atlC=(x,y,k)=>[x*k+k*(.5+(rnd(x*2.3,y*1.7)-.5)*.3),y*k+k*(.5+(rnd(x*1.9,y*2.9)-.5)*.3)];
 /* chemin de terre : de chaque case de route vers le milieu de chaque côté voisin (deux moitiés qui se rejoignent), tracé sinueux */
 function atlRoad(x,y,k){if(!RD.has(x+','+y))return;const[c,d]=atlC(x,y,k),L=[];A4.forEach(([dx,dy])=>{if(RD.has((x+dx)+','+(y+dy))&&bio(x+dx,y+dy)!='w')L.push([x*k+k*(.5+dx*.5),y*k+k*(.5+dy*.5)])});
- cx.lineCap='round';cx.lineJoin='round';[[k*.36,'rgba(110,76,40,.5)'],[k*.27,'#dcc08a'],[k*.07,'rgba(252,238,204,.55)']].forEach(([w,col])=>{cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=w;cx.beginPath();cx.arc(c,d,w/2,0,7);cx.fill();L.forEach(([ex,ey])=>{cx.beginPath();cx.moveTo(c,d);cx.quadraticCurveTo((c+ex)/2+(rnd(ex,ey)-.5)*k*.2,(d+ey)/2+(rnd(ey,ex)-.5)*k*.2,ex,ey);cx.stroke()})});cx.lineCap='butt'}
+ const bend=(ex,ey)=>[(c+ex)/2+(rnd(ex,ey)-.5)*k*.58,(d+ey)/2+(rnd(ey,ex)-.5)*k*.58],stroke=(ex,ey)=>{const[qx,qy]=bend(ex,ey);cx.beginPath();cx.moveTo(c,d);cx.quadraticCurveTo(qx,qy,ex,ey);cx.stroke()};
+ cx.lineCap='round';cx.lineJoin='round';[[k*.46,'rgba(97,62,32,.78)'],[k*.34,'#c8a46e'],[k*.065,'rgba(246,229,190,.82)']].forEach(([w,col])=>{cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=w;cx.beginPath();cx.arc(c,d,w/2,0,7);cx.fill();L.forEach(([ex,ey])=>stroke(ex,ey))});
+ cx.strokeStyle='rgba(91,58,32,.68)';cx.lineWidth=Math.max(.8,k*.032);cx.setLineDash([k*.09,k*.065,k*.04,k*.12]);cx.lineDashOffset=(rnd(x*2.1,y*3.7)-.5)*k*.16;L.forEach(([ex,ey])=>stroke(ex,ey));cx.setLineDash([]);cx.lineDashOffset=0;cx.lineCap='butt'}
 function atlGround(x,y,k){atlReset();const X=x*k,Y=y*k,b=bio(x,y),w=ATL_W[b],sn=(a,c)=>seen.has(clampI(a)+','+clampI(c));cx.fillStyle='rgb('+ATL_VEL+')';cx.fillRect(X,Y,k+1,k+1);
  if(w){const l=sn(x-1,y)?k*.45:0,t=sn(x,y-1)?k*.45:0,r=sn(x+1,y)?k*.45:0,e=sn(x,y+1)?k*.45:0,gx=X+k/2,gy=Y+k/2,g=cx.createRadialGradient(gx,gy,0,gx,gy,k*.95),c=(b=='c'||b=='v'?mixRgb(w.slice(0,3),[160,154,138],.5*ASHG[y][x]):w.slice(0,3)).join(',');   /* le lavis ne déborde que vers les cases découvertes */
   cx.save();cx.beginPath();cx.rect(X-l,Y-t,k+l+r+1,k+t+e+1);cx.clip();g.addColorStop(0,'rgba('+c+','+w[3]*(.85+.3*rnd(x*1.7,y*3.1))*(b=='c'?1+(atlN(x*.3+11,y*.3+5)-.5)*.9:1)+')');g.addColorStop(1,'rgba('+c+',0)');cx.fillStyle=g;cx.fillRect(X-k,Y-k,k*3,k*3);cx.restore()}
@@ -31,7 +33,7 @@ function atlPeak(bx,by,w,h,q,dg,snow,k,ms){
   tn=a=>a.map((v,i)=>v+ms.rk[i]*.7),c1=atlMx(tn([203,187,148]),tn([190,174,138]),dg*.6),c2=atlMx(tn([157,139,104]),tn([138,121,92]),dg*.7);
  cx.fillStyle='rgba(70,46,22,.2)';cx.beginPath();cx.ellipse(bx+w*.2,by,w*.55,Math.max(2,w*.09),0,0,7);cx.fill();
  poly(Lf,c1);const g=cx.createLinearGradient(0,sm[1],0,by);g.addColorStop(0,c2);g.addColorStop(1,atlMx(tn([157,139,104]),[118,102,76],.22+dg*.25));poly(Sh,g);
- cx.save();atlPl(Sh);cx.clip();cx.strokeStyle='rgba(59,38,22,'+(.5+.18*dg)+')';cx.lineWidth=Math.max(.6,k*.016);cx.beginPath();   /* hachures d'encre : pentes d'ombre, espacement et longueur irréguliers */
+ cx.save();atlPl(Sh);cx.clip();cx.strokeStyle='rgba(59,38,22,'+(.62+.18*dg)+')';cx.lineWidth=Math.max(.9,k*.028);cx.beginPath();   /* hachures d'encre : pentes d'ombre, espacement et longueur irréguliers */
  const E=S.slice(si),nh=hill?4:Math.round(7+h/k*4);
  for(let s=1;s<=nh;s++){const f=(s-.5+(rnd(s*2.9,q(8)*30)-.5)*.6)/nh*(E.length-1),i0=Math.min(E.length-2,Math.floor(f)),u=f-i0,a=atlL(E[i0][0],E[i0+1][0],u),c=atlL(E[i0][1],E[i0+1][1],u),l=.3+.6*rnd(s*5.1,q(9)*20);
   cx.moveTo(a,c);cx.quadraticCurveTo(a-w*.1*l,c+h*.3*l,a-w*.27*l-w*.04,c+h*.55*l)}
@@ -39,12 +41,12 @@ function atlPeak(bx,by,w,h,q,dg,snow,k,ms){
  cx.stroke();
  if(ms.st){cx.strokeStyle='rgba(52,44,40,.2)';cx.lineWidth=Math.max(1.2,w*.045);cx.beginPath();for(let s=0;s<2;s++){const a=sm[0]+w*(.05+.11*s)+(q(24)-.5)*w*.06;cx.moveTo(a,sm[1]+h*.06);cx.quadraticCurveTo(a+w*.05,sm[1]+h*.45,a+w*.02*(s+1)+w*.04,by-h*.04)}cx.stroke()}   /* traînées de cendre sur la face d'ombre des Pics de Cendre */
  cx.restore();
- cx.save();atlPl(Lf);cx.clip();cx.strokeStyle='rgba(59,38,22,.42)';cx.lineWidth=Math.max(.5,k*.012);cx.beginPath();   /* cadrés dans la face éclairée : certains couloirs descendaient sous la base du pic (défaut de la 3.2) */   /* couloirs et hachures de contour sur la face éclairée */
+ cx.save();atlPl(Lf);cx.clip();cx.strokeStyle='rgba(59,38,22,.5)';cx.lineWidth=Math.max(.7,k*.019);cx.beginPath();   /* cadrés dans la face éclairée : certains couloirs descendaient sous la base du pic (défaut de la 3.2) */   /* couloirs et hachures de contour sur la face éclairée */
  for(let s=0;s<(hill?1:2+Math.floor(q(12)*2.99));s++){const i=Math.max(0,si-1-s%Math.max(1,si)),a=S[i][0]+w*.05,c=S[i][1]+h*.05,l=.25+.4*rnd(s*4.1,q(13)*20);cx.moveTo(a,c);cx.quadraticCurveTo(a-w*.03,c+h*l*.5,a-w*.05*(s+1),c+h*l)}
  for(let i=1;i<si;i++)if(rnd(i*6.1,q(14)*20)>.35){cx.moveTo(S[i][0]+w*.012,S[i][1]+h*.02);cx.lineTo(S[i][0]+w*.06,S[i][1]+h*.08)}cx.stroke();cx.restore();
  if(snow){const th=by-h*(.66+.1*q(15)),C=[];for(let i=0;i<S.length;i++){const a=S[i],b=S[i+1];if(a[1]<=th)C.push(a);if(b&&(a[1]<=th)!=(b[1]<=th)){const t=(th-a[1])/(b[1]-a[1]);C.push([atlL(a[0],b[0],t),th])}}
   if(C.length>2){const a=C[0],b=C[C.length-1];for(let i=1;i<=4;i++)C.push([atlL(b[0],a[0],i/5),th+(i%2?1:-.4)*h*.07*(.5+q(16+i))]);poly(C,atlMx(hexRgb(ms.sn[0]),[252,248,234],.5));cx.save();atlPl(Sh);cx.clip();cx.fillStyle='rgba(124,108,84,.3)';atlPl(C);cx.fill();cx.restore()}}
- cx.strokeStyle=ATL_INK;cx.lineJoin='round';cx.lineWidth=Math.max(1,k*.034);cx.beginPath();S.forEach(([a,c],i)=>i?cx.lineTo(a,c):cx.moveTo(a,c));cx.stroke();   /* contour, puis arête */
+ cx.strokeStyle=ATL_INK;cx.lineJoin='round';cx.lineWidth=Math.max(1.2,k*.045);cx.beginPath();S.forEach(([a,c],i)=>i?cx.lineTo(a,c):cx.moveTo(a,c));cx.stroke();   /* contour, puis arête */
  cx.lineWidth=Math.max(.7,k*.018);cx.beginPath();cx.moveTo(sm[0],sm[1]);cx.quadraticCurveTo(atlL(sm[0],rb[0],.4)+w*.04*(q(17)-.5),atlL(sm[1],by,.5),rb[0],by);cx.stroke();
  cx.fillStyle='rgba(59,38,22,.4)';for(let i=0;i<4;i++){cx.fillRect(bx+(rnd(i*2.1,q(18)*30)-.5)*w*.9,by+k*.01+rnd(i*3.7,q(19)*30)*k*.05,Math.max(1,k*.014),Math.max(1,k*.014))}   /* éboulis */
  if(q(22)<ms.cr*.5){const u=bx+w*(.28+.2*q(23)),v=by+k*.03;cx.fillStyle='#b8ab94';cx.strokeStyle=ATL_INK;cx.lineWidth=Math.max(.6,k*.012);[[0,0,.045],[.01,-.04,.032],[0,-.075,.022]].forEach(([a,b,r])=>{cx.beginPath();cx.ellipse(u+a*k,v+b*k,r*k*1.2,r*k*.85,0,0,7);cx.fill();cx.stroke()})}   /* cairn au pied (Mont Désolé surtout) */
@@ -105,8 +107,8 @@ function atlMass(k){
  for(let y=ATL_Z[1];y<=Math.min(ATL_Z[3],N-1);y++)for(let x=ATL_Z[0];x<=Math.min(ATL_Z[2],N-1);x++){if(!atlZ(x,y)||!atlK(x,y)||bio(x,y)!='f')continue;const r=atlR(x*1.3,y*1.9),n=[[0,-1],[1,0],[0,1],[-1,0]].filter(([a,b])=>atlK(x+a,y+b)&&bio(x+a,y+b)=='f').length,
    o=(a,b)=>atlK(x+a,y+b)&&bio(x+a,y+b)!='w'?k*.9:0;   /* le lavis ne déborde que vers les cases découvertes qui ne sont pas de l'eau */
   cx.save();cx.beginPath();cx.rect(x*k-o(-1,0),y*k-o(0,-1),k+o(-1,0)+o(1,0),k+o(0,-1)+o(0,1));cx.clip();
-  for(let i=0;i<3;i++){cx.fillStyle='rgba(88,116,64,'+(.1+.07*r(i))+')';cx.beginPath();cx.ellipse((x+.2+.6*r(i+3))*k,(y+.35+.5*r(i+6))*k,k*(.42+.3*r(i+9)),k*(.3+.22*r(i+12)),(r(i+15)-.5)*1.2,0,7);cx.fill()}
-  if(n>=3){cx.fillStyle='rgba(52,80,44,.1)';cx.beginPath();cx.ellipse((x+.5)*k,(y+.6)*k,k*.5,k*.36,0,0,7);cx.fill()}cx.restore()}}
+  for(let i=0;i<3;i++){cx.fillStyle='rgba(88,116,64,'+(.17+.1*r(i))+')';cx.beginPath();cx.ellipse((x+.2+.6*r(i+3))*k,(y+.35+.5*r(i+6))*k,k*(.42+.3*r(i+9)),k*(.3+.22*r(i+12)),(r(i+15)-.5)*1.2,0,7);cx.fill()}
+  if(n>=3){cx.fillStyle='rgba(52,80,44,.16)';cx.beginPath();cx.ellipse((x+.5)*k,(y+.6)*k,k*.5,k*.36,0,0,7);cx.fill()}cx.restore()}}
 /* village : massif de toitures fusionnées vu de haut (rouge sombre, brun) — des groupes d'orientations, de tailles et de formes variées (toits à double pente, ailes en L, annexes),
    une ombre commune, des liaisons avec les cases-village voisines ; aucun toit ne couvre la route ; détails discrets (une cheminée de temps en temps). Les lieux se lisent par le texte et l'interface. */
 const ATL_ROOF=['#8a2b24','#6e2420','#7c4b32','#5e3d2a'];
@@ -156,18 +158,21 @@ function atlTufts(x,y,k,G){
  const A=ASHG[y][x],pl=atlN(x*.3+11,y*.3+5),X=x*k,Y=y*k;
  if(pl>.58){const an=(atlN(x*.17+3,y*.17+8)-.5)*1.7+.2,ca=Math.cos(an),sa=Math.sin(an),f=atlR(x*4.1,y*3.7);
   for(let i=0;i<4;i++){const m=X+k*(.15+.7*f(i*4+1)),n=Y+k*(.2+.65*f(i*4+2)),L=k*(.16+.2*f(i*4+3)),b=(f(i*4+4)-.5)*k*.07;G.f.moveTo(m-ca*L,n-sa*L);G.f.quadraticCurveTo(m-sa*b,n+ca*b,m+ca*L,n+sa*L)}}
+ if(pl<.52){const f=atlR(x*5.7+2,y*4.9+7),a=X+k*(.15+.5*f(1)),b=Y+k*(.2+.5*f(2)),L=k*(.3+.28*f(3)),h=k*(.045+.045*f(4)),n=f(5)>.62?2:1;
+  for(let i=0;i<n;i++){const o=i*k*.105;G.t.moveTo(a+o,b+o*.35);G.t.quadraticCurveTo(a+L*.48+o,b-h+o,a+L+o,b+o*.2)}}   /* courbes de niveau courtes et espacées, sans quadrillage */
  for(let i=0;i<3;i++){const r=j=>rnd(x*3.1+(i*5+j)*5.7,y*2.3+(i*5+j)*1.9);if(r(1)<.4)continue;const a=X+k*(.15+.7*r(2)),c=Y+k*(.3+.6*r(3)),s=k*.07,nb=2+(r(4)>.45?1:0)+(r(5)>.8?1:0),P=A>.5?G.d:G.g;
   for(let b=0;b<nb;b++){const t=nb>1?b/(nb-1)-.5:0;P.moveTo(a,c);P.quadraticCurveTo(a+t*s*.9,c-s,a+t*s*2.1+(r(6)-.5)*s*.4,c-s*(2-Math.abs(t)*.7))}}
  for(let i=0;i<2;i++){const r=j=>rnd(x*2.3+(i*7+j)*4.1,y*3.3+(i*7+j)*2.7);if(r(1)>.2+.25*A)continue;const a=X+k*(.12+.76*r(2)),c=Y+k*(.2+.7*r(3)),s=k*(.014+.018*r(4));G.p.moveTo(a+s*1.5,c);G.p.ellipse(a,c,s*1.5,s,(r(5)-.5)*.8,0,7)}}
-const atlTuftsDraw=(k,G)=>{atlReset();cx.lineCap='butt';cx.lineJoin='round';
+const atlTuftsDraw=(k,G)=>{atlReset();cx.lineCap='round';cx.lineJoin='round';
  cx.strokeStyle='rgba(120,92,48,.17)';cx.lineWidth=Math.max(.6,k*.012);cx.stroke(G.f);cx.lineWidth=Math.max(.7,k*.016);
  cx.strokeStyle='rgba(90,70,30,.55)';cx.stroke(G.g);cx.strokeStyle='rgba(104,88,58,.5)';cx.stroke(G.d);
+ cx.strokeStyle='rgba(112,79,43,.38)';cx.lineWidth=Math.max(.85,k*.027);cx.stroke(G.t);
  cx.fillStyle='#cfc2a6';cx.fill(G.p);cx.strokeStyle='rgba(59,38,22,.55)';cx.lineWidth=Math.max(.5,k*.01);cx.stroke(G.p)};
 /* l'ancien dessin des cases hors zone (props) ne peint plus dans la zone pilote : il lit le terrain des cases voisines, même inconnues (comportement d'origine) et déborde sur les cases voisines. Appelée dans un save()/restore() de bake. */
 function atlOut(k){const[x0,y0,x1,y1]=ATL_Z,m=SEA_M*k+1;cx.save();cx.beginPath();cx.rect(-m,-m,N*k+2*m,N*k+2*m);cx.rect(x0*k,y0*k,(x1-x0+1)*k,(y1-y0+1)*k);cx.clip('evenodd')}
 /* passe des décors de la zone pilote : couture, massifs, puis TOUS les décors (crêtes, arbres, toits) dessinés du plus haut au plus bas de l'écran (ordre de profondeur, pas par rangée de cases) ;
    seules les cases découvertes dessinent, leurs débordements se perdent dans le brouillard (aucun décor d'une case inconnue) */
-function atlProps(k){if(!atlOn())return;const[x0,y0,x1,y1]=ATL_Z,xs=Math.min(x1,N-1),ys=Math.min(y1,N-1),I=[],d=dd(),G={f:new Path2D(),g:new Path2D(),d:new Path2D(),p:new Path2D()};if(atlSq!=k*d||atlSS.length>16){atlSq=k*d;atlSp.clear();atlSS=[]}atlT=SEA_M*k*d;cx.save();atlReset();atlSeam(k);atlMass(k);
+function atlProps(k){if(!atlOn())return;const[x0,y0,x1,y1]=ATL_Z,xs=Math.min(x1,N-1),ys=Math.min(y1,N-1),I=[],d=dd(),G={f:new Path2D(),g:new Path2D(),d:new Path2D(),p:new Path2D(),t:new Path2D()};if(atlSq!=k*d||atlSS.length>16){atlSq=k*d;atlSp.clear();atlSS=[]}atlT=SEA_M*k*d;cx.save();atlReset();atlSeam(k);atlMass(k);
  for(let y=y0;y<=ys;y++)for(let x=x0;x<=xs;x++){if(!atlZ(x,y)||!seen.has(x+','+y))continue;const b=bio(x,y);
   if(b=='m')atlMount(x,y,k,I);else if(b=='f')atlForest(x,y,k,I);else if(b=='v')atlRoofs(x,y,k,I);else if(b=='c')atlTufts(x,y,k,G);const pt=poi.get(x+','+y);if(pt)atlSite(pt,x,y,k,I)}
  for(const key of BR){const[x,y]=key.split(',').map(Number);if(atlK(x,y))atlBridge(x,y,k,I)}
@@ -223,6 +228,20 @@ function atlSite(t,x,y,k,I){
 const ATL_WC=[132,150,156],ATL_WI='rgba(46,64,78,',ATL_NK='rgba(59,38,22,',ATL_WT=[[112,136,148,.11],[154,170,170,.13],[136,148,140,.09]];
 const atlW=(x,y)=>atlOn()&&x>=0&&y>=0&&x<N&&y<N&&bio(x,y)=='w',atlK=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&seen.has(x+','+y),atlSn=(x,y)=>seen.has(clampI(x)+','+clampI(y));
 const atlR=(a,b)=>j=>rnd(a*3.7+j*5.9,b*2.9+j*1.3),atlPl=p=>{cx.beginPath();p.forEach((q,j)=>cx[j?'lineTo':'moveTo'](q[0],q[1]))};
+/* Trace une courbe Catmull–Rom interpolant les points de côte existants.
+   Les points, la grille et la géographie restent inchangés : seul le trait est lissé. */
+function atlCurve(p,k,closed=false){if(!p.length)return;if(p.length<3){cx.moveTo(p[0][0]*k,p[0][1]*k);for(let i=1;i<p.length;i++)cx.lineTo(p[i][0]*k,p[i][1]*k);return}
+ const n=p.length,count=closed?n:n-1;cx.moveTo(p[0][0]*k,p[0][1]*k);
+ for(let i=0;i<count;i++){const a=p[i],b=p[(i+1)%n],before=p[closed?(i+n-1)%n:Math.max(0,i-1)],after=p[closed?(i+2)%n:Math.min(n-1,i+2)];
+  cx.bezierCurveTo((a[0]+(b[0]-before[0])/6)*k,(a[1]+(b[1]-before[1])/6)*k,(b[0]-(after[0]-a[0])/6)*k,(b[1]-(after[1]-a[1])/6)*k,b[0]*k,b[1]*k)}if(closed)cx.closePath()}
+/* Masque graphique indépendant de la grille : bruit lisse à trois échelles,
+   limité à la bande côtière. Les cases protégées gardent routes et lieux dégagés. */
+const ATL_COAST_GUARD=[...new Set([...RD,...BR,...poi.keys(),...npcAt.keys(),...dgAt.keys()])].map(s=>s.split(',').map(Number));
+const ATL_COAST=COAST.map((p,i,A)=>{const a=A[(i+A.length-1)%A.length],b=A[(i+1)%A.length],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,tx=dx/l,ty=dy/l,nx=ty,ny=-tx,
+ edge=Math.floor(i/(A.length/4)),straight=Math.max(Math.abs(tx),Math.abs(ty)),fade=Math.max(0,Math.min(1,(straight-.62)/.28)),u=i;
+ const guarded=ATL_COAST_GUARD.some(([x,y])=>Math.hypot(p[0]-(x+.5),p[1]-(y+.5))<2.7);
+ const broad=(vn(u*.035+17.1,edge*13.7+1.4)-.5)*3.6,mid=(vn(u*.095+7.3,edge*19.1+3.2)-.5)*.9,detail=(vn(u*.23+5.9,edge*23.7+11.1)-.5)*.42;
+ const d=guarded?0:Math.max(-1.8,Math.min(1.8,(broad+mid+detail)*fade)),q=[p[0]+nx*d,p[1]+ny*d];q.c=p.c;return q});
 /* sommet partagé de la grille : décalage déterministe + arrondi des côtes. Quand les 4 cases autour sont découvertes et que l'une est seule de son espèce (seule eau ou seule terre), le sommet glisse vers
    le centre de cette case : le coin à 90° devient un biseau puis, avec les arêtes irrégulières, un contour naturel. Aucune case inconnue n'intervient (sinon fuite de terrain) : coins inchangés tant que les 4 ne sont pas connues. */
 const atlV=(i,j,k)=>{let u=(rnd(i*1.3+5,j*2.1+1)-.5)*.2,v=(rnd(i*2.7+9,j*1.1+4)-.5)*.2;const C=[[i-1,j-1],[i,j-1],[i-1,j],[i,j]];
@@ -238,6 +257,13 @@ function atlWater(k){if(!atlOn())return;const C=[],sh=[],D=[[0,-1],[1,0],[0,1],[
  V4=(x,y)=>[[x,y],[x+1,y],[x+1,y+1],[x,y+1]];
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Wn(x,y))C.push([x,y]);if(!C.length)return;
  for(const[x,y]of C)for(let i=0;i<4;i++){const[dx,dy]=D[i];if(atlK(x+dx,y+dy)&&bio(x+dx,y+dy)!='w'){const V=V4(x,y);sh.push({x,y,i,dx,dy,p:atlE(V[i],V[(i+1)%4],k)})}}   /* rive = voisin connu et terrestre */
+ const vkey=(e,end=false)=>{const a=V4(e.x,e.y)[end?(e.i+1)%4:e.i];return a[0]+','+a[1]},out=new Map();
+ for(const e of sh){const key=vkey(e);if(!out.has(key))out.set(key,[]);out.get(key).push(e)}
+ const pending=new Set(sh),shore=[];while(pending.size){const first=pending.values().next().value,edges=[first];pending.delete(first);let cur=first;
+  for(let guard=0;guard<sh.length;guard++){const opts=(out.get(vkey(cur,true))||[]).filter(e=>pending.has(e));if(!opts.length)break;
+   const turn=[1,0,3,2];opts.sort((a,b)=>turn.indexOf((a.i-cur.i+4)%4)-turn.indexOf((b.i-cur.i+4)%4));cur=opts[0];pending.delete(cur);edges.push(cur);if(vkey(cur,true)==vkey(first))break}
+  const closed=vkey(edges[edges.length-1],true)==vkey(first),p=edges.map(e=>e.p[0]);shore.push({p,closed})}
+ const shorePath=()=>{cx.beginPath();for(const s of shore){if(s.p.length>2)atlCurve(s.p,k,s.closed);else atlCurve(s.p,k)}};
  const tr=()=>{cx.beginPath();for(const[x,y]of C){const V=V4(x,y);for(let i=0;i<4;i++){const e=atlE(V[i],V[(i+1)%4],k);if(!i)cx.moveTo(e[0][0],e[0][1]);for(let j=1;j<e.length;j++)cx.lineTo(e[j][0],e[j][1])}cx.closePath()}};
  cx.save();atlReset();cx.beginPath();for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(seen.has(x+','+y))cx.rect(x*k,y*k,k,k);cx.clip();   /* rien hors des cases découvertes */
  tr();cx.fillStyle='rgba('+ATL_WC+',.64)';cx.fill();
@@ -246,39 +272,40 @@ function atlWater(k){if(!atlOn())return;const C=[],sh=[],D=[[0,-1],[1,0],[0,1],[
   for(let i=0;i<2;i++){const t=ATL_WT[(r(i)*3)|0];cx.fillStyle='rgba('+t[0]+','+t[1]+','+t[2]+','+(t[3]+(n==4?.07:0))+')';cx.beginPath();cx.ellipse((x+.2+.6*r(i+3))*k,(y+.2+.6*r(i+6))*k,k*(.28+.2*r(i+9)),k*(.16+.14*r(i+12)),r(i+15)*3,0,7);cx.fill()}   /* lavis : taches de teintes voisines */
   for(let i=0;i<3;i++)if(r(i+30)>.25)atlWave((x+.18+.64*r(i+33))*k,(y+.18+.64*r(i+36))*k,k,g+(r(i+39)-.5)*.5,atlR(x*1.9+i,y*2.3+i*.7))}
  for(const e of sh){const a=e.p[0],b=e.p[e.p.length-1],tx=b[0]-a[0],ty=b[1]-a[1],q=atlR(e.x*1.9+e.i,e.y*2.3+e.i*.7),ux=Math.abs(e.dy),uy=Math.abs(e.dx),f=Math.max(.6,k*.011);   /* côté eau : trait parallèle brisé + hachures */
-  cx.save();cx.translate(-e.dx*k*.16,-e.dy*k*.16);cx.setLineDash([k*.34,k*.1,k*.12,k*.18]);cx.lineDashOffset=q(1)*k;cx.strokeStyle=ATL_WI+'.3)';cx.lineWidth=f;atlPl(e.p);cx.stroke();cx.restore();
   cx.strokeStyle=ATL_WI+'.42)';cx.lineWidth=f;
   for(let g=0;g<2;g++){if(q(g+4)<.3)continue;const t=.15+.7*q(g+2),bx=a[0]+tx*t-e.dx*k*.27,by=a[1]+ty*t-e.dy*k*.27;cx.beginPath();
    for(let j=-1;j<2;j++){const ox=bx+ux*j*k*.055,oy=by+uy*j*k*.055;cx.moveTo(ox,oy);cx.lineTo(ox-e.dx*k*.1+ux*k*.035,oy-e.dy*k*.1+uy*k*.035)}cx.stroke()}}
  cx.restore();
- for(const e of sh){const w=k*.17;cx.save();cx.translate(e.dx*w/2,e.dy*w/2);cx.lineCap=cx.lineJoin='round';cx.strokeStyle='rgba(228,208,150,.62)';cx.lineWidth=w;atlPl(e.p);cx.stroke();cx.restore()}   /* côté terre : sable, grains, rive d'encre */
+ cx.lineCap=cx.lineJoin='round';cx.strokeStyle='rgba(228,208,150,.76)';cx.lineWidth=k*.3;shorePath();cx.stroke();   /* bande sableuse continue qui masque les anciens angles des cases */
  cx.fillStyle=ATL_NK+'.5)';
  for(const e of sh){const a=e.p[0],b=e.p[e.p.length-1],q=atlR(e.x*2.7+e.i,e.y*1.3+e.i);for(let g=0;g<4;g++){const t=q(g+5),d=.04+.12*q(g+9);cx.fillRect(a[0]+(b[0]-a[0])*t+e.dx*k*d,a[1]+(b[1]-a[1])*t+e.dy*k*d,Math.max(1,k*.022),Math.max(1,k*.022))}}
- cx.lineCap=cx.lineJoin='round';cx.strokeStyle=ATL_NK+'.8)';cx.lineWidth=Math.max(1,k*.03);
- for(const e of sh){atlPl(e.p);cx.stroke()}
+ cx.lineCap=cx.lineJoin='round';cx.strokeStyle=ATL_NK+'.82)';cx.lineWidth=Math.max(1,k*.035);shorePath();cx.stroke();
  cx.restore()}
-function atlSea(k){const M=SEA_M,sa=atlSn,R=(x,y,w,h)=>cx.rect(x*k,y*k,w*k,h*k),B=(M+1)*k,Wd=(N+2*M+2)*k,   /* mêmes bandes découvertes que drawSea() : le brouillard de la mer est inchangé */
- path=()=>{COAST.forEach((p,i)=>cx[i?'lineTo':'moveTo'](p[0]*k,p[1]*k));cx.closePath()},
- run=(ok,fn)=>{let on=false;cx.beginPath();COAST.forEach(p=>{if(ok(p.c[0],p.c[1])){cx[on?'lineTo':'moveTo'](p[0]*k,p[1]*k);on=true}else on=false});fn()},
+function atlSea(k){const C=ATL_COAST,M=SEA_M,sa=atlSn,R=(x,y,w,h)=>cx.rect(x*k,y*k,w*k,h*k),B=(M+1)*k,Wd=(N+2*M+2)*k,   /* mêmes bandes découvertes que drawSea() : le brouillard de la mer est inchangé */
+ path=()=>atlCurve(C,k,true),
+ run=(ok,fn)=>{const groups=[];let g=[];for(const p of C){if(ok(p.c[0],p.c[1]))g.push(p);else if(g.length){groups.push(g);g=[]}}if(g.length)groups.push(g);cx.beginPath();for(const a of groups)atlCurve(a,k);fn()},
  nrm=(i,A)=>{const a=A[(i+A.length-1)%A.length],b=A[(i+1)%A.length],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[dy/l,-dx/l]};   /* normale sortante (vers la mer) ; COAST tourne dans le sens horaire */
  let nb=0;cx.save();atlReset();cx.beginPath();
- for(let i=0;i<N;i++){if(sa(i,0)){R(i,-M,1,M+1);nb++}if(sa(i,N-1)){R(i,N-1,1,M+1);nb++}if(sa(0,i)){R(-M,i,M+1,1);nb++}if(sa(N-1,i)){R(N-1,i,M+1,1);nb++}}
- [[0,0],[N-1,0],[0,N-1],[N-1,N-1]].forEach(([a,b])=>{if(sa(a,b)){R(a?N-1:-M,b?N-1:-M,M+1,M+1);nb++}});
+ for(let i=0;i<N;i++){if(sa(i,0)){R(i,-M,1,M+3);nb++}if(sa(i,N-1)){R(i,N-3,1,M+3);nb++}if(sa(0,i)){R(-M,i,M+3,1);nb++}if(sa(N-1,i)){R(N-3,i,M+3,1);nb++}}
+ [[0,0],[N-1,0],[0,N-1],[N-1,N-1]].forEach(([a,b])=>{if(sa(a,b)){R(a?N-3:-M,b?N-3:-M,M+3,M+3);nb++}});
  if(!nb){cx.restore();return}cx.clip();
  cx.save();cx.beginPath();cx.rect(-B,-B,Wd,Wd);path();cx.clip('evenodd');   /* la mer : tout ce qui est hors du contour */
  cx.fillStyle='rgba('+ATL_WC+',.66)';cx.fillRect(-B,-B,Wd,Wd);cx.lineJoin=cx.lineCap='round';
  [[1.2,'rgba(168,184,184,.2)'],[.55,'rgba(176,190,186,.22)']].forEach(([w,c])=>{cx.strokeStyle=c;cx.lineWidth=w*k;cx.beginPath();path();cx.stroke()});   /* eaux claires près du rivage */
  for(let y=-M;y<N+M;y++)for(let x=-M;x<N+M;x++){if(x>=0&&y>=0&&x<N&&y<N)continue;const r=atlR(x,y),v=(x<0||x>=N)&&!(y<0||y>=N);   /* vagues parallèles à la côte */
   for(let i=0;i<3;i++)if(r(i+30)>.3)atlWave((x+.15+.7*r(i+3))*k,(y+.15+.7*r(i+6))*k,k,(v?1.5708:0)+(r(i+15)-.5)*.6,atlR(x*1.9+i,y*2.3+i*.7))}
- [[.2,.34],[.42,.22]].forEach(([d,al],j)=>{cx.beginPath();COAST.forEach((p,i,A)=>{const[nx,ny]=nrm(i,A);cx[i?'lineTo':'moveTo']((p[0]+nx*d)*k,(p[1]+ny*d)*k)});   /* traits parallèles brisés */
+ [[.2,.34],[.42,.22]].forEach(([d,al],j)=>{const P=C.map((p,i,A)=>{const[nx,ny]=nrm(i,A);return[p[0]+nx*d,p[1]+ny*d]});cx.beginPath();atlCurve(P,k,true);   /* liserés parallèles courbes */
   cx.setLineDash([k*.45,k*.12,k*.16,k*.22,k*.3,k*.1]);cx.lineDashOffset=j*k*.3;cx.strokeStyle=ATL_WI+al+')';cx.lineWidth=Math.max(.6,k*.012);cx.stroke()});cx.setLineDash([]);
  cx.strokeStyle=ATL_WI+'.4)';cx.lineWidth=Math.max(.6,k*.011);   /* hachures */
- COAST.forEach((p,i,A)=>{if(i%6||rnd(i,3.3)<.35)return;const[nx,ny]=nrm(i,A),tx=-ny,ty=nx;cx.beginPath();for(let j=-1;j<2;j++){const X=(p[0]+nx*.3+tx*j*.09)*k,Y=(p[1]+ny*.3+ty*j*.09)*k;cx.moveTo(X,Y);cx.lineTo(X+(nx*.14+tx*.05)*k,Y+(ny*.14+ty*.05)*k)}cx.stroke()});
+ C.forEach((p,i,A)=>{if(i%6||rnd(i,3.3)<.35)return;const[nx,ny]=nrm(i,A),tx=-ny,ty=nx;cx.beginPath();for(let j=-1;j<2;j++){const X=(p[0]+nx*.3+tx*j*.09)*k,Y=(p[1]+ny*.3+ty*j*.09)*k;cx.moveTo(X,Y);cx.lineTo(X+(nx*.14+tx*.05)*k,Y+(ny*.14+ty*.05)*k)}cx.stroke()});
+ cx.strokeStyle='rgba(250,241,216,.82)';cx.lineWidth=Math.max(1.3,k*.05);cx.lineCap='round';   /* écume lisible, toujours calée sur les baies et caps du contour existant */
+ C.forEach((p,i,A)=>{if(i%2||!sa(p.c[0],p.c[1])||rnd(i*2.1,7.4)<.25)return;const[nx,ny]=nrm(i,A),a=A[(i+1)%A.length],b=A[(i+A.length-1)%A.length],ang=Math.atan2(a[1]-b[1],a[0]-b[0]),L=k*(.24+.24*rnd(i,9.1)),h=k*(.03+.03*rnd(i,4.7)),X=(p[0]+nx*.075)*k,Y=(p[1]+ny*.075)*k,dx=Math.cos(ang),dy=Math.sin(ang);cx.beginPath();cx.moveTo(X-dx*L/2,Y-dy*L/2);cx.quadraticCurveTo(X+nx*h,Y+ny*h,X+dx*L/2,Y+dy*L/2);cx.stroke()});
  cx.restore();
  cx.save();cx.beginPath();path();cx.clip();cx.lineCap=cx.lineJoin='round';   /* la grève : sable des champs, galets de la forêt, roche de la montagne ; rien à l'embouchure des rivières */
  const SD={c:'rgba(226,206,148,.78)',f:'rgba(170,164,126,.62)',m:'rgba(152,142,124,.62)'};
+ run((a,c)=>atlSn(a,c)&&bio(a,c)!='w'&&map[c][a]=='c',()=>{cx.strokeStyle='rgba(232,203,143,.58)';cx.lineWidth=1.28*k;cx.stroke()});   /* transition sableuse élargie, limitée aux plaines découvertes du rivage */
  for(const b in SD)run((a,c)=>atlSn(a,c)&&bio(a,c)!='w'&&map[c][a]==b,()=>{cx.strokeStyle=SD[b];cx.lineWidth=.42*k;cx.stroke()});
- cx.fillStyle=ATL_NK+'.5)';COAST.forEach((p,i,A)=>{if(rnd(i*1.7,5.1)<.55||!atlSn(p.c[0],p.c[1])||bio(p.c[0],p.c[1])=='w')return;const[nx,ny]=nrm(i,A),d=.05+.14*rnd(i,8.8);cx.fillRect((p[0]-nx*d)*k,(p[1]-ny*d)*k,Math.max(1,k*.022),Math.max(1,k*.022))});
+ cx.fillStyle=ATL_NK+'.5)';C.forEach((p,i,A)=>{if(rnd(i*1.7,5.1)<.55||!atlSn(p.c[0],p.c[1])||bio(p.c[0],p.c[1])=='w')return;const[nx,ny]=nrm(i,A),d=.05+.14*rnd(i,8.8);cx.fillRect((p[0]-nx*d)*k,(p[1]-ny*d)*k,Math.max(1,k*.022),Math.max(1,k*.022))});
  cx.restore();
- cx.lineJoin=cx.lineCap='round';run((a,c)=>atlSn(a,c)&&bio(a,c)!='w',()=>{cx.strokeStyle=ATL_NK+'.82)';cx.lineWidth=Math.max(1,k*.032);cx.stroke()});   /* rive d'encre */
+ cx.lineJoin=cx.lineCap='round';run((a,c)=>atlSn(a,c)&&bio(a,c)!='w',()=>{cx.strokeStyle=ATL_NK+'.88)';cx.lineWidth=Math.max(1.1,k*.044);cx.stroke()});   /* rive d'encre renforcée, sans déplacer le contour */
  cx.restore()}

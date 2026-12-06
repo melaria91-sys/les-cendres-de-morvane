@@ -5,15 +5,15 @@ ar:Math.round((o.ar||0)*(1+.1*(lv-1))),grp:o.grp,bh:o.sp,bs:o.bs,ab:o.ab||'',fx:
 mxp=e=>Math.round((8+4*e.lv)*(e.bs?3:1)*Math.max(.35,Math.min(1.5,1+.06*(e.lv-P.lv)))),
 bonusOf=s=>Math.max(0,(P[CL[P.cls].dm]-5)/3)*(s.pa/3),
 inRng=(s,u)=>{const d=dm(C.pl,u),k=s.k||'dmg';return k=='aoe'?d<=(s.r||1):k=='self'?false:d>=s.a&&d<=s.b};
-function startCombat(b,o={}){hvStop('combat');const ty=o.types,xe=o.en,n=xe?xe.length:ty?ty.length:(o.n||Math.min(3,rl(2)+(P.lv>2?1:0))),pool=xe?null:MON[b],zl=xe?null:ZL[b],ob=new Map(),en=[],now=performance.now(),cd={},us={};
+function startCombat(b,o={}){if(C||!P)return;hvStop('combat');const ty=o.types,xe=o.en,n=xe?xe.length:ty?ty.length:(o.n||Math.min(3,rl(2)+(P.lv>2?1:0))),pool=xe?null:MON[b],zl=xe?null:ZL[b],ob=new Map(),en=[],now=performance.now(),cd={},us={};
 SP[P.cls].forEach((s,i)=>{if(s.use)us[i]=s.use});
 const pl={p:1,get hp(){return P.hp},set hp(v){P.hp=v},get hpm(){return P.hpm},get lv(){return P.lv},x:1,y:6,vx:1,vy:6,pa:6,pm:pmOf(),e:P.cls=='g'?'🛡️':'🏹',s:1,au:'#d9b46a',sp:now+120,st:[]};
 C={pl,en,ob,oa:new Map(),b,lb:o.lb,nm:o.nm,dj:o.dj,sel:null,ins:null,rd:1,fl:[],fx:[],pt:[],busy:1,ep:0,act:null,drop:o.drop||[],cd,us,wc:0,xr:o.xr,td:tdOn()};
 for(let i=0;i<n;i++){const m=xe?xe[i][0]:ty?pool[ty[i]]:pool[rl(pool.length)-1],l=xe?xe[i][1]:Math.max(zl[0],Math.min(rr(zl[0],zl[1]),P.lv+2));let x,y;do{x=rr(4,7);y=rr(0,3)}while(en.some(e=>e.x==x&&e.y==y));const e=mstat(m,l);e.x=e.vx=x;e.y=e.vy=y;e.sp=now+300+i*230;en.push(e)}
 for(let k=0;k<40;k++){ob.clear();while(ob.size<(o.obn==null?7:o.obn)){const x=rr(0,7),y=rr(0,7);if(!(x<3&&y>4)&&!en.some(e=>e.x==x&&e.y==y))ob.set(x+','+y,rl(3)-1)}const m=bfs(pl,99);if(en.every(e=>A4.some(([a,c])=>m.has((e.x+a)+','+(e.y+c)))))break}
-$('cb').style.display='flex';$('cres').className='';$('cl').innerHTML='';cbuild();cfit();
+const shell=$('cb'),thisFight=C;shell.classList.remove('leaving','entering');void shell.offsetWidth;shell.classList.add('entering');shell.style.display='flex';if(typeof grFightOpen=='function')grFightOpen();setTimeout(()=>{if(C===thisFight)shell.classList.remove('entering')},420);$('cres').className='';$('cl').innerHTML='';cbuild();cfit();
 cl(`<b>${xe?'Combat !':'Embuscade !'}</b> ${en.map(e=>e.e+' '+e.n+' (niv. '+e.lv+')').join(', ')} — ${C.nm||B[b].n}.`);const eg=Math.max(...en.map(e=>e.lv-P.lv));if(eg>=5)cl(`<b>⚠️ Ces créatures te dépassent de ${eg} niveaux : très dangereux.</b>`);
-C.bn={t:now+250,x:o.boss?'Boss !':xe?'Combat !':'Embuscade !',c:'#e0604f'};ui();setTimeout(()=>{if(C&&!C.over){C.busy=0;ui()}},900+n*230)}
+C.bn={t:now+250,x:o.boss?'Boss !':xe?'Combat !':'Embuscade !',c:'#e0604f'};C.bn.foes=C.en.map(e=>e.n);C.bn.danger=Math.max(...C.en.map(e=>e.lv-P.lv))>=5;C.bn.encounter=!!C.xr;ui();setTimeout(()=>{if(C&&!C.over){C.busy=0;ui()}},900+n*230)}
 const foes=()=>C.en.some(e=>e.hp>0&&!e.mn);
 function wipe(){C.en.forEach(m=>{if(m.hp>0&&m.mn){m.hp=0;killE(m)}})}
 function chk(){if(foes())return 0;wipe();return 1}
@@ -84,5 +84,5 @@ const qm=[],pt=P.pity||0;let got=0;L.forEach(e=>{if(Math.random()<.6){const l=LO
 C.drop.forEach(id=>its.push(IT(id)));const out=its.map(i=>({i,ok:give(i)})),lv0=P.lv,xp0=P.xp;if(out.some(o=>o.ok==2)||Object.values(res).some(o=>o.h))qm.push('📦 Sac plein : ton butin est en attente. Libère de la place (🎒 Sac → 🗑️ Jeter), puis « Tout récupérer ».');if(out.some(o=>o.ok==1)){const tq=tip('eq',EQT);if(tq)qm.push(tq)}gain(x);
 cl(`<b>Victoire !</b> +${x} XP, série ×${stk}`);sfx(500,.4,'triangle');if(P.lv>lv0)fxLevel();fin({w:1,x,out,qm,res:Object.values(res),lv0,xp0,lv1:P.lv,xp1:P.xp,stk,ns:SP[P.cls].filter(s=>s.lv>lv0&&s.lv<=P.lv)})}
 function lose(){C.lost=1;stk=0;P.hp=Math.ceil(P.hpm/2);t+=600;cl('<b>Tu t\'effondres…</b> Des villageois te ramènent au village.');log('Tu te réveilles au village, meurtri.');fin({w:0})}
-function fin(r){C.over=1;if(r.w&&C.xr)exWon();if(r.w&&!C.dj)saveGame(1);C.busy=1;C.sel=null;C.ins=null;C.ep=0;C.act=null;ui();setTimeout(()=>{if(C&&C.over)cres(r)},r.w?500:900)}
-$('cont').onclick=()=>{if(!C)return;const l=C.lost,dj=C.dj,xr=C.xr;C=null;$('cb').style.display='none';$('cres').className='';if(l){px=START[0];py=START[1];vx=px;vy=py;lastB='v';trav=null;xped=null;xpend=null;$('tv').style.display='none';reveal()}quests();if(xr&&!l)exAfter();hud();draw();if(dj&&!l)djDone(dj);else if(typeof flushPend=='function')flushPend()};
+function fin(r){C.over=1;if(r.w&&C.xr)exWon();if(r.w&&!C.dj)saveGame(1);C.busy=1;C.sel=null;C.ins=null;C.ep=0;C.act=null;if(typeof grFightOpen=='function')grFightOpen();ui();setTimeout(()=>{if(C&&C.over)cres(r)},r.w?500:900)}
+ $('cont').onclick=()=>{if(!C||!C.over)return;const l=C.lost,dj=C.dj,xr=C.xr,shell=$('cb');C=null;shell.classList.remove('entering');shell.classList.add('leaving');setTimeout(()=>{if(!C){shell.style.display='none';shell.classList.remove('leaving')}},260);$('cres').className='';if(l){px=START[0];py=START[1];vx=px;vy=py;lastB='v';trav=null;xped=null;xpend=null;$('tv').style.display='none';reveal()}quests();if(xr&&!l)exAfter();hud();draw();if(dj&&!l)djDone(dj);else if(typeof flushPend=='function')flushPend();if(typeof grFightClose=='function')grFightClose()};

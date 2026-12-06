@@ -23,8 +23,9 @@ const tdUnitAt=(mx,my)=>{const[x,y]=tdCell(mx,my);return C.en.find(e=>e.hp>0&&e.
 
 /* Mise en page : la plus grande case qui tient dans la largeur ET dans la hauteur (moins la place de la fiche d'info en haut), multiple de 0,5 px pour que les traits de grille restent nets, plateau centré.
    Si l'écran est très bas (paysage), la place réservée en haut diminue plutôt que de rapetisser les cases sous 34 px. tw = th = cs : les effets de l'ancien rendu s'en servent comme taille de case. */
-function tdFit(){const W=CBT.W,H=CBT.H,fit=t=>Math.min((W-2*(TDM+TDF))/G,(H-t-TDBOT-2*TDF)/G),r2=v=>Math.round(v*2)/2;let top=TDTOP,cs=fit(top);
-if(cs<34){top=Math.max(12,Math.round(top-(34-cs)*G));cs=Math.max(20,fit(top))}
+function tdFit(){const W=CBT.W,H=CBT.H,land=typeof matchMedia=='function'&&matchMedia('(orientation:landscape) and (max-height:520px)').matches,fit=t=>Math.min((W-2*(TDM+TDF))/G,(H-t-TDBOT-2*TDF)/G),r2=v=>Math.round(v*2)/2;let top=land?8:TDTOP,cs=fit(top);
+if(cs<34&&!land){top=Math.max(12,Math.round(top-(34-cs)*G));cs=Math.max(20,fit(top))}
+if(land)cs=Math.max(28,cs);
 cs=Math.floor(cs*2)/2;const bw=cs*G;
 TD={cs,x0:r2((W-bw)/2),y0:r2(top+(H-top-TDBOT-bw)/2),bw,fw:TDF,tok:new Map(),fire:[],pp:[],spl:null};tw=th=cs;ox=TD.x0;oy=TD.y0;tdScene()}
 
@@ -43,19 +44,21 @@ m:{lo:[60,64,82],hi:[110,116,140],ash:[200,210,230],ashA:.26,dirt:['#8a8478','#5
 d:{lo:[56,52,52],hi:[98,92,86],ash:[34,30,36],ashA:.32,dirt:['#6e6458','#4a4238']}};
 
 /* ── Table, cadre, grille, lumière ──────────────────────────────────────────────────────────────────────────────── */
-function tdTable(z,W,H,q){const g=z.createLinearGradient(0,0,0,H);g.addColorStop(0,'#17111a');g.addColorStop(.5,'#1d1618');g.addColorStop(1,'#140f14');z.fillStyle=g;z.fillRect(0,0,W,H);
-z.lineWidth=1;for(let i=0;i<70;i++){const y=q()*H;z.strokeStyle='rgba(255,230,190,'+(.015+q()*.025)+')';z.beginPath();z.moveTo(0,y);z.bezierCurveTo(W*.3,y+q()*6-3,W*.7,y+q()*6-3,W,y+q()*4-2);z.stroke()}}
+function tdTable(z,W,H,q){const g=z.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d7c49b');g.addColorStop(.48,'#c9b183');g.addColorStop(1,'#b59a6b');z.fillStyle=g;z.fillRect(0,0,W,H);
+/* fibres de papier, mouchetures et usure : texture dessinée une seule fois dans le fond statique */
+z.lineWidth=1;for(let i=0;i<150;i++){const y=q()*H,x=q()*W,l=W*(.04+q()*.22);z.strokeStyle=q()>.55?'rgba(255,247,218,'+(.08+q()*.1)+')':'rgba(89,61,31,'+(.035+q()*.055)+')';z.beginPath();z.moveTo(x,y);z.quadraticCurveTo(x+l*.5,y+(q()-.5)*3,x+l,y+(q()-.5)*2);z.stroke()}
+for(let i=0;i<260;i++){const x=q()*W,y=q()*H,r=.25+q()*1.25;z.fillStyle=q()>.5?'rgba(255,248,220,.2)':'rgba(82,58,32,.12)';z.beginPath();z.ellipse(x,y,r*1.7,r,q()*.5,0,7);z.fill()}
+const edge=z.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.72);edge.addColorStop(0,'rgba(255,247,218,0)');edge.addColorStop(1,'rgba(67,45,24,.25)');z.fillStyle=edge;z.fillRect(0,0,W,H)}
 /* ombre portée du cadre sur la table : dessinée avant le sol, qui la recouvre à l'intérieur */
 function tdFrameShadow(z){const{x0,y0,bw,fw}=TD;z.save();z.shadowColor='rgba(0,0,0,.6)';z.shadowBlur=14;z.shadowOffsetY=4;z.fillStyle='#000';z.fillRect(x0-fw,y0-fw,bw+2*fw,bw+2*fw);z.restore()}
 function tdFrame(z){const{x0,y0,bw,fw}=TD,X=x0-fw,Y=y0-fw,S=bw+2*fw,q=tdRng(77),ring=()=>{z.beginPath();z.rect(X,Y,S,S);z.rect(x0,y0,bw,bw)};
-let g=z.createLinearGradient(X,Y,X+S,Y+S);g.addColorStop(0,'#46301f');g.addColorStop(.5,'#2e1f14');g.addColorStop(1,'#1f150e');z.fillStyle=g;ring();z.fill('evenodd');
+let g=z.createLinearGradient(X,Y,X+S,Y+S);g.addColorStop(0,'#76583a');g.addColorStop(.42,'#513a27');g.addColorStop(1,'#34251a');z.fillStyle=g;ring();z.fill('evenodd');
 z.save();ring();z.clip('evenodd');z.lineWidth=1;   /* veinures du bois : traits fins dans les quatre bandeaux */
 for(let i=0;i<26;i++){const t=q(),c=q()>.5?'255,224,170':'0,0,0';z.strokeStyle='rgba('+c+','+(.05+q()*.08)+')';z.beginPath();z.moveTo(X,Y+t*fw);z.lineTo(X+S,Y+t*fw+(q()-.5)*2);z.moveTo(X,Y+S-t*fw);z.lineTo(X+S,Y+S-t*fw+(q()-.5)*2);z.moveTo(X+t*fw,Y);z.lineTo(X+t*fw+(q()-.5)*2,Y+S);z.moveTo(X+S-t*fw,Y);z.lineTo(X+S-t*fw+(q()-.5)*2,Y+S);z.stroke()}
 z.restore();
-z.strokeStyle='#0b0706';z.lineWidth=1;z.strokeRect(X+.5,Y+.5,S-1,S-1);z.strokeStyle='rgba(255,226,170,.22)';z.beginPath();z.moveTo(X+1.5,Y+S-1.5);z.lineTo(X+1.5,Y+1.5);z.lineTo(X+S-1.5,Y+1.5);z.stroke();
-z.strokeStyle='rgba(0,0,0,.55)';z.strokeRect(x0-1.5,y0-1.5,bw+3,bw+3);z.strokeStyle='rgba(198,160,92,.85)';z.strokeRect(x0-.5,y0-.5,bw+1,bw+1);   /* liseré de laiton autour du plateau */
-[[X,Y,1,1],[X+S,Y,-1,1],[X,Y+S,1,-1],[X+S,Y+S,-1,-1]].forEach(([a,b,sx,sy])=>{const L=18,T=5;z.beginPath();z.moveTo(a,b);z.lineTo(a+sx*L,b);z.lineTo(a+sx*L,b+sy*T);z.lineTo(a+sx*T,b+sy*T);z.lineTo(a+sx*T,b+sy*L);z.lineTo(a,b+sy*L);z.closePath();
-const gg=z.createLinearGradient(a,b,a+sx*L,b+sy*L);gg.addColorStop(0,'#e0b865');gg.addColorStop(1,'#8c6a2e');z.fillStyle=gg;z.fill();z.strokeStyle='rgba(30,18,6,.8)';z.stroke();z.fillStyle='rgba(30,18,6,.8)';z.beginPath();z.arc(a+sx*T*.8,b+sy*T*.8,1.1,0,7);z.fill()})}
+z.strokeStyle='#21150e';z.lineWidth=1;z.strokeRect(X+.5,Y+.5,S-1,S-1);z.strokeStyle='rgba(246,219,168,.32)';z.beginPath();z.moveTo(X+1.5,Y+S-1.5);z.lineTo(X+1.5,Y+1.5);z.lineTo(X+S-1.5,Y+1.5);z.stroke();
+z.strokeStyle='rgba(0,0,0,.42)';z.strokeRect(x0-1.5,y0-1.5,bw+3,bw+3);z.strokeStyle='rgba(197,157,99,.8)';z.strokeRect(x0-.5,y0-.5,bw+1,bw+1);
+[[X,Y,1,1],[X+S,Y,-1,1],[X,Y+S,1,-1],[X+S,Y+S,-1,-1]].forEach(([a,b,sx,sy])=>{const L=14,T=4;z.beginPath();z.moveTo(a,b);z.lineTo(a+sx*L,b);z.lineTo(a+sx*L,b+sy*T);z.lineTo(a+sx*T,b+sy*T);z.lineTo(a+sx*T,b+sy*L);z.lineTo(a,b+sy*L);z.closePath();z.fillStyle='rgba(208,177,128,.72)';z.fill();z.strokeStyle='rgba(48,31,17,.75)';z.stroke()})}
 function tdGrid(z){const{x0,y0,cs,bw}=TD;z.save();z.lineWidth=1;
 z.strokeStyle='rgba(12,9,6,.36)';z.beginPath();for(let i=1;i<G;i++){z.moveTo(x0+i*cs,y0);z.lineTo(x0+i*cs,y0+bw);z.moveTo(x0,y0+i*cs);z.lineTo(x0+bw,y0+i*cs)}z.stroke();
 z.strokeStyle='rgba(255,246,214,.10)';z.beginPath();for(let i=1;i<G;i++){z.moveTo(x0+i*cs+1,y0);z.lineTo(x0+i*cs+1,y0+bw);z.moveTo(x0,y0+i*cs+1);z.lineTo(x0+bw,y0+i*cs+1)}z.stroke();z.restore()}
@@ -212,10 +215,13 @@ const TDW={portrait_g:[64,64,128],portrait_a:[64,64,128],corbeau:[80,76,150],epo
 /* cache de jetons : un petit canvas par (créature, taille, couleur) ; vidé à chaque mise en page */
 function tdTok(key,D,fn){let c=TD.tok.get(key);if(c)return c;const d=CBT.d,pad=3,N=Math.ceil((D+2*pad)*d);c=document.createElement('canvas');c.width=c.height=N;const z=c.getContext('2d');z.setTransform(d,0,0,d,0,0);z.translate(D/2+pad,D/2+pad);fn(z,D/2);TD.tok.set(key,c);return c}
 /* socle : anneau biseauté (clair en haut à gauche, sombre en bas à droite) aux couleurs du camp, filet intérieur, fond du médaillon */
-function tdBase(z,R,ring,bs){const rw=R*(bs?.26:.22),ri=R-rw;z.fillStyle='#120c10';z.beginPath();z.arc(0,0,R,0,7);z.fill();
-const g=z.createLinearGradient(-R*.7,-R*.7,R*.7,R*.7);g.addColorStop(0,mixc(ring,'#ffffff',.38));g.addColorStop(.5,ring);g.addColorStop(1,mixc(ring,'#000000',.45));z.fillStyle=g;z.beginPath();z.arc(0,0,R-1,0,7);z.fill();
-z.lineWidth=1;z.strokeStyle='rgba(0,0,0,.45)';z.beginPath();z.arc(0,0,ri+1.2,0,7);z.stroke();z.strokeStyle='rgba(255,255,255,.32)';z.beginPath();z.arc(0,0,R-2.2,Math.PI*1.05,Math.PI*1.55);z.stroke();
-const b=z.createRadialGradient(-ri*.25,-ri*.3,ri*.1,0,0,ri);b.addColorStop(0,'#40343e');b.addColorStop(1,'#17101a');z.fillStyle=b;z.beginPath();z.arc(0,0,ri,0,7);z.fill()}
+function tdBase(z,R,ring,bs){const rw=R*(bs?.26:.22),ri=R-rw;z.fillStyle='#241a14';z.beginPath();z.arc(0,0,R,0,7);z.fill();
+const g=z.createLinearGradient(-R*.7,-R*.7,R*.7,R*.7);g.addColorStop(0,mixc(ring,'#f4dfae',.42));g.addColorStop(.42,ring);g.addColorStop(1,mixc(ring,'#26180f',.42));z.fillStyle=g;z.beginPath();z.arc(0,0,R-1,0,7);z.fill();
+/* fines stries gravées dans le socle : elles le distinguent d'une simple pastille plate */
+z.lineWidth=Math.max(.7,R*.035);z.strokeStyle='rgba(40,25,12,.7)';z.beginPath();z.arc(0,0,R-rw*.22,0,7);z.stroke();z.strokeStyle='rgba(255,236,190,.48)';z.beginPath();z.arc(0,0,R-rw*.72,Math.PI*1.08,Math.PI*1.92);z.stroke();
+for(const a of[-2.35,-.78,.78,2.35]){z.fillStyle='rgba(55,35,18,.72)';z.beginPath();z.arc(Math.cos(a)*(R-rw*.5),Math.sin(a)*(R-rw*.5),Math.max(.7,R*.035),0,7);z.fill()}
+z.lineWidth=1;z.strokeStyle='rgba(0,0,0,.48)';z.beginPath();z.arc(0,0,ri+1.2,0,7);z.stroke();
+const b=z.createRadialGradient(-ri*.25,-ri*.3,ri*.1,0,0,ri);b.addColorStop(0,'#6b5942');b.addColorStop(1,'#2c2118');z.fillStyle=b;z.beginPath();z.arc(0,0,ri,0,7);z.fill()}
 function tdGloss(z,ri){z.lineWidth=1.6;z.strokeStyle='rgba(0,0,0,.55)';z.beginPath();z.arc(0,0,ri-.6,0,7);z.stroke();z.lineWidth=1.4;z.strokeStyle='rgba(255,255,255,.2)';z.beginPath();z.arc(0,0,ri-1.8,Math.PI*1.1,Math.PI*1.6);z.stroke()}
 const tdArt=u=>u.p?ARTAV[P.cls]:ARTU[u.n];
 /* jeton de l'unité u au diamètre D : socle + portrait (image du jeu recadrée) ou emoji ; la flamme du feu follet est dessinée par image (tdUnit) */

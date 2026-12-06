@@ -1,4 +1,4 @@
-:root{--bg:#100e12;--pn:#1b161c;--ln:#3b2e34;--tx:#d8cdb6;--mu:#8c8170;--rd:#9b2226;--au:#a8895a;--bl:#34507a;--gr:#5d7a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#100e12;--pn:#1b161c;--ln:#3b2e34;--tx:#d8cdb6;--mu:#8c8170;--rd:#9b2226;--au:#a8895a;--bl:#76684e;--gr:#5d7a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:inherit;margin:0;padding:0}
 html,body{height:100%;background:var(--bg)}
 body{color:var(--tx);font:15px/1.4 Georgia,serif;max-width:480px;margin:auto;display:flex;flex-direction:column;gap:6px;padding:6px 8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -99,6 +99,10 @@ nav button.on{background:var(--pn);border-color:var(--au);color:var(--au)}
 
 /* ===== Combat v2 : décor isométrique, cartes de sorts, fiche d'info, résultats ===== */
 #cb{position:fixed;inset:0;max-width:480px;margin:auto;background:#0b090d;z-index:8;display:none;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#cb.entering{animation:cb-enter .36s cubic-bezier(.2,.8,.25,1) both}
+#cb.leaving{animation:cb-leave .26s ease-in both;pointer-events:none}
+@keyframes cb-enter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes cb-leave{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px) scale(.99)}}
 #ctop{display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:50px;background:linear-gradient(#211923,#130f15);border-bottom:1px solid #4a3a30}
 #crd{display:flex;flex-direction:column;line-height:1.15;min-width:100px}
 #crn{font:700 16px Cinzel,Georgia,serif;color:#d9b46a}
@@ -137,7 +141,7 @@ nav button.on{background:var(--pn);border-color:var(--au);color:var(--au)}
 #cpp b{margin:0 2px 0 8px}#cpp b:first-child{margin-left:0}
 #cpp s{width:13px;height:13px;border-radius:50%;background:#1a1318;border:1px solid #3b2e34;display:inline-block;text-decoration:none;transition:background .2s,box-shadow .2s}
 #cpp s.a.on{background:radial-gradient(circle at 35% 30%,#ffe08a,#c98a1c);border-color:#e0a84a;box-shadow:0 0 6px rgba(224,168,74,.65)}
-#cpp s.m.on{background:radial-gradient(circle at 35% 30%,#c4e8ff,#3b86c9);border-color:#5aa0d8;box-shadow:0 0 6px rgba(90,160,216,.65)}
+#cpp s.m.on{background:radial-gradient(circle at 35% 30%,#f0dfab,#927344);border-color:#b29455;box-shadow:0 0 6px rgba(178,148,85,.55)}
 #act{display:flex;gap:6px}
 #spl{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;padding:4px 0 2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #spl::-webkit-scrollbar{display:none}
@@ -173,23 +177,82 @@ nav button.on{background:var(--pn);border-color:var(--au);color:var(--au)}
 .lt{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}
 .lt span{padding:4px 11px;border:1px solid var(--ln);border-radius:999px;font-size:13px;background:#120e14}
 #cres.lose #crc{border-color:#7c1d22}#cres.lose h2{color:#e0604f}#cres.lose h2::before,#cres.lose h2::after{background:linear-gradient(90deg,transparent,#9b2226)}
+#crc .exp-return{margin:12px 0 0;padding:9px 10px;border:1px solid rgba(168,137,90,.58);border-radius:8px;background:linear-gradient(110deg,rgba(168,137,90,.16),rgba(22,16,18,.2));color:#ead8b4;text-align:center;font-size:13px}
+#cres.lose #crc .exp-return{border-color:rgba(185,76,64,.65);color:#e9b9ae;background:linear-gradient(110deg,rgba(140,40,34,.2),rgba(22,16,18,.2))}
 #cont{width:100%;max-width:340px;height:52px;font-size:17px;border-color:#a8895a;background:linear-gradient(#3a2b1c,#1f160d);color:#f0dcae;border-radius:14px}
 .tk small.hi{background:#3a1250;border-color:#d070ff;color:#f0d8ff}
 #cin .ch .wr{border-color:#d070ff;color:#f0d8ff;background:rgba(112,40,160,.25)}
 #cstt{margin-left:auto;display:flex;gap:4px}
 .stc{font-style:normal;font-size:12px;padding:0 6px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--tx);line-height:18px}
+
+/* Combat sur table de jeu : papier, encre et cuir, en gardant les couleurs tactiques contrastées. */
+#ctop{background:linear-gradient(rgba(255,248,224,.92),rgba(216,194,151,.94)),url(../assets/ui/grain.svg);border-bottom:2px solid #6b4d2e;color:#382819;box-shadow:0 2px 6px rgba(34,22,12,.3)}
+#crn,#cz{color:#4b3521}#cph{color:#735d42}#cph.foe{color:#8e3028}
+#ctr .tk{width:48px;height:48px;border:2px solid #785a35;border-radius:50%;background:linear-gradient(rgba(255,246,218,.88),rgba(199,171,122,.9)),url(../assets/ui/grain.svg);color:#39291a;box-shadow:0 2px 4px rgba(36,23,11,.32)}
+#ctr .tk.on{border-color:#a27836;box-shadow:0 0 0 2px rgba(162,120,54,.22),0 2px 5px rgba(36,23,11,.35)}
+#ctr .tk.act{border-color:#9c342a;box-shadow:0 0 0 2px rgba(156,52,42,.22)}
+#ctr .tk small{right:-4px;top:-4px;min-width:20px;height:20px;border:1px solid #f4e3bf;background:#593c24;color:#fff4dc;font-size:11px;line-height:18px;box-shadow:0 1px 3px #24170e}
+#ctr .tk u{background:#533c2a;border:1px solid rgba(255,243,210,.7)}
+#cpn{background:linear-gradient(rgba(238,224,190,.94),rgba(210,190,150,.96)),url(../assets/ui/grain.svg);border-top:2px solid #6b4d2e;box-shadow:0 -3px 8px rgba(29,20,12,.22)}
+#chav{border-color:#795b35;background:linear-gradient(#60432a,#2e2119);box-shadow:0 2px 5px rgba(33,22,12,.34)}
+#chb{background:#493426;border-color:#785a38;box-shadow:inset 0 1px 3px rgba(0,0,0,.55)}
+#chb span{text-shadow:0 1px 2px #24180f}
+#cpp{color:#503a25;font-size:12px}#cpp s{width:16px;height:16px;background:#887557;border-color:#5f482e;box-shadow:inset 0 1px 2px rgba(0,0,0,.55)}
+#cpp s.a.on{background:radial-gradient(circle at 35% 30%,#fff0ae,#bd8429);border-color:#8f6727;box-shadow:0 0 0 1px rgba(116,78,26,.35)}
+#cpp s.m.on{background:radial-gradient(circle at 35% 30%,#e9f1d0,#758647);border-color:#536330;box-shadow:0 0 0 1px rgba(73,89,43,.32)}
+.sc{border:1px solid #80613d;background:linear-gradient(rgba(255,248,224,.89),rgba(211,190,151,.92)),url(../assets/ui/grain.svg);color:#3f2d1d;box-shadow:inset 0 0 0 1px rgba(255,252,232,.55),0 2px 4px rgba(38,25,13,.24)}
+.sc i{filter:drop-shadow(0 1px rgba(255,248,224,.55))}.sc b{font-size:12px;color:#39291a}.sc span{font-size:11px;color:#6b563d}
+.sc.on{border-color:#916b2d;background:linear-gradient(rgba(255,231,165,.95),rgba(194,152,77,.9)),url(../assets/ui/grain.svg);color:#382515;box-shadow:0 0 0 2px rgba(145,107,45,.28),inset 0 1px rgba(255,255,225,.7);transform:translateY(-2px)}
+.sc:disabled{opacity:.68;filter:saturate(.58)}.sc.lock{opacity:.58}
+.sc.end{border-color:#7d342c;background:linear-gradient(rgba(220,180,158,.95),rgba(153,93,76,.94)),url(../assets/ui/grain.svg);color:#351f19}
+.sc em{border:1px solid #f4dfaa;box-shadow:0 1px 2px rgba(39,23,8,.35)}
+#cl{height:52px;color:#493722;border:1px solid rgba(109,79,44,.48);background:rgba(244,232,201,.84);box-shadow:inset 0 1px 4px rgba(255,250,230,.65);font-size:13px}
+#cl b{color:#71501f}
+#cin .ic,#cin .ih{border:1px solid #7d5d35;background:linear-gradient(rgba(242,228,195,.96),rgba(213,191,149,.96)),url(../assets/ui/grain.svg);box-shadow:0 3px 9px rgba(20,14,9,.4);color:#382819}
+#cin b{color:#6b4b1f}#cin .foe b{color:#87372b}#cin p{color:#493722}#cin small{color:#725c40}
+#cres{background:rgba(34,24,16,.68)}#crc{border:2px solid #765631;background:linear-gradient(rgba(244,230,197,.97),rgba(216,197,158,.98)),url(../assets/ui/grain.svg);box-shadow:0 8px 26px rgba(23,15,8,.52);color:#3d2c1c}
+#crc h2{color:#68491f}#crc h2::before,#crc h2::after{background:linear-gradient(90deg,transparent,#876333)}#crc .sm{color:#69563f}
+.lt span{background:rgba(255,249,230,.65);border-color:#8c704a;color:#493722}
+#cres.lose #crc{border-color:#8b4238}#cres.lose h2{color:#87372b}
+#cont{border-color:#73532f;background:linear-gradient(rgba(255,239,197,.97),rgba(194,158,99,.96)),url(../assets/ui/grain.svg);color:#392717;box-shadow:0 3px 8px rgba(32,21,10,.32)}
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px){
+ #cb{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(218px,250px);grid-template-rows:auto minmax(0,1fr);gap:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+ #ctop{grid-column:2;grid-row:1;min-height:50px;padding:2px 7px;gap:5px}
+ #crd{min-width:72px}#cz{display:none}#ctr{gap:5px}
+ #cvw{grid-column:1;grid-row:1/3;min-width:0;min-height:0}
+ #cpn{grid-column:2;grid-row:2;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:7px 8px;gap:6px;border-top:0;border-left:2px solid #6b4d2e}
+ #chr{gap:7px}#chav{width:42px;height:42px}#act{gap:5px}#spl{gap:5px}#spl .sc{flex-basis:72px}.sc{height:72px}
+ #cl{height:42px;font-size:11px}
+}
 #cin .tp{font-style:italic;color:#d9b46a;margin:3px 0 0}
 #ac button{font-size:14px;padding:0 4px}
 #znv{font-size:13px;color:var(--au);margin:-4px 0 8px}#znv:empty{display:none}
 #zno button small{display:block;font-size:12px;color:var(--mu);font-family:Georgia,serif;font-weight:400;margin-top:2px}
 #hsum p{margin:6px 0}.dg0{color:#8ecf6a}.dg1{color:#e0c060}.dg2{color:#f09040}.dg3{color:#e0604f}
-.lt.qm span{border-color:#6fa0d8;color:#bcd8f4}
+.lt.qm span{border-color:#8a734d;color:#57452e}
 #zno button small.dg0{color:#8ecf6a}#zno button small.dg1{color:#e0c060}#zno button small.dg2{color:#f09040}#zno button small.dg3{color:#e0604f}
 .dj{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--ln)}
 .dj>i{font-style:normal;font-size:20px;line-height:1.2;width:26px;text-align:center}
 .dj b{display:block;font-size:14px}.dj small{display:block;font-size:12px;color:var(--mu);line-height:1.3;font-style:italic}
 .dj.ok{opacity:.6}.dj.cur b{color:var(--au)}
 .det button[data-a="dr"]{background:transparent;border-color:#6b2b2b;color:#c99090}
+
+/* Palette parchemin de l'interface générale ; les feuilles du grimoire la précisent ensuite. */
+body{--papier:url(../assets/ui/grain.svg);--encre:#392b1b;--encre-douce:#68543a;--bord-parchemin:#705532}
+#hd,#inf,#sh,#znc{
+ color:var(--encre);border-color:var(--bord-parchemin);
+ background-image:linear-gradient(rgba(255,248,225,.84),rgba(226,210,174,.88)),var(--papier);
+ background-color:#dfcfaa;box-shadow:inset 0 0 0 1px rgba(255,248,225,.42),0 2px 8px rgba(16,10,4,.28)
+}
+#hd{border-width:2px}
+#hs b,#sh h2,#znc h2{color:#76551f}
+#ck,#hr,#lg,.row span:first-child,.q p,.det p{color:var(--encre-douce)}
+nav button{background:transparent;border-color:transparent;box-shadow:none;color:#776345}
+nav button.on{background-image:linear-gradient(rgba(255,248,225,.88),rgba(220,204,166,.9)),var(--papier);border-color:#8a6935;color:#654719}
+#ac button{border-color:#806137;background-image:linear-gradient(rgba(255,248,225,.88),rgba(214,195,151,.9)),var(--papier);color:#392b1b}
+#av,#chav{border:3px double #806137;background-color:#dfcfaa;background-image:linear-gradient(rgba(255,248,225,.7),rgba(218,198,154,.75)),var(--papier);box-shadow:inset 0 0 0 2px rgba(255,248,225,.55),0 1px 4px rgba(28,18,8,.3)}
+.it,.det{color:var(--encre);border-color:#806137;background-image:linear-gradient(rgba(255,248,225,.8),rgba(219,201,160,.85)),var(--papier);background-color:#dfcfaa}
+.it small,.det p{color:var(--encre-douce)}
 /* sprites en arrière-plan CSS (règles .sa-<id> créées par core/art.js) : avatars du héros, pastilles et fiche des ennemis */
 .sa{display:block;background-repeat:no-repeat;background-position:center bottom;background-size:contain;font-size:0}
 #ai.sa,#chi.sa{width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center 8%}
@@ -224,14 +287,42 @@ button:focus-visible,.it:focus-visible,#obj:focus-visible{outline:2px solid var(
 nav button{font-size:12px}
 
 /* -- écran principal : objectif de quête au-dessus du journal (toucher = ouvrir les quêtes) -- */
-#obj{display:flex;flex-direction:column;align-items:flex-start;gap:1px;position:relative;width:100%;min-height:44px;margin:0 0 8px;padding:6px 30px 7px 12px;text-align:left;font-family:Georgia,serif;color:var(--tx);border:1px solid rgba(168,137,90,.5);border-radius:10px;background:linear-gradient(rgba(168,137,90,.13),rgba(168,137,90,.04))}
+#obj{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;align-items:center;gap:1px;position:relative;width:100%;min-height:44px;margin:0 0 4px;padding:4px 30px 4px 9px;text-align:left;font-family:Georgia,serif;color:var(--tx);border:1px solid rgba(168,137,90,.5);border-radius:8px;background:linear-gradient(rgba(168,137,90,.13),rgba(168,137,90,.04))}
 #obj[hidden]{display:none}
-#obj b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 13px/1.3 Cinzel,Georgia,serif;color:var(--au)}
+#obj b{grid-column:1;grid-row:1;display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 11.5px/1.15 Cinzel,Georgia,serif;color:#725326}
 #obj b i{font-style:normal;font-weight:400;color:var(--mu)}
-#obj span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.3}
-#obj::after{content:'›';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;color:var(--au)}
-#obj.ok{border-color:rgba(93,122,58,.85);background:linear-gradient(rgba(93,122,58,.2),rgba(93,122,58,.05))}
-#obj.ok b{color:#a6d27c}
+#obj span{grid-column:1;grid-row:2;display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:1.2}
+#obj small{grid-column:1;grid-row:3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:11.5px;line-height:1.2;color:#68543a}
+#obj[data-g="a"]{grid-template-columns:minmax(0,1fr)}
+#obj[data-g="a"] b,#obj[data-g="a"] span{grid-column:1}
+#obj[data-g="a"] span{grid-row:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
+#obj::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:23px;line-height:1;color:#76551f}
+#obj.ok{border-color:#71854a;background:linear-gradient(rgba(93,122,58,.2),rgba(93,122,58,.05))}
+#obj.ok b,#obj.ok::after{color:#596d31}
+
+/* Les derniers styles du combat restent après les feuilles historiques de défilement et de boutons. */
+#crc{background-image:linear-gradient(rgba(244,230,197,.94),rgba(216,197,158,.96)),url(../assets/ui/grain.svg)!important;background-color:#dfcda6;color:#3d2c1c}
+#crc h2{color:#68491f}#crc h2::before,#crc h2::after{background:linear-gradient(90deg,transparent,#876333)}#crc .sm{color:#69563f}
+#cres{background:rgba(34,24,16,.68)}#cres.lose #crc{border-color:#8b4238}#cres.lose h2{color:#87372b}
+#crc .xpr b{color:#76501c}#crc .xpr span{color:#66553e}
+#crc .exp-return{border-color:rgba(112,79,37,.58);background:rgba(170,137,81,.16);color:#49361f}
+#cres.lose #crc .exp-return{border-color:rgba(137,55,43,.62);background:rgba(137,55,43,.12);color:#70372e}
+button.sc{background-image:linear-gradient(rgba(255,248,224,.78),rgba(211,190,151,.84)),url(../assets/ui/grain.svg)!important;background-color:#d6c39b!important;color:#3f2d1d!important}
+button.sc.on{background-image:linear-gradient(rgba(255,231,165,.88),rgba(194,152,77,.84)),url(../assets/ui/grain.svg)!important;color:#382515!important}
+button.sc.end{background-image:linear-gradient(rgba(220,180,158,.88),rgba(153,93,76,.86)),url(../assets/ui/grain.svg)!important;color:#351f19!important}
+button.sc:disabled{color:#65543a!important}
+
+/* #cb reste monté dans la page du grimoire ; seul son affichage change avec le chapitre actif. */
+#shp{min-height:100%}
+#sh #cb{position:absolute;inset:64px 7px 7px;max-width:none;margin:0;padding:0;background:transparent;z-index:1;overflow:hidden}
+#sh[data-t=fight]{overflow:hidden}
+#sh[data-t=fight] #shp{min-height:0}
+#sh[data-t=fight] #shp .ph{position:absolute;z-index:2;top:0;left:0;right:0;height:54px;margin:0;padding:6px 54px 6px 18px;display:flex;align-items:center;justify-content:center}
+#sh[data-t=fight] #shp .ph h2{margin:0}
+#sh[data-t=fight] #shp .ph .x{position:absolute;right:7px;top:5px;width:44px;height:44px}
+#obj.ok{grid-template-columns:minmax(0,1fr)}
+#obj.ok b{grid-column:1;grid-row:1}
+#obj.ok span{grid-column:1;grid-row:2}
 
 /* -- panneaux : titre + ✕ toujours visibles en haut, fiche de l'objet toujours visible en bas -- */
 #sh{padding:0 14px;overflow-x:hidden;overflow-y:auto}
@@ -417,12 +508,13 @@ background-image:linear-gradient(#0f0b11,#0f0b11),linear-gradient(#0f0b11,#0f0b1
 #znd .sm{font-size:13px;line-height:1.35;color:var(--mu)}
 #tvt{white-space:nowrap}   /* le texte de la barre de voyage (expédition, tempête) ne passe pas à la ligne */
 /* Étape D1 : rencontre en attente — le bouton ⚔️ du bas devient « COMBAT ! » (même bouton que la chasse, hauteur tactile inchangée). */
-#ac #co.enc{border-color:#e0583c;color:#ffe3d6;background:linear-gradient(#6a1f1a,#3a1412);animation:encp 1.4s ease-in-out infinite alternate}
-@keyframes encp{from{box-shadow:0 0 4px rgba(224,88,60,.3)}to{box-shadow:0 0 16px rgba(224,88,60,.85)}}
+#ac #co.enc{border-color:#e0583c;color:#ffe3d6;background:linear-gradient(#6a1f1a,#3a1412);outline:2px solid rgba(224,88,60,.3);animation:encp 1.4s ease-in-out infinite alternate}
+@keyframes encp{from{outline-color:rgba(224,88,60,.3)}to{outline-color:rgba(224,88,60,.85)}}
 @media (prefers-reduced-motion:reduce){#ac #co.enc{animation:none}}
+@media (prefers-reduced-motion:reduce){#cb.entering,#cb.leaving{animation:none}}
 /* Étape E : parchemin d'Aldric (canevas 640×420 affiché à la largeur de la fenêtre), objectif guide (bouton « Parle à Aldric », ligne « brume »). */
 .csm{display:block;width:100%;height:auto;margin:2px 0 10px;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.55)}
-#obj small{max-width:100%;font-size:12px;line-height:1.3;color:var(--mu)}
+#obj small{max-width:100%;font-size:11.5px;line-height:1.2;color:#68543a}
 #obj[data-g]{border-color:var(--au);box-shadow:0 0 0 1px rgba(168,137,90,.35)}
 /* Étape H : fiche Héros en colonnes Base / Équip. / Total (bonus d'équipement en vert, total en gras) ; le reste de la fiche est inchangé. */
 #sh h3.sh3{color:var(--au);font-size:14px;font-weight:600;margin:14px 0 2px}
@@ -475,3 +567,42 @@ background-image:linear-gradient(#0f0b11,#0f0b11),linear-gradient(#0f0b11,#0f0b1
 #zno button.hvb.lk{opacity:.55}
 @media (prefers-reduced-motion:reduce){#hv .hh i.pop{animation:none}#hv .fl{display:none}}
 nav button[data-t=atl]{display:none}   /* bouton Atlas du grimoire (rendu « ui ») : masqué dans l'ancien rendu, qui garde ses cinq boutons */
+
+/* Même texture vieillie que les onglets du grimoire, sur tous les contrôles cliquables.
+   Les règles ciblées plus haut peuvent conserver leur taille, disposition et accent, mais ne repeignent plus les boutons. */
+button,.sior label,input[type=button],input[type=submit],input[type=reset]{
+ color:#392b1b!important;border-color:#806137!important;
+ background-color:#d4c39f!important;
+ background-image:linear-gradient(rgba(74,46,16,.24),rgba(74,46,16,.24)),url(../assets/ui/grain.svg)!important;
+ background-repeat:repeat!important;background-size:auto!important;
+ box-shadow:inset 0 1px 0 rgba(255,248,225,.72),inset 0 0 8px rgba(80,52,18,.28),0 2px 4px rgba(0,0,0,.32)!important;
+ text-shadow:0 1px 0 rgba(255,244,214,.55)
+}
+button:hover:not(:disabled),.sior label:hover,input[type=button]:hover,input[type=submit]:hover,input[type=reset]:hover{
+ background-image:linear-gradient(rgba(255,248,225,.08),rgba(255,248,225,.08)),linear-gradient(rgba(74,46,16,.18),rgba(74,46,16,.18)),url(../assets/ui/grain.svg)!important;
+ border-color:#9b7838!important
+}
+button:active,.sior label:active,input[type=button]:active,input[type=submit]:active,input[type=reset]:active{
+ background-image:linear-gradient(rgba(74,46,16,.4),rgba(74,46,16,.4)),url(../assets/ui/grain.svg)!important;
+ box-shadow:inset 0 2px 5px rgba(54,35,12,.42)!important
+}
+button:disabled,input[type=button]:disabled,input[type=submit]:disabled,input[type=reset]:disabled{
+ color:#76664d!important;filter:saturate(.65);cursor:not-allowed
+}
+button:focus-visible,input[type=button]:focus-visible,input[type=submit]:focus-visible,input[type=reset]:focus-visible{
+ outline:2px solid #a17a32!important;outline-offset:2px
+}
+#mu,#tm{position:relative;display:flex;align-items:flex-start;justify-content:center;padding-top:3px!important;line-height:1}
+#mu::after,#tm::after{position:absolute;left:1px;right:1px;bottom:2px;min-height:9px;padding:0 1px;border:1px solid rgba(112,85,50,.72);border-radius:3px;background:rgba(255,248,225,.94);color:#392b1b;font:700 7px/8px Cinzel,Georgia,serif;letter-spacing:0;text-align:center;text-shadow:none}
+#mu::after{content:'SON'}
+#mu[aria-pressed="true"]::after{content:'MUET'}
+#mu[aria-pressed="false"]{border-color:#68723c!important;box-shadow:inset 0 0 0 2px rgba(104,114,60,.38),inset 0 0 8px rgba(80,52,18,.28),0 2px 4px rgba(0,0,0,.32)!important}
+#mu[aria-pressed="true"]{border-color:#8e4a36!important;box-shadow:inset 0 0 0 2px rgba(142,74,54,.42),inset 0 0 8px rgba(80,52,18,.28),0 2px 4px rgba(0,0,0,.32)!important}
+#tm::after{content:'NORMAL'}
+#tm[aria-pressed="true"]::after{content:'INSTANT'}
+#tm[aria-pressed="false"]{border-color:#806137!important;box-shadow:inset 0 0 0 2px rgba(112,85,50,.3),inset 0 0 8px rgba(80,52,18,.28),0 2px 4px rgba(0,0,0,.32)!important}
+#tm[aria-pressed="true"]{border-color:#9b7838!important;box-shadow:inset 0 0 0 2px rgba(155,120,56,.48),inset 0 0 8px rgba(80,52,18,.28),0 2px 4px rgba(0,0,0,.32)!important}
+.exc button[aria-pressed="true"]{border-color:#8a6935!important;box-shadow:inset 0 0 0 2px rgba(138,105,53,.42),inset 0 0 8px rgba(80,52,18,.28),0 2px 4px rgba(0,0,0,.32)!important}
+#svw{border-color:#9b4a3a!important}
+#obj.ok{border-color:#71854a!important;box-shadow:inset 0 0 0 1px rgba(89,109,49,.38),inset 0 0 8px rgba(80,52,18,.28),0 2px 4px rgba(0,0,0,.32)!important}
+#obj.ok b,#obj.ok::after{color:#596d31}

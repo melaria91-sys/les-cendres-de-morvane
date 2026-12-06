@@ -2,7 +2,8 @@
 function cl(s){const l=$('cl');l.innerHTML+='<div>'+s+'</div>';l.scrollTop=1e5}
 const dmgR=s=>{const b=bonusOf(s),m=1+P.pp/100;return[Math.floor((s.d[0]+b)*m),Math.ceil((s.d[1]+b)*m)]},rng=s=>s.a==s.b?s.a:s.a+'–'+s.b,scap=s=>s.k=='self'?'sur toi':s.k=='aoe'?'autour de toi':'portée '+rng(s),pips=(v,m,c)=>Array.from({length:m},(_,i)=>`<s class="${c}${i<v?' on':''}"></s>`).join('');
 function cbuild(){$('act').innerHTML='<div id="spl">'+SP[P.cls].map((s,i)=>{const lk=(s.lv||1)>P.lv;return`<button class="sc${lk?' lock':''}" data-s="${i}"${lk?' disabled':''}>${lk?'':`<em>${s.pa}</em>`}<i>${lk?'🔒':s.i}</i><b>${s.n}</b><span>${lk?'niveau '+s.lv:scap(s)}</span><u class="cdb"></u></button>`}).join('')+'</div><button class="sc end" data-s="e"><i>⏭️</i><b>Fin du tour</b></button>';
-artAv($('chi'),P.cls,C.pl.e);$('cz').textContent=C.nm||(B[C.b].e+' '+B[C.b].n+', niv. '+ZL[C.b][0]+' à '+ZL[C.b][1])}
+artAv($('chi'),P.cls,C.pl.e);$('cz').textContent=C.nm||(B[C.b].e+' '+B[C.b].n+', niv. '+ZL[C.b][0]+' à '+ZL[C.b][1]);
+$('cont').textContent='Continuer'}
 function threat(e){const m=bfs(e,e.pm),t=new Map();for(const k of m.keys()){const[x,y]=k.split(',').map(Number);for(let a=-e.po;a<=e.po;a++)for(let b=-e.po;b<=e.po;b++){const d=Math.abs(a)+Math.abs(b),nx=x+a,ny=y+b;if(d>0&&d<=e.po&&nx>=0&&ny>=0&&nx<G&&ny<G&&!C.ob.has(nx+','+ny))t.set(nx+','+ny,1)}}return t}
 function cinfo(){const n=$('cin');let h='';
 if(C.over)h='';
@@ -29,15 +30,16 @@ if(u){C.ins=C.ins==u?null:u;return ui()}
 const m=C.rch||bfs(pl,pl.pm),c=m.get(x+','+y);if(c>0){const p=bpath(pl,x,y);pl.pm-=c;pl.x=x;pl.y=y;pl.wp=p;sfx(180,.08);C.ins=null;ui()}else if(C.ins){C.ins=null;ui()}};
 $('act').onclick=e=>{const b=e.target.closest('button');if(!b||!C||C.busy||C.over||b.disabled)return;const s=b.dataset.s;if(s=='e')return endT();const i=+s,sp=SP[P.cls][i];if(C.sel==i&&(sp.k=='self'||sp.k=='aoe'))return doSelf(sp);C.sel=C.sel==i?null:i;C.ins=null;ui()};
 $('ctr').onclick=e=>{const b=e.target.closest('button');if(!b||!C||C.over)return;const u=C.en[+b.dataset.i];if(u.hp<=0)return;C.sel=null;C.ins=C.ins==u?null:u;ui()};
-function cfit(){const v=$('cvw'),W=v.clientWidth,H=v.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!W||!H||!C||!C.pl)return;
+function cfit(){const shell=$('cb'),wide=typeof matchMedia=='function'&&matchMedia('(orientation:landscape) and (max-height:520px) and (min-width:600px)').matches;if(wide)shell.style.display='grid';else if(shell.style.display=='grid')shell.style.display='flex';const v=$('cvw'),W=v.clientWidth,H=v.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!W||!H||!C||!C.pl)return;
 CBT.W=W;CBT.H=H;CBT.d=d;CBT.spr={};cc.width=Math.round(W*d);cc.height=Math.round(H*d);cc.style.width=W+'px';cc.style.height=H+'px';cz.setTransform(d,0,0,d,0,0);
 if(C.td)return tdFit();
 const top=76,bot=10,av=H-top-bot;tw=Math.max(24,Math.min((W-16)/G,av/(.9+.5*(G+.75))));const R=Math.min(.64,Math.max(.5,(av/tw-.9)/(G+.75)));th=tw*R;ox=W/2;oy=top+Math.max(0,(av-tw*(.9+R*(G+.75)))/2)+.9*tw;cscene()}
-addEventListener('resize',()=>{if(C&&C.pl&&$('cb').style.display=='flex')cfit()});
+addEventListener('resize',()=>{if(C&&C.pl&&$('cb').style.display!='none')cfit()});
 function cres(r){if(!C)return;const c=$('crc');let h='';
 if(!r.w)h=`<h2>Défaite</h2><p class="rt">Tes forces t'abandonnent. Des villageois te ramènent à Cendrebourg.</p><p class="sm">Tu te réveilles avec ${Math.round(P.hp)} PV.</p>`;
 else{const n0=xpNeed(r.lv0),up=r.lv1>r.lv0;h=`<h2>Victoire</h2><div class="xpr"><b>+${r.x} XP</b><span>série ×${r.stk}</span></div><div class="xpb"><i id="xpi" style="width:${r.xp0/n0*100}%"></i></div>`
 +(up?`<div class="lvu">Niveau ${r.lv1} !<small>${lvGainTxt()}</small>${r.ns.map(s=>`<p>Nouveau sort : ${s.i} ${s.n}</p>`).join('')}</div>`:'')
 +(r.out.length||r.res.length?`<div class="lt">${r.out.map(o=>`<span style="border-color:${RAR[o.i.r][1]};color:${RAR[o.i.r][1]}">${o.i.e} ${o.i.n}${(m=>m=='▲'?' · ▲ mieux':m=='✚'?' · ✚ libre':'')(itMark(o.i))}${o.ok==1?'':' (📦 en attente)'}</span>`).join('')}${r.res.map(o=>`<span>${o.e} ${o.n}${o.q?' ×'+o.q:''}${o.h?' (📦 '+o.h+' en attente)':''}</span>`).join('')}</div>`:'<p class="sm">Aucun butin cette fois.</p>')}
-if(r.qm&&r.qm.length)h+=`<div class="lt qm">${r.qm.map(m=>`<span>${m}</span>`).join('')}</div>`;c.innerHTML=h;$('cres').className='on'+(r.w?'':' lose');
+if(C.xr)h+=`<p class="exp-return">${r.w?'Victoire : ton expédition reprendra après cette rencontre.':'Défaite : ton expédition est interrompue.'}</p>`;
+if(r.qm&&r.qm.length)h+=`<div class="lt qm">${r.qm.map(m=>`<span>${m}</span>`).join('')}</div>`;c.innerHTML=h;$('cont').textContent=C.xr?(r.w?'Reprendre l’expédition':'Retour au village'):'Continuer';$('cres').className='on'+(r.w?'':' lose');
 if(r.w){const bi=$('xpi'),up=r.lv1>r.lv0,n1=xpNeed(r.lv1);setTimeout(()=>{bi.style.width=(up?100:r.xp1/n1*100)+'%'},300);if(up)setTimeout(()=>{bi.style.transition='none';bi.style.width='0';void bi.offsetWidth;bi.style.transition='';bi.style.width=(r.xp1/n1*100)+'%'},1250)}}
