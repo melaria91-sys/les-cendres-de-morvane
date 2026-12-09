@@ -54,6 +54,12 @@ DEC-007 — Interface
 * Statut : validée.
 * Conséquence : rechercher une interface élégante, lisible et ergonomique, particulièrement sur iPhone.
 
+DEC-017 — Rendus par défaut : grimoire et atlas
+
+* Décision : le nouveau grimoire (interface en onglets) et le nouvel atlas (carte d’exploration) sont les rendus visuels retenus pour la suite du projet et sont activés par défaut. L’ancien rendu reste accessible uniquement comme repli de diagnostic (`?rendu=ancien`) et dans les tests de non-régression.
+* Statut : validée (décision de l’utilisateur, consignée ici lors de la phase B).
+* Conséquence : ne pas supprimer les fonctions de dessin historiques tant qu’elles servent à des couches non couvertes par l’atlas (eau, effets) ou au repli de diagnostic. Le choix de rendu n’entre jamais dans la sauvegarde.
+
 4. Exploration
 
 DEC-008 — Découverte progressive
@@ -79,8 +85,15 @@ DEC-010 — Système tactique
 DEC-011 — Nouveau rendu de combat
 
 * Décision : étudier une nouvelle présentation du combat en vue du dessus.
-* Statut : orientation validée, implémentation à confirmer.
+* Statut : orientation validée ; implémentée dans le code (voir DEC-018).
 * Conséquence : privilégier une transition progressive et conserver une solution de secours.
+* Mise à jour du statut (2026-12-08, phase B) : le statut précédent était « orientation validée, implémentation à confirmer ».
+
+DEC-018 — Combat en vue du dessus par défaut
+
+* Décision : le combat s’affiche par défaut en vue du dessus (plateau de 8 × 8 cases, jetons), sans modifier les règles de combat. Le rendu isométrique historique est conservé comme repli de diagnostic.
+* Statut : orientation validée par l’utilisateur ; validation de l’implémentation sur iPhone réel en attente (voir ROADMAP.md).
+* Conséquence : réalise l’orientation de DEC-011. DEC-010 reste applicable : les règles de combat restent inchangées, y compris pour toute évolution graphique future. Le nouveau rendu est actif quand la zone « combat » de `core/rendu.js` est activée (par défaut).
 
 6. Métiers et artisanat
 
@@ -126,5 +139,9 @@ Toute nouvelle décision doit être ajoutée avec :
 * Ses conséquences sur le projet.
 
 Les décisions remplacées doivent rester dans l’historique avec une indication de leur remplacement.
+
+Modifications de ce document :
+
+* 2026-12-08 (phase B) : statut de DEC-011 mis à jour ; DEC-017 et DEC-018 ajoutées pour consigner les rendus par défaut. Aucune décision n’a été remplacée ni abandonnée. Ces modifications ont été approuvées par l’utilisateur le 2026-12-09 (DEC-018 avec un statut précisant que la validation de l’implémentation sur iPhone réel est en attente).
 
 Règle fondamentale : une décision validée ne peut pas être considérée comme abandonnée sans accord explicite de l’utilisateur.
