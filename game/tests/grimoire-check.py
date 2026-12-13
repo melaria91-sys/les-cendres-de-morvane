@@ -41,7 +41,7 @@ try:
                 if new:
                     check(f'{tag} polices IM Fell chargées', pg.evaluate("document.fonts.check(\"16px 'IM Fell English SC'\")&&document.fonts.check(\"16px 'IM Fell English'\")"))
                     nav = pg.evaluate("[...document.querySelectorAll('nav button')].filter(b=>b.offsetWidth>0).map(b=>({t:b.dataset.t,r:b.getBoundingClientRect().toJSON(),txt:getComputedStyle(b,'::after').content}))")
-                    check(f'{tag} exploration (Atlas) : {6 if new else 5} onglets visibles dans l\'écran, ≥ 44 px', len(nav) == (6 if new else 5) and all(x['r']['height'] >= 44 and x['r']['width'] >= 44 and x['r']['bottom'] <= h and x['r']['right'] <= w + .5 for x in nav), str([(x['t'], round(x['r']['width']), round(x['r']['height'])) for x in nav]))
+                    check(f'{tag} exploration (Atlas) : {7 if new else 5} onglets visibles dans l\'écran, ≥ 44 px', len(nav) == (7 if new else 5) and all(x['r']['height'] >= 44 and x['r']['width'] >= 44 and x['r']['bottom'] <= h and x['r']['right'] <= w + .5 for x in nav), str([(x['t'], round(x['r']['width']), round(x['r']['height'])) for x in nav]))
                 for nom, t, js in CH:
                     if t == 'sv' and not new: continue
                     pg.evaluate(js); pg.wait_for_timeout(300)

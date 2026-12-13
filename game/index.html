@@ -4,14 +4,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/rendu-ui.css">
-<link rel="stylesheet" href="css/rendu-grimoire.css"></head><body>
+<link rel="stylesheet" href="css/rendu-grimoire.css"><link rel="stylesheet" href="css/rendu-village.css"></head><body>
 <header id="hd"><div id="av"><span id="ai">🛡️</span><small id="lv">1</small></div>
 <div id="hs"><div id="hn"><b id="nm"></b><span id="ck"></span></div><div class="bar" id="hb"><i></i><span></span></div><div class="bar x" id="xb"><i></i><span></span></div></div>
 <div id="hr"><button class="ib" id="mu" aria-label="Son">🔊</button><button class="ib" id="tm" aria-label="Mode de déplacement">⏱️</button></div></header>
 <div id="mw"><main id="mp"><canvas id="cv"></canvas><div id="loc"><b id="lcn"></b><span id="lcp"></span><span id="lcw"></span></div><div id="dsc" hidden><button id="dsh" type="button" data-a="tg" aria-expanded="false" aria-controls="dsb"><i id="dsi"></i><span><b id="dst"></b><small id="dss"></small></span><u id="dsn" hidden></u><em aria-hidden="true">▾</em></button><div id="dsb" role="region" aria-label="Lieux à proximité" hidden></div></div><div id="tv"><div class="tb"><i id="tvb"></i></div><span id="tvt"></span><button class="ib" id="tvc" style="width:auto;padding:0 10px">Annuler</button></div><div id="hv" hidden></div></main></div>
 <section id="inf"><button id="svw" type="button" hidden></button><button id="obj" type="button" hidden></button><div id="lg">Touche une case de la carte pour voyager.</div></section>
 <div id="ac"><button id="se">📍 Lieux</button><button id="co">⚔️ Combat</button><button id="re">🔥 Camp</button></div>
-<nav><button data-t="atl"><i>🧭</i>Atlas</button><button data-t="map"><i>🗺️</i>Carte</button><button data-t="fight" hidden><i>⚔️</i>Combat</button><button data-t="inv"><i>🎒</i>Sac</button><button data-t="st"><i>🧙</i>Héros</button><button data-t="sp"><i>📖</i>Sorts</button><button data-t="qu"><i>❗</i>Quêtes</button></nav>
+<nav><button data-t="atl"><i>🧭</i>Atlas</button><button data-t="map"><i>🗺️</i>Carte</button><button data-t="fight" hidden><i>⚔️</i>Combat</button><button data-t="vil" hidden><i>🏘️</i>Village</button><button data-t="inv"><i>🎒</i>Sac</button><button data-t="st"><i>🧙</i>Héros</button><button data-t="sp"><i>📖</i>Sorts</button><button data-t="qu"><i>❗</i>Quêtes</button></nav>
 <div id="zn"><div id="znc"><h2 id="znt"></h2><div id="znv"></div><div id="znd"></div><div id="zno"></div></div></div>
 <div id="sh"><div id="shp"></div><div id="cb" style="display:none"><div id="ctop"><div id="crd"><b id="crn"></b><span id="cph"></span></div><span id="cz"></span><div id="ctr"></div></div>
 <div id="cvw"><canvas id="cc"></canvas><div id="cin"></div></div>
@@ -38,6 +38,7 @@
 <script src="src/data/recettes.js"></script>
 <script src="src/data/quests.js"></script>
 <script src="src/data/dungeon.js"></script>
+<script src="src/data/village.js"></script>
 <script src="src/data/sprites-pack.js"></script>
 <script src="src/data/sprites.js"></script>
 <script src="src/core/state.js"></script>
@@ -56,6 +57,7 @@
 <script src="src/ui/grimoire.js"></script>
 <script src="src/ui/metiers-ui.js"></script>
 <script src="src/ui/worldmap.js"></script>
+<script src="src/ui/village.js"></script>
 <script src="src/world/decor.js"></script>
 <script src="src/world/terrain.js"></script>
 <script src="src/world/atlas.js"></script>

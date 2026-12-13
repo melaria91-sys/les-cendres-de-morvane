@@ -46,5 +46,5 @@ $('tvb').style.width=(xped?exPct(el):Math.min(100,(trav.done+el)/trav.tot*100))+
 $('tvc').onclick=()=>{if(C)return;if(xped)return exStop();trav=null;rtRes=null;xpend=null;$('tv').style.display='none';log('Tu rebrousses chemin et t\'arrêtes ici.');dscRender();saveGame()};
 $('se').onclick=()=>{if(C||!P||zopen())return;dscScan()};   /* 📍 Lieux : lieux à portée (world/discovery.js) ; l'exploration des alentours d'origine reste dans explore() (zone.js) */
 $('co').onclick=()=>{if(C||!P||zopen())return;if(xped&&xped.en)return exFight();if(xped)return log('Arrête ton expédition avant de combattre.');hunt(map[py][px])};
-$('re').onclick=()=>{if(C||!P||zopen())return;if(trav)return log('Arrête ta marche pour camper.');camp()};
+$('re').onclick=()=>{if(C||!P||zopen())return;const vil=map[py][px]=='v'&&RENDU.on('ui');if(trav)return log(vil?'Arrête ta marche pour entrer dans le village.':'Arrête ta marche pour camper.');if(vil)return villageEnter();camp()};   /* au village (rendu « ui ») : « Entrer dans le village » ouvre le plan de Cendrebourg (ui/village.js) ; sinon l'ancien comportement */
 cv.onclick=e=>{const r=cv.getBoundingClientRect(),k=sz/V;askTravel(Math.floor(camx+(e.clientX-r.left)/k),Math.floor(camy+(e.clientY-r.top)/k))};

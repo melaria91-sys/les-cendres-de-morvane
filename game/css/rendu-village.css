@@ -1,0 +1,38 @@
+/* Carte de Cendrebourg (chantier C, V1) : onglet « Village » et page du plan. Tout est sous html.rn-ui : l'ancien rendu n'est pas touché.
+   Le dessin lui-même est du SVG fabriqué par src/ui/village.js ; ici : l'onglet, la page, les étiquettes tactiles et le bouton d'Atlas. */
+
+/* onglet Village : MÊME emplacement que l'onglet Combat (ils ne sont jamais visibles ensemble : voir grShell dans grimoire.js) */
+html.rn-ui nav button[data-t=vil]::after{content:'Village'}
+html.rn-ui nav button[data-t=vil]{order:2}
+html.rn-ui.pg nav button[data-t=vil]{top:calc(var(--g-tt) + 160px)}
+@media (orientation:landscape) and (max-height:520px){
+ html.rn-ui.pg nav button[data-t=vil]{right:auto;left:calc(var(--g-sl) + 3px);transform:rotate(180deg);top:calc(var(--g-tt) + 152px)}
+}
+
+/* bouton d'Atlas « Entrer dans le village » : plus long que « Auberge », il passe sur deux lignes */
+html.rn-ui #ac #re.vil{font-size:12.5px;line-height:1.15;white-space:normal;padding-left:4px;padding-right:4px}
+
+/* page du plan */
+html.rn-ui.pg #sh[data-t=vil] .vil{display:block;width:100%;height:auto;max-width:560px;margin:4px auto 0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html.rn-ui .vil text{font-family:var(--rn-sc)}
+html.rn-ui .vil .vil-title{font-family:var(--rn-sc)}
+html.rn-ui .vil .vb{cursor:pointer;outline:none}
+html.rn-ui .vil.off .vb{cursor:default}
+html.rn-ui .vil .vb-tag{fill:#f3e6c0;stroke:#b98f3a;stroke-width:1.2}
+html.rn-ui .vil .vb-txt{fill:var(--rn-encre);letter-spacing:.3px}
+html.rn-ui .vil .vb.res .vb-tag{fill:rgba(243,230,192,.7);stroke:#8a734d;stroke-dasharray:3 2.5}
+html.rn-ui .vil.off .vb:not(.res) .vb-tag{opacity:.62}
+html.rn-ui .vil .vb:active .vb-hit,html.rn-ui .vil .vb:focus-visible .vb-hit{fill:rgba(216,181,91,.24);stroke:var(--rn-or);stroke-width:1.5}
+html.rn-ui .vil .vb-mk circle{stroke:#fff6de;stroke-width:1.3}
+html.rn-ui .vil .vb-mk.new circle{fill:var(--rn-rouge)}
+html.rn-ui .vil .vb-mk.ok circle{fill:var(--rn-vert)}
+html.rn-ui .vil .vb-mk text{fill:#fff6de;font-family:Georgia,serif;font-weight:700}
+html.rn-ui.pg #sh[data-t=vil] .vil-note{margin:8px 6px 2px;min-height:2.6em;text-align:center;font:italic 14.5px/1.3 var(--rn-tx);color:var(--rn-mute)}
+html.rn-ui.pg #sh[data-t=vil] .vil-note.hit{animation:vilHit .7s ease-out}
+@keyframes vilHit{0%{color:var(--rn-rouge);transform:translateX(-3px)}25%{transform:translateX(3px)}55%{transform:translateX(-2px)}100%{color:var(--rn-mute);transform:none}}
+@media (prefers-reduced-motion:reduce){html.rn-ui.pg #sh[data-t=vil] .vil-note.hit{animation:none;color:var(--rn-rouge)}}
+html.rn-ui.pg #sh[data-t=vil] .vil-hub:disabled{opacity:.55}
+/* paysage : le plan reste entier à l'écran quand c'est possible (la page défile sinon) */
+@media (orientation:landscape) and (max-height:520px){
+ html.rn-ui.pg #sh[data-t=vil] .vil{max-height:calc(100vh - 108px)}
+}
