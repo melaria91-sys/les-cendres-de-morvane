@@ -117,7 +117,7 @@ const SEACELLS=[];for(let y=-SEA_M;y<N+SEA_M;y++)for(let x=-SEA_M;x<N+SEA_M;x++)
 function seaDraw(ts,k){if(atlOn())return;const x0=camx-1,x1=camx+V,y0=camy-1,y1=camy+V;for(const[x,y]of SEACELLS){if(x<x0||x>x1||y<y0||y>y1||!seen.has(clampI(x)+','+clampI(y)))continue;const X=(x-camx)*k,Y=(y-camy)*k,f=(ts/2200+rnd(x+7,y*3+5))%1;
 cx.strokeStyle='rgba(190,225,255,'+.28*(1-f)+')';cx.lineWidth=1.2;cx.beginPath();cx.ellipse(X+rnd(x*2,y+9)*k,Y+(.2+.6*rnd(x+3,y*2))*k,k*.2*f+2,k*.07*f+1,0,0,7);cx.stroke()}}
 /* foyers laissés par tes campements : anneau de pierres, charbon, braise qui palpite */
-function campDraw(ts,k){camped.forEach(key=>{if(!seen.has(key))return;const[x,y]=key.split(',').map(Number),X=(x-camx)*k,Y=(y-camy)*k;if(X<-k||Y<-k||X>sz||Y>sz)return;const fx=X+k*.5,fy=Y+k*.64;
+function campDraw(ts,k){camped.forEach(key=>{if(!seen.has(key))return;const[x,y]=key.split(',').map(Number),X=(x-camx)*k,Y=(y-camy)*k;if(X<-k||Y<-k||X>sz||Y>mapH)return;const fx=X+k*.5,fy=Y+k*.64;
 ell(fx,fy,k*.2,k*.1,'rgba(25,18,14,.5)');for(let i=0;i<7;i++){const t=i/7*6.283;ell(fx+Math.cos(t)*k*.13,fy+Math.sin(t)*k*.065,k*.03,k*.022,'#77777c')}ell(fx,fy,k*.07,k*.035,'#1d130d');ell(fx,fy-k*.01,k*.03,k*.016,'rgba(255,150,60,'+(.25+.25*(.5+.5*Math.sin(ts/900+x*3+y)))+')')})}
 /* teinte d'ambiance du biome du joueur, qui glisse doucement d'une zone à l'autre */
 let tnow=[0,0,0,0];

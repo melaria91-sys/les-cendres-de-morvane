@@ -264,13 +264,23 @@ console.log('\n[13] Interface : accès, panneau compact, recettes, raisons d\'in
  check('…la ligne de la recette dit « À l\'atelier » (les matières sont réunies) : la consultation reste possible',q('.cr[data-r=tanner] em').textContent==='À l\'atelier');
  moveTo(g,[3,3]);g.ev("tab='st';selIt=null;panel()");const rows=qa('#sh .mrow');
  check('fiche du héros : section « Métiers » avec le niveau et l\'XP du métier (une ligne tactile)',rows.length===1&&/Travailleur du cuir/.test(rows[0].textContent)&&/Niv\. 2/.test(rows[0].textContent),rows.map(r=>r.textContent).join('|'));
- rows[0].click();check('toucher cette ligne ouvre le panneau du métier',g.ev('tab')==='cr'&&/Travailleur du cuir/.test(q('#sh .ph').textContent));
+ rows[0].click();check('toucher cette ligne ouvre la fiche informative du métier, sans recettes interactives',g.ev("tab==='cr'&&crMode==='info'")&&/Travailleur du cuir/.test(q('#sh .met-info').textContent)&&!q('#sh .cr[data-r]')&&!q('#sh [data-a=fab]'));
  q('#sh [data-a=cl]').click();check('✕ ferme le panneau : retour au chapitre Atlas, le livre reste ouvert sur la carte (rendu par défaut)',g.ev("(tab===null&&(RENDU.on('ui')?document.getElementById('sh').style.display==='block'&&document.getElementById('sh').dataset.t==='atl':document.getElementById('sh').style.display==='none'))"));
  g.ev("tab='inv';selIt={k:'r',v:'peau_brute'};panel()");T=q('#sh .det.pin').textContent;
  check('fiche d\'une peau dans la réserve (étape I1) : « Matière première » et les recettes qui l\'utilisent (plus de « Objet sans effet »)',/Matière première/.test(T)&&/Tanner les peaux/.test(T)&&/Tannage soigné/.test(T)&&!/Objet sans effet/.test(T),T);
  g.ev("add('Herbe sombre','🌿',1)");g.ev("selIt={k:'r',v:'herbe_sombre'};panel()");T=q('#sh .det.pin').textContent;
  check('herbe sombre : garde son texte d\'origine (quêtes, cuisine) et mentionne l\'artisanat',/quêtes et à la cuisine/.test(T)&&/Sert à l'artisanat/.test(T),T);
  check('aucune erreur JS dans l\'interface',g.errs.length===0,g.errs[0])}
+{const g=hero(1312),d=dom(g),q=s=>d.querySelector(s);put(g,'peau_brute',2);put(g,'cuir',2);g.ev("crWorkOpen('cuir')");
+ const rows=[...d.querySelectorAll('#sh .cr[data-r]')],ready=rows.filter(e=>!e.closest('details')),locked=[...d.querySelectorAll('#sh details.cr-locked .cr')];
+ check('atelier du village : page dédiée, dialogue du forgeron, retour au plan et aucun marque-page Journal',g.ev("tab==='cr'&&crMode==='village'")&&!q('#sh .gm')&&/forgeron/i.test(q('#sh .cr-talk').textContent)&&!!q('#sh [data-a=crBack]'));
+ check('atelier : seules les deux recettes réalisables apparaissent hors du menu verrouillé',ready.map(e=>e.dataset.r).join()==='tanner,ceinture_cuir'&&locked.length===7&&q('#sh details.cr-locked summary').textContent.includes('Verrouillées (7)')&&!q('#sh details.cr-locked').open);
+ q('.cr[data-r=tanner]').click();q('#sh .det.pin [data-a=fab]').click();
+ check('la recette réalisable reste fabriquable depuis la page dédiée',have(g,'peau_brute')===0&&have(g,'cuir')===3&&xp(g)===6&&g.errs.length===0);
+ q('#sh [data-a=crBack]').click();
+ check('retour à Cendrebourg : plan visible, bouton croix absent',g.ev("tab==='vil'")&&!!q('#shp .vil-wrap')&&!q('#sh .ph .x'));
+ g.ev("grGo('cr')");
+ check('Journal → Métiers : fiche informative seulement, aucune recette ni fabrication interactive',g.ev("tab==='cr'&&crMode==='info'")&&!!q('#sh .met-info')&&!q('#sh .cr[data-r]')&&!q('#sh [data-a=fab]'))}
 {const g=hero(132);g.ev('CR.gap=600');put(g,'peau_brute',8);g.ev("crOpen('cuir')");const d=dom(g);d.querySelector('.cr[data-r=tanner]').click();
  d.querySelector('[data-a=fab]').click();d.querySelector('[data-a=fab]').click();d.querySelector('[data-a=fab]').click();
  check('3 touchers rapides sur « Traiter » (boutons redessinés entre-temps) : UNE seule opération (8 → 6 peaux, 1 cuir, 6 XP)',have(g,'peau_brute')===6&&have(g,'cuir')===1&&xp(g)===6,JSON.stringify([have(g,'peau_brute'),have(g,'cuir'),xp(g)]))}
@@ -309,7 +319,7 @@ console.log('\n[14] Extensibilité : un 2e métier ajouté par les seules donné
  check('condition de quête : refusée tant que « a1 » n\'est pas accomplie (raison donnée), possible ensuite',qa.some(c=>c.c==='qt')&&J(g,"craftCheck(rcOf('potion_q'),1)").length===0,JSON.stringify(qa));
  moveTo(g,[3,3]);g.ev("tab='st';selIt=null;panel()");const rows=[...dom(g).querySelectorAll('#sh .mrow')];
  check('fiche du héros : une ligne par métier (2), sans code d\'interface en plus',rows.length===2&&/Herboriste/.test(rows[1].textContent),rows.map(x=>x.textContent).join('|'));
- rows[1].click();check('le 2e métier ouvre son propre panneau avec ses seules recettes',/Herboriste/.test(dom(g).querySelector('#sh .ph').textContent)&&dom(g).querySelectorAll('#sh .cr').length===2);
+ rows[1].click();check('le 2e métier ouvre la fiche informative, sans recette ni action de fabrication',g.ev("crMode==='info'")&&[...dom(g).querySelectorAll('#sh .met-info h3')].some(e=>/Herboriste/.test(e.textContent))&&!dom(g).querySelector('#sh .cr[data-r]')&&!dom(g).querySelector('#sh [data-a=fab]'));
  g.ev('saveGame(1)');const raw=g.w.localStorage.getItem('morvane_save_v2'),g2=G(9,raw);g2.ev(`(function(){MET.herbo={n:'Herboriste',e:'🌱',max:3,xp:[10,20],t:'essai'}})()`);g2.ev('loadGame()');
  check('sauvegarde : les deux métiers sont conservés (XP de l\'Herboriste restituée si le métier existe)',g2.ev("metXp('herbo')")===10&&g2.ev("metLv('herbo')")===2);
  const g3=G(9,raw);g3.ev('loadGame()');check('…et un métier qui n\'existe pas (ou plus) dans les données est écarté sans erreur',g3.ev("metXp('herbo')")===0&&g3.errs.length===0&&g3.ev('Object.keys(P.mt).every(k=>k in MET)'));

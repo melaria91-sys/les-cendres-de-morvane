@@ -1,8 +1,27 @@
 /* Écran de choix de classe et lancement de la partie. Si une partie existe (ou si la mémoire de l'appareil ne répond pas), il faut toucher deux fois : l'ancienne est alors mise de côté (copie vérifiée, backupSave dans game/save.js ; sinon la nouvelle partie n'est pas lancée), jamais effacée sans prévenir. */
 let csArmed=null,csArmT=0;
-const CSB=[...document.querySelectorAll('.cls[data-c]')],CSO=CSB.map(b=>b.querySelector('span').textContent);
-function csDisarm(){csArmed=null;CSB.forEach((b,i)=>b.querySelector('span').textContent=CSO[i])}
-function csIntro(){zshow('🏚️ Cendrebourg','<p>Tu t\'éveilles aux portes du village, la gorge pleine de cendre. Tu ne te souviens que d\'une cloche : un seul coup, puis le noir.</p><p>Cendrebourg est debout, mais muet : des volets clos, pas un chant, pas un rire. Sur la place, un vieil homme t\'observe depuis le puits. <b>Aldric</b>, le maire. Il déroule un parchemin rongé par la cendre.</p><canvas id="csm" class="csm" width="640" height="420" role="img" aria-label="Parchemin d\'Aldric : Cendrebourg et ses champs, entourés de brume. Des points d\'interrogation rouges marquent des lieux à trouver."></canvas><p>« Voilà tout ce que Cendrebourg connaît du Val, étranger : le village, quelques sillons. Le reste se perd dans la brume. Ces points rouges, ce sont les lieux que les rescapés ont cités avant de se taire. »</p><p class="hl">🧭 Pour t\'enfoncer dans la brume, touche une case sombre de la carte : tu partiras en expédition.</p>',[['👴 Aller parler à Aldric',()=>qTalk('aldric')],['Regarder autour de toi',zclose]]);csMap($('csm'))}
+const CSB=[...document.querySelectorAll('.cls[data-c]')];
+let csSelected=null;
+const CSINFO={
+g:{main:'Force',attack:'Corps à corps',perks:c=>['Très résistant : '+c.hp+' PV et '+fmtN(c.a/2)+' points d’armure pour encaisser les coups.','Combat au corps à corps avec une épée et un bouclier.','La Force renforce ses sorts de dégâts.']},
+a:{main:'Dextérité',attack:'À distance',perks:(c,at)=>['Attaque de loin avec son arc, sur une portée de '+at.a+' à '+at.b+' cases.','Sa Dextérité améliore sa précision et son esquive.','Plus fragile : '+c.hp+' PV et '+fmtN(c.a/2)+' point d’armure.']}}
+const CSDETAIL=$('classDetails'),CSSTATS=$('classStats'),CSPERKS=$('classPerks'),CSCONFIRM=$('classConfirmBtn'),CSCONFIRMLABEL=$('classConfirmLabel');
+function csDisarm(){csArmed=null;csSelected=null;CSB.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-expanded','false')});if(CSDETAIL)CSDETAIL.hidden=true;if(CSCONFIRM){CSCONFIRM.disabled=true;CSCONFIRM.classList.remove('warning')}if(CSCONFIRMLABEL)CSCONFIRMLABEL.textContent='Choisis une classe'}
+function csSelect(k){const c=CL[k],info=CSINFO[k];if(!c||!info)return;csDisarm();csSelected=k;
+CSB.forEach(b=>{const selected=b.dataset.c==k;b.classList.toggle('selected',selected);b.setAttribute('aria-expanded',String(selected))});
+const at=SP[k][0],range=at.a==at.b?(at.a==1?'Au contact':'Portée '+at.a):'Portée '+at.a+'–'+at.b;
+CSDETAIL.hidden=false;$('classDetailsTitle').textContent=c.n;
+CSSTATS.innerHTML='<div class="class-stat"><b>'+info.main+'</b><span>'+fmtN(c[info.main=='Force'?'f':'d'])+'</span></div>'
++'<div class="class-stat"><b>Armure</b><span>'+fmtN(c.a/2)+'</span></div>'
++'<div class="class-stat"><b>Points de vie</b><span>'+c.hp+' PV</span></div>'
++'<div class="class-stat class-stat-attack"><b>Attaque physique · '+info.attack+'</b><span>'+at.n+' · '+at.d[0]+'–'+at.d[1]+' dégâts · '+at.pa+' PA · '+range+'</span></div>';
+CSPERKS.innerHTML=info.perks(c,at).map(p=>'<li>'+p+'</li>').join('');
+CSCONFIRM.disabled=false;CSCONFIRMLABEL.textContent='Choisir '+c.n;
+if(CSDETAIL.scrollIntoView)CSDETAIL.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function csConfirm(){if(!csSelected)return;const k=csSelected,s=csGuard();
+if(s&&csArmed!=k){csArmed=k;csArmT=Date.now();CSCONFIRMLABEL.textContent=s;CSCONFIRM.classList.add('warning');return}
+if(s&&Date.now()-csArmT<450)return;csStart(k)}
+function csIntro(){zshow('🏚️ Cendrebourg','<p>Tu t\'éveilles aux portes du village, la gorge pleine de cendre. Tu ne te souviens que d\'une cloche : un seul coup, puis le noir.</p><p>Cendrebourg est debout, mais muet : des volets clos, pas un chant, pas un rire. Sur la place, un vieil homme t\'observe depuis le puits. <b>Aldric</b>, le maire. Il déroule un parchemin rongé par la cendre.</p><canvas id="csm" class="csm" width="640" height="420" role="img" aria-label="Parchemin d\'Aldric : Cendrebourg et ses champs, entourés de brume. Des points d\'interrogation rouges marquent des lieux à trouver."></canvas><p>« Voilà tout ce que Cendrebourg connaît du Val, étranger : le village, quelques sillons. Le reste se perd dans la brume. Ces points rouges, ce sont les lieux que les rescapés ont cités avant de se taire. »</p><p class="hl">🧭 Pour t\'enfoncer dans la brume, touche une case sombre de la carte : tu partiras en expédition.</p><p class="intro-note">👴 Plus tard, tu pourras parler à Aldric au village.</p>',[['Explorer les environs du village',zclose]],'intro');csMap($('csm'))}
 /* Étape E : parchemin d'Aldric dessiné au canevas (aucune image). Il montre ce que le village connaît au départ : village et champs voisins en clair, brume hachurée partout ailleurs, un « ? » rouge à chaque lieu du Val que les quêtes feront découvrir (positions réelles, lues dans seen / map / PSET), puis titre, boussole et légende.
    Jamais Math.random : le hasard du jeu (combats, butin) ne doit pas bouger ; petit générateur à graine fixe pour les irrégularités du dessin. Canevas 640×420 = 320×210 logiques ×2. */
 function csMap(cv){const c=cv&&cv.getContext&&cv.getContext('2d');if(!c)return;
@@ -29,4 +48,5 @@ const g=c.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,W*.68);g.addColorStop(0,'rgb
 function csStart(k){const c=CL[k];if(!backupSave())return;csDisarm();SID=svNewId();
 P={cls:k,n:c.n,lv:1,xp:0,hp:c.hp,mp:c.mp,eq:{},bn:{},mt:{},tips:{intro:1}};recalc();inv=c.inv.map(i=>[...i]);
 amb();$('cs').style.display='none';vis.v=1;startReveal();fit();hud();draw();log('Tu t\'éveilles aux portes du village. Les terres sombres t\'attendent.');csIntro()}
-CSB.forEach(b=>b.onclick=()=>{const k=b.dataset.c,s=csGuard();if(s&&csArmed!=k){csDisarm();csArmed=k;csArmT=Date.now();b.querySelector('span').textContent=s;return}if(s&&Date.now()-csArmT<450)return;csStart(k)});
+CSB.forEach(b=>b.onclick=()=>csSelect(b.dataset.c));
+if(CSCONFIRM)CSCONFIRM.onclick=csConfirm;

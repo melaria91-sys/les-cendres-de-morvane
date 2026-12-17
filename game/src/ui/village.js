@@ -2,7 +2,7 @@
    AUCUNE règle de jeu ici : ce module AFFICHE le plan et REDIRIGE les touchers vers des interactions qui existent déjà.
    V2 : le plan est un <canvas> dessiné UNE fois avec les outils de l'Atlas (world/atlas-village.js, déterministe : pas de Math.random) + un calque SVG transparent qui porte
    les zones tactiles, les étiquettes, les marques de quête et les textes (police du grimoire). L'onglet n'existe que dans Cendrebourg (villageTabOk) et jamais en combat.
-     Auberge → repos complet (innRest, zone.js) + parler à Maëlle (qTalk) · Atelier → panneau Métiers (crOpen) · Place du village → liste des villageois (qTown)
+     Auberge → repos complet (innRest, zone.js) + parler à Maëlle (qTalk) · Atelier → page du métier (crWorkOpen) · Place du village → liste des villageois (qTown)
      Herboriste / Clocher → parler à Hesper / Brun (qTalk), une fois rencontrés (QM) · Friches (les pâtures) → récoltes de la case (menu d'origine : recMenu / hvEntries), si le métier est ouvert et si la case en propose.
    La guérisseuse n'a qu'un emplacement réservé : aucun service pour l'instant.
    Rien n'est sauvegardé par ce module : tout vient de l'état existant (QM, position, trav, C). Données : src/data/village.js. */
@@ -46,8 +46,8 @@ function villageInn(){const o=[['🍺 Dormir à l\'auberge (repos complet)',()=>
 function villageGather(){const rm=recMenu();if(!rm.length)return villageSay("Rien à récolter ici pour l'instant.");   // récoltes des friches de Cendrebourg : mêmes entrées que le menu d'origine du village (hvEntries), « Retour » vers cette liste
  let h='<p>Des friches où poussent encore herbes, racines et plantes. Que veux-tu récolter ?</p>';[...new Set(rm.map(x=>x.rc.mt))].forEach(mt=>{if(MET[mt].tp)h+=tipP(MET[mt].ti||'metier_'+mt,MET[mt].tp)});
  zshow('🌱 Friches de Cendrebourg',h,hvEntries(rm,villageGather).concat([['Retour au village',zclose]]))}
-function villageWork(){const e=ateliersIci();if(e.length==1)return crOpen(e[0].mt);
- zshow('🔨 Atelier du village','<p>'+ATELIERS.find(a=>a.id=='village').t+'</p>',e.map(x=>[x.a.e+' '+x.a.n+' : '+MET[x.mt].n,()=>{zclose();crOpen(x.mt)}]).concat([['Retour au village',zclose]]))}
+function villageWork(){const e=ateliersIci();if(e.length==1)return crWorkOpen(e[0].mt);
+ zshow('🔨 Atelier du village','<p>'+ATELIERS.find(a=>a.id=='village').t+'</p>',e.map(x=>[x.a.e+' '+x.a.n+' : '+MET[x.mt].n,()=>{zclose();crWorkOpen(x.mt)}]).concat([['Retour au village',zclose]]))}
 function villageTap(id){
  if(C||!P||zopen())return;
  const l=VILLE.L.find(x=>x.id==id);if(!l)return;

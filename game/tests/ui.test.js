@@ -25,9 +25,10 @@ for(const cls of['g','a']){const g=loadGame(root,{seed:5});g.ev(`csStart('${cls}
   check('l\'écran de victoire annonce le niveau 2 et les gains de l\'Archer (PV, Dextérité, Armure)',/Niveau 2/.test(h)&&/\+8 PV/.test(h)&&/\+1 Dextérité/.test(h)&&/\+0,5 Armure/.test(h)&&!/Force/.test(h),h.slice(0,200))}
 
 console.log('\n[2] Démarrage réel avec une ancienne sauvegarde (bouton « Continuer »), barres PV / XP');
-{const FX=path.join(__dirname,'fixtures');for(const f of fs.readdirSync(FX).filter(x=>x.endsWith('.json'))){const raw=fs.readFileSync(path.join(FX,f),'utf8'),d=JSON.parse(raw),g=loadGame(root,{seed:3,save:raw});
+{const FX=path.join(__dirname,'fixtures'),homeScript=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/<script>\s*([\s\S]*?)<\/script>/);for(const f of fs.readdirSync(FX).filter(x=>x.endsWith('.json'))){const raw=fs.readFileSync(path.join(FX,f),'utf8'),d=JSON.parse(raw),g=loadGame(root,{seed:3,save:raw});
+    if(homeScript)g.ev(homeScript[1],'home-inline');
     const vis=g.ev("document.getElementById('ld').style.display"),info=g.ev("document.getElementById('ldi').textContent");
-    check(`${f} : le bouton Continuer est proposé (« ${info} »)`,vis=='block'&&info.includes('niveau '+d.P.lv));
+    check(`${f} : Continuer est proposé sur l'accueil (« ${info} »)`,vis=='flex'&&info.includes('Niveau '+d.P.lv)&&!g.ev("!!document.querySelector('#cs #ld')"));
     g.ev("document.getElementById('ld').click()");
     const s=g.ev("({lv:P.lv,xp:P.xp,hp:P.hp,hpm:P.hpm,need:xpNeed(P.lv),hb:document.getElementById('hb').lastChild.textContent,hw:document.getElementById('hb').firstChild.style.width,xb:document.getElementById('xb').lastChild.textContent,xw:document.getElementById('xb').firstChild.style.width,cs:document.getElementById('cs').style.display})");
     check(`${f} : partie chargée, barres PV « ${s.hb} » et XP « ${s.xb} » cohérentes avec la courbe`,s.cs=='none'&&s.lv==d.P.lv&&s.xp==d.P.xp&&s.hb=='PV '+Math.round(s.hp)+'/'+s.hpm&&s.xb=='XP '+Math.round(s.xp)+'/'+s.need&&Math.abs(parseFloat(s.xw)-s.xp/s.need*100)<.01&&Math.abs(parseFloat(s.hw)-s.hp/s.hpm*100)<.01)}}
@@ -82,7 +83,17 @@ console.log('\n[2] Démarrage réel avec une ancienne sauvegarde (bouton « Cont
   check('objectif de quête : « +1 » signale l\'autre quête en cours, la quête à rendre reste en tête',/\+1/.test(o.t)&&/Les rats de la cave/.test(o.t),o.t);
   g.ev("document.getElementById('obj').click()");
   check('toucher l\'objectif ouvre le journal des quêtes',g.ev("tab")==='qu'&&/Quêtes/.test(txt(g.ev("document.getElementById('sh').innerHTML"))));
-  check('HUD : l\'heure est sur la ligne du nom (#hn) et les 2 boutons d\'en-tête sont dans #hr',g.ev("!!document.querySelector('#hn #nm')&&!!document.querySelector('#hn #ck')&&document.querySelectorAll('#hr > button.ib').length===2"));
+  const homeScript=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/<script>\s*([\s\S]*?)<\/script>/);
+  if(homeScript)g.ev(homeScript[1],'home-inline');
+  check('accueil : icône à gauche sur les trois boutons et un seul libellé pour Nouvelle aventure',g.ev("(function(){const c=document.getElementById('ld'),n=document.getElementById('homeNewBtn'),o=document.getElementById('homeOptionsBtn');return [c,n,o].every(b=>b.children[0].classList.contains('home-menu-icon'))&&n.children.length===2&&n.children[1].classList.contains('home-menu-title')})()"));
+  check('HUD : l\'heure reste sur la ligne du nom et les commandes Son/Déplacement sont dans Options',g.ev("!!document.querySelector('#hn #nm')&&!!document.querySelector('#hn #ck')&&!document.querySelector('#hd #mu')&&!document.querySelector('#hd #tm')&&!!document.querySelector('#homeOptionsPanel #mu')&&!!document.querySelector('#homeOptionsPanel #tm')"));
+  g.ev("document.getElementById('homeOptionsBtn').click()");
+  const optionsOpen=g.ev("!document.getElementById('homeOptionsPanel').hidden&&document.getElementById('homeOptionsBtn').getAttribute('aria-expanded')==='true'");
+  const muteBefore=g.ev('mute'),instantBefore=g.ev('instant');
+  g.ev("document.getElementById('mu').click();document.getElementById('tm').click()");
+  const optionsWork=g.ev("mute!=="+muteBefore+"&&instant!=="+instantBefore+"&&document.getElementById('mu').getAttribute('aria-pressed')===String(!!mute)&&document.getElementById('tm').getAttribute('aria-pressed')===String(!!instant)&&localStorage.getItem('morvane_instant')===(instant?'1':'0')");
+  g.ev("document.getElementById('homeOptionsBackBtn').click()");
+  check('Options ouvre les deux commandes fonctionnelles et Retour referme le panneau',optionsOpen&&optionsWork&&g.ev("document.getElementById('homeOptionsPanel').hidden&&document.getElementById('homeOptionsBtn').getAttribute('aria-expanded')==='false'"));
 }
 {const g=loadGame(root,{seed:9});g.ev("csStart('g')");g.ev("zclose()");g.ev("C={}");
   g.ev("P.eq.chest=IT('plastron_cuir');recalc();cres({w:1,x:10,out:[{i:IT('plastron_pierre'),ok:1},{i:IT('casque_os'),ok:1},{i:IT('plastron_cuir'),ok:1}],qm:[],res:[],lv0:1,xp0:10,lv1:1,xp1:20,stk:1,ns:[]})");
@@ -90,6 +101,19 @@ console.log('\n[2] Démarrage réel avec une ancienne sauvegarde (bouton « Cont
   check('butin : « ▲ mieux » sur une pièce supérieure, « ✚ libre » sur un emplacement vide, rien sur une pièce identique',/Plastron de pierre · ▲ mieux/.test(r)&&/Heaume de nain · ✚ libre/.test(r)&&/Plastron de cuir tanné(?! ·)/.test(r),r);
   g.ev("selIt=null;tab='inv';inv=[row(IT('plastron_pierre')),row(IT('casque_os')),['Pain rassis','🍞',1]];panel()");
   check('sac : badge ▲ (amélioration) et ✚ (emplacement libre) sur les tuiles concernées, aucun sur un consommable',g.ev("document.querySelectorAll('#sh .it .bd.up').length")===1&&g.ev("document.querySelectorAll('#sh .it .bd.fr').length")===1&&g.ev("document.querySelectorAll('#sh .it[data-i=\"2\"] .bd').length")===0);
+}
+{const g=loadGame(root,{seed:12}),home=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/<script>\s*([\s\S]*?)<\/script>/);
+  if(home)g.ev(home[1],'home-inline');
+  g.ev("document.getElementById('homeNewBtn').click()");
+  const opened=g.ev("document.getElementById('cs').style.display==='flex'&&document.getElementById('homePage').style.display==='none'&&!document.getElementById('ld').closest('#cs')");
+  g.ev("document.getElementById('homeBackBtn').click()");
+  const returned=g.ev("document.getElementById('homePage').style.display==='flex'&&document.getElementById('cs').style.display==='none'");
+  g.ev("document.getElementById('homeNewBtn').click();document.querySelector('.cls[data-c=\"g\"]').click()");
+  const warrior=g.ev("!document.getElementById('classDetails').hidden&&P==null&&/Force/.test(document.getElementById('classStats').textContent)&&/Armure3/.test(document.getElementById('classStats').textContent)&&/Frappe/.test(document.getElementById('classStats').textContent)&&/corps à corps/i.test(document.getElementById('classPerks').textContent)");
+  g.ev("document.querySelector('.cls[data-c=\"a\"]').click()");
+  const archer=g.ev("P==null&&/Dextérité9/.test(document.getElementById('classStats').textContent)&&/Armure1,5/.test(document.getElementById('classStats').textContent)&&/Tir/.test(document.getElementById('classStats').textContent)&&/Portée 2–6/.test(document.getElementById('classStats').textContent)&&/précision et son esquive/i.test(document.getElementById('classPerks').textContent)");
+  g.ev("document.getElementById('classConfirmBtn').click()");
+  check('choix de classe : Retour à l’accueil, fiches Guerrier/Archer et lancement seulement après confirmation',opened&&returned&&warrior&&archer&&g.ev("P.cls==='a'"),JSON.stringify({opened,returned,warrior,archer,P:g.ev('typeof P')}));
 }
 console.log('\n'+(ko?`✘ ${ko} échec(s) sur ${ok+ko} :\n  - ${fails.join('\n  - ')}`:`✔ ${ok} tests réussis`));
 process.exit(ko?1:0);

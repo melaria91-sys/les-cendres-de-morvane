@@ -45,7 +45,9 @@ T(()=>{const h=start(3);h.ev("seen.clear();reveal()");check('reveal() (rayon 2) 
 console.log('\n[2] Scène d’introduction : dialogue d’Aldric et parchemin dessiné au canevas');
 T(()=>{const g=G(1),log=rec(g);g.ev("csStart('g')");
  const txt=el(g,'znd').textContent,cv=el(g,'csm');
- check('la fenêtre garde son titre et ses deux boutons d’origine',/Cendrebourg/.test(el(g,'znt').textContent)&&[...el(g,'zno').children].map(b=>b.textContent).join('|')==='👴 Aller parler à Aldric|Regarder autour de toi');
+ check('le dialogue garde son titre, affiche Aldric sans bouton et propose uniquement l’exploration',/Cendrebourg/.test(el(g,'znt').textContent)&&/parler à Aldric/.test(txt)&&[...el(g,'zno').children].map(b=>b.textContent).join('|')==='Explorer les environs du village');
+ const introCss=fs.readFileSync(path.join(root,'css','style.css'),'utf8');
+ check('le dialogue d’introduction active le parchemin avec une encre noire',el(g,'znc').classList.contains('intro-dialog')&&el(g,'znd').querySelector('.intro-note')&&!btn(g,/Aldric/)&&/#znc\.intro-dialog\{[^}]*background:linear-gradient/.test(introCss)&&/#znc\.intro-dialog #znd\{color:#2c1f13\}/.test(introCss));
  check('le texte présente Aldric, son parchemin, la brume et l’expédition',/Aldric/.test(txt)&&/parchemin/.test(txt)&&/brume/.test(txt)&&/expédition/.test(txt));
  check('le canevas #csm existe (640×420, rôle « img », texte alternatif qui parle de la brume)',!!cv&&cv.width===640&&cv.height===420&&cv.getAttribute('role')==='img'&&/brume/.test(cv.getAttribute('aria-label')||''));
  const a=log.slice(),pset=J(g,'PSET.map(p=>[p[0],p[1]])'),seenN=g.ev('seen.size');
@@ -63,9 +65,10 @@ T(()=>{const g=G(1),log=rec(g);g.ev("csStart('g')");
  check('le dessin n’appelle jamais Math.random (le hasard des combats et du butin ne bouge pas)',r()===0,String(r()));
  check('le dessin est identique à chaque fois (graine fixe)',JSON.stringify(a)===JSON.stringify(b)&&b.length>100,a.length+' / '+b.length);
  g.ev("csMap(null);csMap({});csMap({getContext:()=>null})");check('sans canevas utilisable, le dessin s’arrête sans erreur',g.errs.length===0,String(g.errs[0]));
- btn(g,/Regarder/).click();check('« Regarder autour de toi » ferme la scène',g.ev('zopen()')===false);
- const h=fresh(2);btn(h,/Aller parler/).click();
- check('« Aller parler à Aldric » ouvre son dialogue : la 1re quête (les rats de la cave) est proposée',/Aldric/.test(el(h,'znt').textContent)&&/rats ont envahi la cave/.test(el(h,'znd').textContent)&&!!btn(h,/Accepter/),el(h,'znd').textContent.slice(0,120))});
+ btn(g,/Explorer les environs du village/).click();check('« Explorer les environs du village » ferme la scène',g.ev('zopen()')===false);
+ g.ev("zshow('Fenêtre ordinaire','<p>Texte</p>',[])");
+ const regularCss=fs.readFileSync(path.join(root,'css','rendu-grimoire.css'),'utf8');
+ check('une fenêtre ordinaire reprend le parchemin et l’encre sombre sans classe spéciale',!el(g,'znc').classList.contains('intro-dialog')&&/html\.rn-ui #znc:not\(\.intro-dialog\)\{color:#2c1f13;background:linear-gradient/.test(regularCss)&&/#znc:not\(\.intro-dialog\) #zno button\{color:#2c1f13/.test(regularCss))});
 T(()=>{const g=start(4),h=reopen(g);check('la scène d’introduction n’est jouée qu’à la nouvelle partie : rouvrir une partie ne l’affiche pas',h.ev('zopen()')===false&&!el(h,'csm'))});
 
 console.log('\n[3] Le bouton du bas s’appelle « 📍 Lieux » ; « Explorer » désigne l’expédition');

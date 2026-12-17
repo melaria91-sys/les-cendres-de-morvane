@@ -48,7 +48,7 @@ console.log('\n[2] Sauvegarder, fermer, rouvrir : progression strictement identi
 for(const cls of['g','a'])T(()=>{const g=hero(5,cls);up(g,4);g.ev('P.xp=17;P.hp=Math.round(P.hpm*.6);hud()');
  const c=J(g,"(function(){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(map[y][x]=='c'&&pass(x,y))return[x,y]})()");g.ev(`px=${c[0]};py=${c[1]};vx=px;vy=py;lastB=map[py][px];reveal();hud()`);
  const a=snap(g),h=reopen(g);
- check(`${cls} : à la réouverture, le bouton Continuer propose la bonne partie (« ${el(h,'ldi').textContent} »)`,el(h,'ld').style.display==='block'&&el(h,'ldi').textContent.includes('niveau 4'));
+ check(`${cls} : à la réouverture, le bouton Continuer de l’accueil propose la bonne partie (« ${el(h,'ldi').textContent} »)`,el(h,'ld').style.display==='flex'&&el(h,'ldi').textContent.includes('niveau 4'));
  cont(h);const b=snap(h);
  check(`${cls} : niveau 4, XP, PV, position et carte explorée identiques après fermeture / réouverture`,a===b,a===b?'':'différence');
  let h2=h;for(let i=0;i<3;i++){h2.ev('saveGame(1)');h2=reopen(h2,10+i);cont(h2)}
@@ -77,7 +77,7 @@ T(()=>{const g=hero(7,'g');
  check('…puis, arrêté à l’atelier du village, le métier progresse encore ; aucune erreur JS',J(h,"craftRun('tanner',1)").ok===1&&mxp(h)>pre.xp&&g.errs.length===0&&h.errs.length===0,g.errs[0]||h.errs[0])});
 
 /* outils des sections suivantes */
-const tap2=(g,c)=>{const b=dom(g).querySelector(`.cls[data-c=${c}]`);g.ev('var __n=Date.now();Date.now=()=>__n');b.click();const armed=b.querySelector('span').textContent;g.ev('__n+=1000');b.click();return armed};  /* deux touchers espacés, comme un joueur */
+const tap2=(g,c)=>{const b=dom(g).querySelector(`.cls[data-c=${c}]`),confirm=el(g,'classConfirmBtn');g.ev('var __n=Date.now();Date.now=()=>__n');b.click();confirm.click();const armed=el(g,'classConfirmLabel').textContent;g.ev('__n+=1000');confirm.click();return armed};  /* choisir une classe puis confirmer deux fois, comme un joueur */
 const hide=g=>{Object.defineProperty(g.w.document,'visibilityState',{value:'hidden',configurable:true});g.w.document.dispatchEvent(new g.w.Event('visibilitychange'))};
 const KT=K+'_tmp',rmSpy=(w,rm)=>{const S=w.Storage.prototype,o=S.removeItem;S.removeItem=function(k){rm.push(k);return o.call(this,k)};const c=S.clear;S.clear=function(){rm.push('*clear*');return c.call(this)}};
 
@@ -103,7 +103,7 @@ T(()=>{const a=hero(2);up(a,5);const good=raw(a);let rd;const wr=[];
  rd();check('…et quand la mémoire répond de nouveau, la sauvegarde de niveau 5 est toujours là, intacte',raw(g)===good)});
 T(()=>{const a=hero(2);up(a,5);const good=raw(a);let n=0;
  const g=G(3,good,{pre:w=>failRead(w,()=>n++<3)});
- check('16b · lecture en échec seulement au démarrage : « Réessayer » retrouve la partie (niveau 5)',(()=>{btn(g,/Réessayer/).click();return el(g,'ld').style.display==='block'&&/niveau 5/.test(el(g,'ldi').textContent)})())});
+ check('16b · lecture en échec seulement au démarrage : « Réessayer » retrouve la partie (niveau 5)',(()=>{btn(g,/Réessayer/).click();return el(g,'ld').style.display==='flex'&&/niveau 5/.test(el(g,'ldi').textContent)})())});
 T(()=>{const g=hero(4);const off=failWrite(g.w);up(g,4);
  check('17 · écriture impossible : le jeu ne prétend pas avoir réussi (SV.ok = 0, saveGame() renvoie 0)',g.ev('SV.ok')===0&&g.ev('saveGame()')===0);
  check('…bandeau d’alerte visible, message compréhensible ; la fiche Héros indique « échec »',!el(g,'svw').hidden&&/Sauvegarde impossible/.test(el(g,'svw').textContent)&&(g.ev("tab='st';panel()"),/échec/.test(el(g,'sh').textContent)),el(g,'svw').textContent);
@@ -124,7 +124,7 @@ T(()=>{let T=1.7e12;const g=G(6);g.ev(`var __n=${T};Date.now=()=>__n`);g.ev("csS
  check('…reprise : niveau 5 retrouvé, la sauvegarde illisible est gardée à part, partie jouable',h.ev('P.lv')===5&&raw(h,KX)===GARB&&h.errs.length===0)});
 T(()=>{const FX=path.join(__dirname,'fixtures');
  for(const f of fs.readdirSync(FX).filter(x=>x.endsWith('.json'))){const rf=fs.readFileSync(path.join(FX,f),'utf8'),d=JSON.parse(rf),g=G(8,rf);
-  check(`20 · ancienne sauvegarde « ${f} » : reconnue et chargée sans erreur`,el(g,'ld').style.display==='block'&&(cont(g),g.ev('P.lv')===d.P.lv)&&g.errs.length===0,g.errs[0]);
+  check(`20 · ancienne sauvegarde « ${f} » : reconnue et chargée sans erreur`,el(g,'ld').style.display==='flex'&&(cont(g),g.ev('P.lv')===d.P.lv)&&g.errs.length===0,g.errs[0]);
   g.ev('hud()');const n=sto(g);
   check(`…réécrite au nouveau format (ver 3) sans rien perdre : niveau, sac, quêtes, équipement, position`,n.ver===3&&n.P.lv===d.P.lv&&n.inv.length===d.inv.length&&Object.keys(n.QS||{}).length===Object.keys(d.QS||{}).length&&Object.keys(n.eq).sort().join()===Object.keys(d.eq||{}).sort().join()&&n.px===d.px&&n.py===d.py);
   check(`…et l’original est conservé tel quel, octet pour octet, dans la copie de sécurité`,raw(g,KC)===rf)}});
@@ -143,7 +143,7 @@ T(()=>{const S=shared(),A=hero(6,'g',{pre:share(S)});up(A,3);const B=G(7,undefin
 T(()=>{const g0=hero(10);up(g0,5);const A=raw(g0);const g1=reopen(g0,11);tap2(g1,'a');g1.ev('zclose()');up(g1,2);const Bw=raw(g1);const g2=reopen(g1,12);tap2(g2,'g');
  check('deux « nouvelle partie » de suite : la partie de niveau 5 n’est pas perdue (ancien code : écrasée par la 2e copie)',raw(g2,KB2)===A&&raw(g2,KB)===Bw);
  check('…et chaque nouvelle partie lancée par-dessus une partie existante s’enregistre normalement (aucun faux conflit de révision)',g1.ev('SV.ok')===1&&g1.ev('SV.lock')===''&&g2.ev('SV.ok')===1&&g2.ev('SV.lock')===''&&sto(g2).P.cls==='g'&&sto(g2).P.lv===1);
- const g3=reopen(g2,13);check('…l’écran de départ propose les deux parties précédentes',g3.w.document.querySelectorAll('#svx .cls').length===2&&/niveau 5/.test(el(g3,'svx').textContent))});
+ const g3=reopen(g2,13); check('…les deux parties précédentes restent sauvegardées sans réafficher le bouton demandé supprimé',g3.w.document.querySelectorAll('#svx .cls').length===0&&raw(g3,KB)===Bw&&raw(g3,KB2)===A)});
 T(()=>{const g0=hero(11);up(g0,5);const A=raw(g0);const g=reopen(g0,12);failWrite(g.w,k=>k===KB);tap2(g,'a');
  check('copie de secours impossible : la nouvelle partie n’est PAS lancée, la partie de niveau 5 reste intacte (ancien code : écrasée)',g.ev('typeof P')==='undefined'&&raw(g)===A&&/annulée/.test(el(g,'ldn').textContent),el(g,'ldn').textContent)});
 T(()=>{const a=hero(12);up(a,3);const d=sto(a);d.ver=99;d.futur={metier:'forgeron',xp:99};const fut=JSON.stringify(d),g=G(13,fut);

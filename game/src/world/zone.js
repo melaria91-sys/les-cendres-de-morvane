@@ -2,7 +2,7 @@
 const zn=$('zn'),RES=Object.values(LOOT).map(l=>l[0]),pick=a=>a[Math.floor(Math.random()*a.length)],wpick=l=>{let r=Math.random()*l.reduce((a,e)=>a+e.w,0);return l.find(e=>(r-=e.w)<0)};
 const zopen=()=>zn.style.display=='flex';
 let pend=null;function flushPend(){if(!pend||C||zopen())return;const b=pend;pend=null;zone(b)}
-function zshow(t,h,o){$('znt').textContent=t;$('znd').innerHTML=h;$('znd').onclick=null;$('znv').textContent='';$('zno').innerHTML='';o.forEach(([l,f,c])=>{const b=document.createElement('button');if(l.includes('<'))b.innerHTML=l;else b.textContent=l;b.onclick=f;if(c){b.className=c;if(/\blk\b/.test(c))b.disabled=true}$('zno').appendChild(b)});zn.style.display='flex';saveGame()}
+function zshow(t,h,o,variant){$('znt').textContent=t;$('znc').classList.toggle('intro-dialog',variant=='intro');$('znd').innerHTML=h;$('znd').onclick=null;$('znv').textContent='';$('zno').innerHTML='';o.forEach(([l,f,c])=>{const b=document.createElement('button');if(l.includes('<'))b.innerHTML=l;else b.textContent=l;b.onclick=f;if(c){b.className=c;if(/\blk\b/.test(c))b.disabled=true}$('zno').appendChild(b)});zn.style.display='flex';saveGame()}
 function zgo(){const r=rtRes;rtRes=null;zclose();if(r&&!trav&&!C&&px==r.at[0]&&py==r.at[1]){const p=pathTo(r.d[0],r.d[1]);if(p&&p.length)go(p);else log('Aucun chemin ne mène à ta destination.')}}
 function zclose(){zn.style.display='none';const f=after;after=null;hud();if(f)f();else flushPend()}
 function innRest(b,end){t+=28800;P.hp=P.hpm;P.mp=P.mpm;(end||back)(b,'<p>Tu dors dans un vrai lit. Le monde peut attendre.</p><p class="hl">PV restaurés.</p>')}   /* repos complet à l'auberge : menu d'origine du village ET plan de Cendrebourg (ui/village.js, qui fournit sa propre fin de fenêtre) */

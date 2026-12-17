@@ -2,20 +2,22 @@
    et itCmp / VERD (comparaison avec la pièce portée). Ce fichier ne calcule rien : les règles sont dans game/metiers.js.
    État d'affichage seulement (jamais sauvegardé) : crMt = métier affiché, selCr = recette choisie, selRc = lieu de récolte choisi (étape I2 : même fiche collante que les recettes), crMsg = dernier résultat (affiché une fois, DANS la fiche collante : en tête de panneau il serait hors de l'écran).
    Étape I3 : spOpen = voies dépliées (présentation avant le choix, consultation après), spCf = voie en attente de confirmation (le choix est définitif : fiche collante « Confirmer / Retour »). Mêmes composants, quelques styles .spc (css/style.css, fin).
-   Accès : le menu du lieu liste DIRECTEMENT les récoltes de la case (une entrée chacune : métier accessible, étape I3.2 ; entrée → durée → récolte automatique, fin de ce fichier) ; ce panneau ne démarre aucune récolte, il les présente, chaque atelier présent et chaque métier accessible qu'il sert (world/zone.js, ateliersIci ; au village : 🏠 Auberge → « 🔨 Atelier du village »), ou 🧙 Héros → Métiers.
-   Hors de l'atelier, le panneau se consulte mais ne fabrique pas (raison affichée). Seuls les métiers accessibles (metOpen) sont listés ; le texte d'aide en bas du panneau est MET[..].h. */
-let crMt='',selCr=null,crMsg='',selRc=null,spOpen=0,spCf='';
-function crOpen(mt,rec){if(C||!P)return;if(mt&&metOpen(mt))crMt=mt;if(!metOpen(crMt))crMt=metList()[0]||'';selCr=null;selRc=null;crMsg='';spOpen=0;spCf='';
+   Accès : la page dédiée de l'Atelier (crMode « village ») propose les recettes réalisables et range les autres sous « Verrouillées » ; Journal → Métiers et Héros → Métiers restent informatifs.
+   Le mode craft conserve le panneau détaillé existant (consultation hors atelier, raisons d'indisponibilité, recettes et lieux de récolte) ; les règles sont dans game/metiers.js. */
+let crMt='',selCr=null,crMsg='',selRc=null,spOpen=0,spCf='',crLockedOpen=0;
+function crOpen(mt,rec,mode='craft'){if(C||!P)return;crMode=mode;if(mt&&metOpen(mt))crMt=mt;if(!metOpen(crMt))crMt=metList()[0]||'';selCr=null;selRc=null;crMsg='';spOpen=0;spCf='';crLockedOpen=0;
 if(rec){const h=recIci().filter(r=>r.mt==crMt),ok=h.filter(r=>!recCheck(r).length).sort((a,b)=>recXp(b)-recXp(a));selRc=(ok[0]||h[0]||{}).id||null}   /* depuis « Récolter » : la fiche de la meilleure récolte possible ici est déjà ouverte */
 tab='cr';selIt=null;$('sh').scrollTop=0;panel()}
-/* Section « Métiers » de la fiche du héros : une ligne par métier (niveau, XP), qui ouvre le panneau du métier. */
+function crInfoOpen(mt){crOpen(mt,null,'info')}
+function crWorkOpen(mt){crOpen(mt,null,'village')}
+/* Section « Métiers » de la fiche du héros : une ligne par métier (niveau, XP), qui ouvre sa fiche informative. */
 const metSec=()=>'<h2 style="margin-top:16px">Métiers</h2>'+metList().map(id=>{const M=MET[id],p=metProg(id),sp=metSpec(id),sg=sp?sp.e+' ':metSpecs(id).some(s=>p.lv>=s.lv)?'⚜️ ':'';
 return`<button class="mrow" data-a="crO" data-m="${id}"><span>${M.e} ${M.n}</span><span>${sg}${p.max?'Niveau '+p.lv+' · maîtrise':'Niv. '+p.lv+' · '+p.into+'/'+p.need+' XP'}</span></button>`}).join('')+'<p class="sm">Touche un métier pour voir ses recettes et ses lieux de récolte. On travaille à l\'atelier : '+[...new Set(RECETTES.filter(r=>metOpen(r.mt)).map(r=>ateliersDe(r.at)))].join(' ; ')+'.</p>';
 /* Une ligne de recette : icône, nom, besoins (possédé / requis) et état. */
-function crRow(rc){const ck=craftCheck(rc,1),lk=metLv(rc.mt)<rc.lv,c=k=>ck.some(x=>x.c==k),
+function crRow(rc,forceLock){const ck=craftCheck(rc,1),lk=metLv(rc.mt)<rc.lv,c=k=>ck.some(x=>x.c==k),
 st=c('mt')?'🔒 Verrouillé':lk?'🔒 Niv. '+rc.lv:c('sp')?'Spécialisation ✗':c('deja')?'✔ Possédé':c('mat')?'Manque':c('sac')?'Sac plein':c('qt')?'Quête ✗':c('at')?'À l\'atelier':'✔ Prêt',
 sub=lk?'Niveau '+rc.lv+' du métier requis':rc.in.map(([m,q])=>`${matE(m)} ${matN(m)}${corM(m)} ${matFree(m)}/${q}`).join(' · ');
-return`<div class="cr${lk?' lk':!ck.length?' rdy':''}${selCr==rc.id?' sel':''}" data-r="${rc.id}" role="button" tabindex="0"><span class="ci">${rcIcon(rc)}</span><span class="cb"><b>${rcName(rc)}</b><small>${sub}</small></span><em>${st}</em></div>`}
+return`<div class="cr${forceLock||lk?' lk':!ck.length?' rdy':''}${selCr==rc.id?' sel':''}" data-r="${rc.id}" role="button" tabindex="0"><span class="ci">${rcIcon(rc)}</span><span class="cb"><b>${rcName(rc)}</b><small>${sub}</small></span><em>${st}</em></div>`}
 /* Fiche de la recette choisie (collante en bas, la plus compacte possible : elle ne doit pas manger la liste, surtout en paysage). Contenu : nom, rareté, XP ; comparaison avec la pièce portée ;
    matériaux (possédé / requis) suivis du résultat ; bouton. Un blocage s'écrit DANS le bouton désactivé (🔒 Niveau 9 requis, Matériaux manquants, Atelier indisponible ici, Sac plein) :
    la raison reste collée à l'action, sans ligne de plus. Seuls « sac plein » et « quête » ajoutent une phrase (comment s'en sortir). */
@@ -60,7 +62,20 @@ return H+(spOpen?'<p class="sm spi">Deux voies, un seul choix. <b>Il est défini
 :`<button class="mrow spt${lv>=lo?' rdy':''}" data-a="spO"><span>${lv>=lo?'⚜️ Choisir ta voie':'🔒 Deux voies t\'attendent'}</span><span>${lv>=lo?'Niveau '+lo+' atteint':'Niveau '+lo+' ▾'}</span></button>`)}
 function spConf(mt){const s=metSpecs(mt).find(x=>x.id==spCf);if(!s)return'';const o=metSpecs(mt).filter(x=>x!=s);
 return`<div class="det pin crd"><div class="dh"><b>${s.e} ${s.n}</b><span class="rr">Choix définitif</span></div><p class="bad">⚠️ Tu renonces à ${o.map(x=>x.e+' '+x.n).join(', ')} pour toujours : aucun retour en arrière.</p><div class="da"><button data-a="spC">✔ Confirmer cette voie</button><button data-a="spX">Retour</button></div></div>`}
+function crInfoPanel(){const L=metList();return'<h2>Métiers</h2>'+(L.length?L.map(id=>{const M=MET[id],p=metProg(id),rs=RECETTES.filter(r=>r.mt==id).sort((a,b)=>a.lv-b.lv),at=[...new Set(rs.map(r=>ateliersDe(r.at)))].join(' ; ');
+return`<section class="met-info"><h3>${M.e} ${M.n}</h3><p class="sm">Niveau ${p.lv}${p.max?' · maîtrise':' · XP '+p.into+' / '+p.need}</p><p>${M.t||''}</p>${M.h?`<p>${M.h}</p>`:''}<p class="sm"><b>Atelier :</b> ${at||'Aucun atelier connu'}.</p><p class="sm"><b>Recettes :</b> ${rs.map(r=>`${rcName(r)} (niveau ${r.lv})`).join(' · ')}.</p></section>`}).join(''):'<p class="hint">Aucun métier accessible pour le moment.</p>')}
+function crVillagePanel(M){const pr=metProg(crMt),all=RECETTES.filter(r=>r.mt==crMt).sort((a,b)=>a.lv-b.lv),ready=all.filter(r=>!craftCheck(r,1).length),locked=all.filter(r=>craftCheck(r,1).length),sel=selCr&&all.find(r=>r.id==selCr),at=atelierIci(),msg=crMsg,groups=(rows,k,t)=>{const l=rows.filter(r=>r.k==k);return l.length?`<p class="crh">${t}</p>`+l.map(r=>crRow(r,rows===locked)).join(''):''};
+crMsg='';
+if(sel&&!ready.includes(sel))crLockedOpen=1;
+return`<h2>${M.e} ${M.n}</h2><div class="cr-talk"><b>Le forgeron</b><p>« Approche. Choisis ce que tes matières te permettent de préparer; le reste attendra ton prochain retour. »</p></div><button class="cr-back" data-a="crBack">← Retour au village</button>`
+ +`<div class="crt"><div class="crl"><b>Niveau ${pr.lv}</b><span>${pr.max?'Maîtrise atteinte':'XP '+pr.into+' / '+pr.need}</span></div><div class="bar"><i style="width:${pr.max?100:pr.into/pr.need*100}%"></i></div><p class="sm">${at?'📍 Atelier du village : tu peux travailler ici.':'⚠️ Atelier indisponible ici.'}</p></div>`
+ +(metSpecs(crMt).length?spBlock(crMt):'')
+ +(ready.length?groups(ready,'tr','Transformer les matières')+groups(ready,'cu','Cuisiner et préparer')+groups(ready,'fab','Fabriquer'):'<p class="sm">Aucune recette réalisable avec les matières et le niveau actuels.</p>')
+ +(locked.length?`<details class="cr-locked"${crLockedOpen?' open':''}><summary>🔒 Verrouillées (${locked.length})</summary>${groups(locked,'tr','Transformer les matières')}${groups(locked,'cu','Cuisiner et préparer')}${groups(locked,'fab','Fabriquer')}</details>`:'')
+ +(spCf?spConf(crMt):sel?crCard(sel,msg):'')}
 function crPanel(){if(!metOpen(crMt))crMt=metList()[0]||'';const M=MET[crMt];if(!M)return'<h2>Métiers</h2><p class="hint">Aucun métier.</p>';
+if(crMode=='info')return crInfoPanel();
+if(crMode=='village')return crVillagePanel(M);
 const pr=metProg(crMt),at=atelierIci(),m=crMsg,rs=RECETTES.filter(r=>r.mt==crMt).sort((a,b)=>a.lv-b.lv),sel=selCr&&rs.find(r=>r.id==selCr),
 nec=[...new Set(rs.map(r=>ateliersDe(r.at)))].join(' ; '),
 rcs=RECOLTES.filter(r=>r.mt==crMt),here=recIci(),vis=rcs.filter(r=>here.includes(r)||(r.lv||1)<=pr.lv+5).sort((a,b)=>(here.includes(b)-here.includes(a))||(a.lv||1)-(b.lv||1)),selH=selRc&&rcs.find(r=>r.id==selRc),
@@ -74,6 +89,7 @@ return`<h2>${M.e} ${M.n}</h2>`+(sel||selH?'':m)
 +grp('tr','Transformer les matières')+grp('cu','Cuisiner et préparer')+grp('fab','Fabriquer')+(M.h?'<p class="sm">'+M.h+'</p>':'')+(spCf?spConf(crMt):sel?crCard(sel,m):selH?hvCard(selH,m):'')}
 /* Clics du panneau (appelée par ui/panels.js quand tab = 'cr') : renvoie true si le clic est traité. Fermer (✕) reste géré par panels.js. */
 function crClick(e){const b=e.target.closest('[data-a]'),a=b&&b.dataset.a;
+if(a=='crBack'){crMode='info';crLockedOpen=0;selCr=null;selRc=null;villageRet='';tab='vil';panel();return true}
 if(a=='spO'){spOpen=!spOpen;spCf='';selCr=null;selRc=null;crMsg='';panel();return true}
 if(a=='spP'){spCf=b.dataset.s;selCr=null;selRc=null;crMsg='';panel();return true}
 if(a=='spX'){spCf='';panel();return true}
@@ -81,7 +97,7 @@ if(a=='spC'){const r=metSpecSet(crMt,spCf);spCf='';spOpen=0;crMsg=r.ok?`<p class
 if(a=='fab'||a=='fabn'){const rc=rcOf(selCr);if(rc){const r=craftRun(rc.id,a=='fabn'?craftMax(rc):1);
 if(r.c!='double'){crMsg=r.ok?`<p class="crm">✔ ${r.s}</p>`:`<p class="crm ko">${r.t}</p>`;log(r.ok?r.t:'Fabrication impossible : '+r.t);hud()}}return true}
 const h=e.target.closest('[data-h]');if(h){selRc=selRc==h.dataset.h?null:h.dataset.h;selCr=null;crMsg='';panel();return true}
-const r=e.target.closest('[data-r]');if(r){selCr=selCr==r.dataset.r?null:r.dataset.r;selRc=null;panel();return true}
+const r=e.target.closest('[data-r]');if(r){selCr=selCr==r.dataset.r?null:r.dataset.r;selRc=null;if(crMode=='village'&&selCr&&craftCheck(rcOf(selCr),1).length)crLockedOpen=1;panel();return true}
 return false}
 /* Clavier (essais sur ordinateur) : Entrée ou Espace sur une ligne de recette = la toucher. */
 $('sh').addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches&&e.target.matches('.cr')){e.preventDefault();e.target.click()}});

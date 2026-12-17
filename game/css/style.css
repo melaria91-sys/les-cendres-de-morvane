@@ -299,6 +299,67 @@ nav button{font-size:12px}
 #obj::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:23px;line-height:1;color:#76551f}
 #obj.ok{border-color:#71854a;background:linear-gradient(rgba(93,122,58,.2),rgba(93,122,58,.05))}
 #obj.ok b,#obj.ok::after{color:#596d31}
+#homePage nav.home-menu-buttons{display:flex;flex-direction:column;align-items:center;width:100%;gap:16px;margin:20px 0}
+#homePage nav.home-menu-buttons button.home-menu-button{display:flex;flex:0 0 auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;width:80%;max-width:300px;min-width:200px;height:auto;min-height:72px;padding:12px 20px;border:2px solid #8b6f47;border-radius:12px;background:linear-gradient(135deg,#d8c8a8 0%,#c8b897 100%);opacity:1;cursor:pointer;transition:all .3s ease;font-family:Georgia,serif;text-align:left;text-shadow:1px 1px 2px rgba(74,44,26,.2);box-shadow:0 3px 6px rgba(139,111,71,.2),inset 0 1px 3px rgba(180,150,100,.3)}
+#homePage #ld{border-color:#5a3a20;background:linear-gradient(135deg,#f0e4c8 0%,#e8d8a8 100%)}
+#homePage #homeNewBtn{border-color:#6b4c33;background:linear-gradient(135deg,#e0d2b8 0%,#d4b887 100%)}
+#homePage .home-menu-icon{flex:0 0 32px;width:32px;font-size:24px;line-height:1;text-align:center}
+#homePage .home-menu-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
+#homePage .home-menu-title{font:600 16px Cinzel,Georgia,serif;letter-spacing:1px;line-height:1.2;color:#4a2c1a}
+#homePage #homeCharInfo{font:italic 11px/1.3 Georgia,serif;color:#6b4c33}
+#homeOptionsPanel{position:fixed;inset:0;z-index:21;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,8,11,.82)}
+#homeOptionsPanel[hidden]{display:none}
+.home-options-card{width:100%;max-width:380px;padding:24px;border:3px solid #8b6f47;border-radius:15px;background:linear-gradient(135deg,#f5e7c1 0%,#e8d8a8 50%,#d4b887 100%);color:#4a2c1a;box-shadow:0 0 30px rgba(139,111,71,.3),inset 0 0 20px rgba(139,111,71,.1)}
+.home-options-card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto}
+.home-options-card h2{margin-bottom:6px;text-align:center;font:700 24px Cinzel,Georgia,serif}
+.home-options-card>p{margin-bottom:18px;text-align:center;color:#6b4c33;font-style:italic}
+.home-option-row{display:flex;align-items:center;justify-content:space-between;margin:10px 0;padding:10px 12px;border:1px solid #8b6f47;border-radius:8px;background:rgba(255,248,225,.45);font:700 16px Cinzel,Georgia,serif}
+#homeOptionsPanel .ib{width:64px;height:54px;margin:0;font-size:26px}
+#homeOptionsPanel .ib::after{font-size:8px;line-height:10px}
+#homeOptionsPanel #svio{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:16px 0 0;padding:10px 12px;border:2px solid #8b6f47;border-radius:10px;background:linear-gradient(135deg,#d8c8a8 0%,#c8b897 100%);color:#4a2c1a;text-align:left;box-shadow:0 3px 6px rgba(139,111,71,.2),inset 0 1px 3px rgba(180,150,100,.3)}
+#homeOptionsPanel #svio .home-menu-icon{flex:0 0 32px;width:32px;font-size:24px;text-align:center}
+#homeOptionsPanel #svio .home-menu-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
+#homeOptionsPanel #svio .home-menu-title{font:600 15px/1.2 Cinzel,Georgia,serif;letter-spacing:.04em;color:#4a2c1a}
+#homeOptionsPanel #svio .home-menu-copy>span:last-child{font:12px/1.35 Georgia,serif;color:#6b4c33}
+#homeOptionsBackBtn{display:block;width:100%;height:46px;margin-top:20px;border:2px solid #6b4c33;border-radius:10px;background:linear-gradient(135deg,#e0d2b8 0%,#d4b887 100%);color:#4a2c1a;font-size:15px}
+#cs.class-page{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:0;width:100%;max-width:none;margin:0;padding:20px;overflow-y:auto;background:#0a080b}
+#cs.class-page::before,#cs.class-page::after{display:none;content:none}
+#cs .class-page-card{width:100%;max-width:480px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;padding:24px;border:3px solid #8b6f47;border-radius:15px;background:linear-gradient(135deg,#f5e7c1 0%,#e8d8a8 50%,#d4b887 100%);color:#4a2c1a;box-shadow:0 0 30px rgba(139,111,71,.3),inset 0 0 20px rgba(139,111,71,.1)}
+#cs .class-page-header{order:0;margin-bottom:16px;text-align:center}
+#cs .class-page-header h1{margin:0 0 8px;color:#4a2c1a;font:700 28px/1.2 Cinzel,Georgia,serif;letter-spacing:1px;text-shadow:1px 1px 2px rgba(74,44,26,.2)}
+#cs .class-page-header p{margin:0;color:#6b4c33;font:italic 15px/1.5 Georgia,serif}
+#cs .home-menu-button{position:relative;display:flex;flex:0 0 auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:64px;margin:0;padding:12px 16px;border:2px solid #8b6f47;border-radius:12px;background:linear-gradient(135deg,#d8c8a8 0%,#c8b897 100%);color:#4a2c1a;cursor:pointer;text-align:left;text-shadow:1px 1px 2px rgba(74,44,26,.2);box-shadow:0 3px 6px rgba(139,111,71,.2),inset 0 1px 3px rgba(180,150,100,.3)}
+#cs .home-menu-button:disabled{opacity:.55}
+#cs .home-menu-icon{flex:0 0 34px;width:34px;font-size:24px;line-height:1;text-align:center}
+#cs .home-menu-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
+#cs .home-menu-title{font:600 16px/1.2 Cinzel,Georgia,serif;letter-spacing:.04em;color:#4a2c1a}
+#cs #homeBackBtn{margin-bottom:14px;border-color:#5a3a20;background:linear-gradient(135deg,#f0e4c8 0%,#e8d8a8 100%)}
+#cs #classChoices{display:flex;flex-direction:column;gap:10px}
+#cs .class-choice{min-height:78px;border-color:#6b4c33;background:linear-gradient(135deg,#e0d2b8 0%,#d4b887 100%)}
+#cs .class-choice-copy{display:flex;min-width:0;flex-direction:column;gap:4px}
+#cs .class-choice b{display:block;margin:0;color:#4a2c1a;font:600 18px/1.2 Cinzel,Georgia,serif}
+#cs .class-choice .class-choice-copy>span{display:block;color:#6b4c33;font:13px/1.35 Georgia,serif}
+#cs .class-choice.selected{border-color:#5a3a20;box-shadow:inset 0 0 0 2px rgba(90,58,32,.25),0 3px 8px rgba(80,52,18,.25)}
+#cs #classDetails{margin-top:14px;padding:18px;border:2px solid #8b6f47;border-radius:12px;background:rgba(255,248,225,.55);color:#4a2c1a}
+#cs #classDetails[hidden]{display:none}
+#cs #classDetails h2{margin-bottom:12px;color:#4a2c1a;font:700 21px Cinzel,Georgia,serif}
+#cs .class-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cs .class-stat{min-width:0;padding:9px 10px;border:1px solid rgba(139,111,71,.65);border-radius:8px;background:rgba(255,248,225,.55)}
+#cs .class-stat b{display:block;margin-bottom:3px;color:#6b4c33;font:700 11px Cinzel,Georgia,serif;letter-spacing:.04em;text-transform:uppercase}
+#cs .class-stat span{display:block;color:#4a2c1a;font:14px/1.35 Georgia,serif}
+#cs .class-stat-attack{grid-column:1/-1}
+#cs #classDetails h3{margin:14px 0 5px;color:#6b4c33;font:700 14px Cinzel,Georgia,serif}
+#cs #classPerks{padding-left:20px;color:#4a2c1a;font:13px/1.45 Georgia,serif}
+#cs #classPerks li+li{margin-top:4px}
+#cs #classConfirmBtn{margin-top:16px}
+#cs #classConfirmBtn.warning{border-color:#9b4a3a;background:linear-gradient(135deg,#f2d5bd 0%,#e4b7a0 100%)}
+#cs #ldn{order:0;margin:0;color:#4a2c1a;font-size:13px}
+#cs #ldn.warn{padding:10px 12px;border:1px solid #9b4a3a;border-radius:10px;background:rgba(155,74,58,.12);color:#6b3027}
+#cs #svx{gap:8px;margin-top:12px}
+#cs #svx .cls{width:100%;min-height:58px;padding:10px 14px;border:2px solid #8b6f47;border-radius:10px;background:linear-gradient(135deg,#e8d8a8 0%,#d4b887 100%);color:#4a2c1a}
+#cs #svx .cls b{margin:0 0 3px;color:#4a2c1a;font:600 15px Cinzel,Georgia,serif}
+#cs #svx .cls span{color:#6b4c33;font:12px/1.35 Georgia,serif}
+@media(max-width:380px){#cs .class-page-card{padding:18px}#cs .home-menu-title{font-size:14px}#cs #classDetails{padding:14px}}
 
 /* Les derniers styles du combat restent après les feuilles historiques de défilement et de boutons. */
 #crc{background-image:linear-gradient(rgba(244,230,197,.94),rgba(216,197,158,.96)),url(../assets/ui/grain.svg)!important;background-color:#dfcda6;color:#3d2c1c}
@@ -448,6 +509,13 @@ background-image:linear-gradient(#0f0b11,#0f0b11),linear-gradient(#0f0b11,#0f0b1
 .crt .bar i{background:var(--au)}
 .crt .sm{margin:8px 0 0}
 .crh{margin:14px 0 2px;font:700 12px/1.2 Cinzel,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.cr-talk,.met-info{margin:8px 0;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:#171117}
+.cr-talk b,.met-info h3{display:block;margin:0 0 4px;color:var(--au);font:700 14px/1.25 Cinzel,serif}
+.cr-talk p,.met-info p{margin:4px 0;line-height:1.4}
+.cr-back{width:100%;min-height:44px;margin:2px 0 8px}
+.cr-locked{margin:14px 0}
+.cr-locked summary{min-height:44px;padding:12px;border:1px solid var(--ln);border-radius:8px;background:#171117;color:var(--au);cursor:pointer}
+.cr-locked[open] summary{margin-bottom:6px;border-radius:8px 8px 0 0}
 /* Liste des recettes : lignes tactiles >= 52 px */
 .cr{display:flex;align-items:center;gap:10px;min-height:52px;margin-top:6px;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:#120e14;cursor:pointer}
 .cr .ci{flex:none;width:30px;text-align:center;font-size:24px;line-height:1}
@@ -514,6 +582,12 @@ background-image:linear-gradient(#0f0b11,#0f0b11),linear-gradient(#0f0b11,#0f0b1
 @media (prefers-reduced-motion:reduce){#cb.entering,#cb.leaving{animation:none}}
 /* Étape E : parchemin d'Aldric (canevas 640×420 affiché à la largeur de la fenêtre), objectif guide (bouton « Parle à Aldric », ligne « brume »). */
 .csm{display:block;width:100%;height:auto;margin:2px 0 10px;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+#znc.intro-dialog{color:#2c1f13;background:linear-gradient(rgba(255,248,225,.84),rgba(226,210,174,.9)),var(--papier);background-color:#dfcfaa;border-color:#705532;box-shadow:inset 0 0 0 1px rgba(255,248,225,.55),0 2px 8px rgba(16,10,4,.28)}
+#znc.intro-dialog h2{color:#2c1f13}
+#znc.intro-dialog #znd{color:#2c1f13}
+#znc.intro-dialog #znd .hl{color:#2c1f13}
+#znc.intro-dialog .intro-note{padding-top:7px;border-top:1px solid rgba(112,85,50,.45);font-style:italic}
+#znc.intro-dialog #zno button{color:#2c1f13;border-color:#705532;background:linear-gradient(rgba(255,248,225,.88),rgba(214,195,151,.9)),var(--papier);box-shadow:inset 0 0 0 1px rgba(255,248,225,.5),0 1px 3px rgba(16,10,4,.25)}
 #obj small{max-width:100%;font-size:11.5px;line-height:1.2;color:#68543a}
 #obj[data-g]{border-color:var(--au);box-shadow:0 0 0 1px rgba(168,137,90,.35)}
 /* Étape H : fiche Héros en colonnes Base / Équip. / Total (bonus d'équipement en vert, total en gras) ; le reste de la fiche est inchangé. */

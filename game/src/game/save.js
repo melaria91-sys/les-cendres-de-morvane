@@ -140,7 +140,7 @@ if(m.st=='err')return '⚠️ La mémoire de l\'appareil ne répond pas : cette 
 function csBoot(){const ld=$('ld'),x=$('svx');ld.style.display='none';$('ldn').style.display='none';x.innerHTML='';
 const add=(h,sub,f)=>{const b=document.createElement('button'),e=document.createElement('b'),s=document.createElement('span');b.className='cls';e.textContent=h;s.textContent=sub;b.appendChild(e);b.appendChild(s);b.onclick=f;x.appendChild(b)};
 const m=svRead(KEY),cl=csCloud(m),cp=svRead(KEYC),bk=KEYBS.map(k=>[k,svRead(k)]).filter(a=>a[1].st=='ok'),dup=bk.some(a=>a[1].raw===cp.raw),better=cp.st=='ok'&&!dup&&(m.st!='ok'||adv(cp.d)>adv(m.d)); /* la copie de sécurité n'est proposée que si elle diffère des parties mises de côté */
-if(m.st=='ok'){ld.style.display='block';$('ldi').textContent=sinfo(m.d);saveNote(better?'⚠️ Une copie de sécurité est plus avancée que ta partie en cours : si celle-ci a été remplacée par erreur, tu peux reprendre la copie ci-dessous.':'Choisir une classe commence une nouvelle partie : la tienne sera mise de côté, après confirmation.')}
+if(m.st=='ok'){ld.style.display='flex';$('ldi').textContent=sinfo(m.d);saveNote(better?'⚠️ Une copie de sécurité est plus avancée que ta partie en cours : si celle-ci a été remplacée par erreur, tu peux reprendre la copie ci-dessous.':'Choisir une classe commence une nouvelle partie : la tienne sera mise de côté, après confirmation.')}
 else if(m.st=='fix'){saveNote('⚠️ Ta sauvegarde est abîmée sur quelques valeurs ('+m.why+'). Tu peux la réparer : le reste (sac, quêtes, carte…) est conservé et une copie de l\'original est gardée à part.');add('🛠️ Réparer et continuer',sinfo(m.d),fixLoad)}
 else if(m.st=='bad'){const k=sGet(KEYX),ok=k.ok&&(k.v===m.raw||sPut(KEYX,m.raw).ok);saveNote('⚠️ Ta sauvegarde est illisible ('+m.why+'). '+(ok?'Une copie est conservée à part, rien n\'est effacé.':'Rien n\'est effacé, mais la copie à part n\'a pas pu être faite.')+(better||bk.length?' Tu peux reprendre une copie ci-dessous.':'')+' Tu peux aussi commencer une nouvelle partie.')}
 else if(m.st=='future'){saveNote('⚠️ Cette sauvegarde vient d\'une version plus récente du jeu ('+m.why+'). Recharge la page (ou vide le cache) pour obtenir la dernière version. Rien n\'est modifié.');add('🔄 Recharger la page','Pour obtenir la dernière version du jeu',()=>location.reload())}
@@ -148,7 +148,6 @@ else if(m.st=='err'){saveNote('⚠️ Impossible de lire la mémoire de l\'appar
 else if(better||bk.length||cl.length)saveNote('Aucune partie en cours n\'a été trouvée, mais des copies existent : tu peux en reprendre une ci-dessous.');
 x.className=better||cl.length||(m.st!='ok'&&(m.st!='none'||bk.length))?'main':'';  /* boutons d'action principale : affichés avant les classes */
 if(better)add('⏪ Copie de sécurité',sinfo(cp.d),()=>csRestore(KEYC));
-bk.forEach(a=>add('↩️ Partie précédente',sinfo(a[1].d),()=>csRestore(a[0])));
 cl.forEach(a=>add(...a))}
 /* Redessine l'écran de départ s'il est affiché (appelé quand la copie en ligne a répondu). */
 function csRefresh(){try{if($('cs').style.display!='none')csBoot()}catch(e){}}

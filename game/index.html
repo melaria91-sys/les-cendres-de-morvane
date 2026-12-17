@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="css/rendu-grimoire.css"><link rel="stylesheet" href="css/rendu-village.css"></head><body>
 <header id="hd"><div id="av"><span id="ai">🛡️</span><small id="lv">1</small></div>
 <div id="hs"><div id="hn"><b id="nm"></b><span id="ck"></span></div><div class="bar" id="hb"><i></i><span></span></div><div class="bar x" id="xb"><i></i><span></span></div></div>
-<div id="hr"><button class="ib" id="mu" aria-label="Son">🔊</button><button class="ib" id="tm" aria-label="Mode de déplacement">⏱️</button></div></header>
+</header>
 <div id="mw"><main id="mp"><canvas id="cv"></canvas><div id="loc"><b id="lcn"></b><span id="lcp"></span><span id="lcw"></span></div><div id="dsc" hidden><button id="dsh" type="button" data-a="tg" aria-expanded="false" aria-controls="dsb"><i id="dsi"></i><span><b id="dst"></b><small id="dss"></small></span><u id="dsn" hidden></u><em aria-hidden="true">▾</em></button><div id="dsb" role="region" aria-label="Lieux à proximité" hidden></div></div><div id="tv"><div class="tb"><i id="tvb"></i></div><span id="tvt"></span><button class="ib" id="tvc" style="width:auto;padding:0 10px">Annuler</button></div><div id="hv" hidden></div></main></div>
 <section id="inf"><button id="svw" type="button" hidden></button><button id="obj" type="button" hidden></button><div id="lg">Touche une case de la carte pour voyager.</div></section>
 <div id="ac"><button id="se">📍 Lieux</button><button id="co">⚔️ Combat</button><button id="re">🔥 Camp</button></div>
@@ -18,11 +18,99 @@
 <div id="cpn"><div id="chr"><div id="chav"><span id="chi"></span><small id="chl"></small></div><div id="chs"><div id="chb"><u></u><i></i><span></span></div><div id="cpp"></div></div></div><div id="act"></div><div id="cl"></div></div>
 <div id="cres"><div id="crc"></div><button id="cont">Continuer</button></div></div></div>
 <div id="sio" hidden><div id="sioc"></div></div>
-<div id="cs"><h1>Les Cendres de Morvane</h1><p>Le soleil ne se lève plus qu'à moitié sur ces terres. Choisis ta voie.</p>
-<button class="cls" id="ld" style="display:none"><b>Continuer</b><span id="ldi"></span></button>
-<button class="cls" data-c="g"><b>Guerrier</b><span>Épée et bouclier : résistant, au corps à corps. 120 PV, Force 8, Armure 3.</span></button>
-<button class="cls" data-c="a"><b>Archer</b><span>Arc et carquois : mobile, à distance. 85 PV, Dextérité 9, Armure 1,5.</span></button><div id="svx"></div><p id="ldn" style="display:none;font-size:12px;margin:0">Choisir une classe lance une nouvelle partie et remplace la sauvegarde.</p>
-<button class="cls" id="svio" type="button"><b>💾 Exporter / importer</b><span>Sauvegarde de secours : texte ou fichier</span></button></div>
+<!-- PAGE D'ACCUEIL -->
+<div id="homePage" style="position:fixed;inset:0;background:#0a080b;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;max-width:100%;">
+  <div style="width:100%;max-width:480px;position:relative;">
+    <div style="background:linear-gradient(135deg, #f5e7c1 0%, #e8d8a8 50%, #d4b887 100%);border:3px solid #8b6f47;border-radius:15px;padding:25px;position:relative;overflow:hidden;box-shadow:0 0 30px rgba(139,111,71,0.3),inset 0 0 20px rgba(139,111,71,0.1);">
+      <div style="position:absolute;inset:0;background-image:radial-gradient(circle at 10% 20%, rgba(180,150,100,0.3) 0%, transparent 30%),radial-gradient(circle at 90% 80%, rgba(180,150,100,0.3) 0%, transparent 30%);opacity:0.6;"></div>
+      <header style="text-align:center;margin-bottom:20px;position:relative;">
+        <h1 style="font-family:Cinzel,Georgia,serif;font-size:32px;font-weight:700;color:#4a2c1a;letter-spacing:2px;margin-bottom:8px;text-shadow:2px 2px 4px rgba(74,44,26,0.3),-1px -1px 2px rgba(180,150,100,0.5);position:relative;display:inline-block;">
+          LES CENDRES DE MORVANE
+        </h1>
+        <p style="font-family:Georgia,serif;font-size:15px;font-style:italic;color:#6b4c33;line-height:1.6;margin:0;">
+          Lorsque les cendres retombent, les anciens secrets s'éveillent.
+        </p>
+      </header>
+      <div style="margin:20px 0;text-align:center;border:2px solid #8b6f47;border-radius:10px;padding:10px;background:linear-gradient(135deg, #e8d8a8 0%, #d4b887 100%);box-shadow:inset 0 0 15px rgba(139,111,71,0.2);min-height:200px;display:flex;align-items:center;justify-content:center;">
+        <img src="assets/sprites/ruine.png" alt="Forêt mystérieuse de Morvane" style="max-width:100%;max-height:300px;height:auto;display:block;margin:0 auto;border:none;border-radius:8px;object-fit:contain;">
+      </div>
+      <nav class="home-menu-buttons">
+        <button id="ld" class="home-menu-button" style="display:none">
+          <span class="home-menu-icon" aria-hidden="true">📖</span>
+          <span class="home-menu-copy">
+            <span class="home-menu-title">CONTINUER</span>
+            <span id="ldi"></span>
+          </span>
+        </button>
+        <button id="homeNewBtn" class="home-menu-button">
+          <span class="home-menu-icon" aria-hidden="true">⚔️</span>
+          <span class="home-menu-title">NOUVELLE AVENTURE</span>
+        </button>
+        <button id="homeOptionsBtn" class="home-menu-button" aria-controls="homeOptionsPanel" aria-expanded="false">
+          <span class="home-menu-icon" aria-hidden="true">⚙️</span>
+          <span class="home-menu-title">OPTIONS</span>
+        </button>
+      </nav>
+      <div style="display:flex;align-items:center;justify-content:center;gap:15px;margin-top:15px;padding-top:15px;border-top:1px solid #8b6f47;">
+        <div style="width:20px;height:40px;opacity:0.6;background:url('data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 40\"%3E%3Cpath d=\"M15,5 Q20,20 15,35\" stroke=\"%238b6f47\" stroke-width=\"2\" fill=\"none\"/%3E%3Ccircle cx=\"15\" cy=\"5\" r=\"2\" fill=\"%238b6f47\"/%3E%3Ccircle cx=\"15\" cy=\"35\" r=\"2\" fill=\"%238b6f47\"/%3E%3C/svg%3E') center/cover no-repeat;"></div>
+        <p style="font-family:Georgia,serif;font-size:12px;font-style:italic;color:#6b4c33;text-align:center;margin:0;line-height:1.5;">
+          Un voyage dans un monde où la lumière a gagné la guerre contre les ombres...
+        </p>
+        <div style="width:20px;height:40px;opacity:0.6;background:url('data:image/svg+xml,%3Csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 40\"%3E%3Cpath d=\"M5,5 Q0,20 5,35\" stroke=\"%238b6f47\" stroke-width=\"2\" fill=\"none\"/%3E%3Ccircle cx=\"5\" cy=\"5\" r=\"2\" fill=\"%238b6f47\"/%3E%3Ccircle cx=\"5\" cy=\"35\" r=\"2\" fill=\"%238b6f47\"/%3E%3C/svg%3E') center/cover no-repeat;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="homeOptionsPanel" class="home-options" hidden role="dialog" aria-modal="true" aria-labelledby="homeOptionsTitle">
+  <div class="home-options-card">
+    <h2 id="homeOptionsTitle">Options</h2>
+    <p>Règle le son et la vitesse des déplacements.</p>
+    <div class="home-option-row"><span>Son</span><button class="ib" id="mu" aria-label="Son">🔊</button></div>
+    <div class="home-option-row"><span>Déplacement</span><button class="ib" id="tm" aria-label="Mode de déplacement">⏱️</button></div>
+    <button class="home-menu-button options-save" id="svio" type="button">
+      <span class="home-menu-icon" aria-hidden="true">💾</span>
+      <span class="home-menu-copy">
+        <span class="home-menu-title">EXPORTER / IMPORTER</span>
+        <span>Sauvegarde de secours : texte ou fichier</span>
+      </span>
+    </button>
+    <button id="homeOptionsBackBtn" type="button">RETOUR</button>
+  </div>
+</div>
+<div id="cs" class="class-page">
+  <div class="class-page-card">
+    <header class="class-page-header">
+      <h1>CHOISIS TA VOIE</h1>
+      <p>Découvre les forces de chaque héros avant de commencer.</p>
+    </header>
+    <button class="home-menu-button class-home-back" id="homeBackBtn" type="button">
+      <span class="home-menu-icon" aria-hidden="true">🏠</span>
+      <span class="home-menu-title">RETOUR À L'ÉCRAN D'ACCUEIL</span>
+    </button>
+    <p id="ldn" style="display:none"></p>
+    <div id="classChoices">
+      <button class="cls class-choice" data-c="g" type="button" aria-expanded="false">
+        <span class="home-menu-icon" aria-hidden="true">🛡️</span>
+        <span class="class-choice-copy"><b>Guerrier</b><span>Épée et bouclier : résistant, spécialiste du corps à corps.</span></span>
+      </button>
+      <button class="cls class-choice" data-c="a" type="button" aria-expanded="false">
+        <span class="home-menu-icon" aria-hidden="true">🏹</span>
+        <span class="class-choice-copy"><b>Archer</b><span>Arc et carquois : attaque à distance, précis et agile.</span></span>
+      </button>
+    </div>
+    <section id="classDetails" hidden aria-live="polite" aria-labelledby="classDetailsTitle">
+      <h2 id="classDetailsTitle"></h2>
+      <div id="classStats" class="class-stat-grid"></div>
+      <h3>Atouts</h3>
+      <ul id="classPerks"></ul>
+      <button class="home-menu-button class-confirm" id="classConfirmBtn" type="button" disabled>
+        <span class="home-menu-icon" aria-hidden="true">⚔️</span>
+        <span id="classConfirmLabel" class="home-menu-title">Choisis une classe</span>
+      </button>
+    </section>
+    <div id="svx"></div>
+  </div>
+</div>
 <script src="src/core/utils.js"></script>
 <script src="src/core/rendu.js"></script>
 <script src="src/data/classes.js"></script>
@@ -82,4 +170,114 @@
 <script src="src/game/save.js"></script>
 <script src="src/ui/touch.js"></script>
 <script src="src/main.js"></script>
+<!-- SCRIPT DE LA PAGE D'ACCUEIL -->
+<script>
+// Page d'accueil - masquer l'ancien écran et afficher la nouvelle
+(function() {
+  var homePage = document.getElementById('homePage');
+  var csEl = document.getElementById('cs');
+  var homeContinueBtn = document.getElementById('ld');
+  var homeNewBtn = document.getElementById('homeNewBtn');
+  var homeOptionsBtn = document.getElementById('homeOptionsBtn');
+  var homeOptionsPanel = document.getElementById('homeOptionsPanel');
+  var homeOptionsBackBtn = document.getElementById('homeOptionsBackBtn');
+  var homeBackBtn = document.getElementById('homeBackBtn');
+  var homeCharInfo = document.getElementById('ldi');
+
+  // Masquer l'ancien écran
+  if (csEl) csEl.style.display = 'none';
+
+  // Vérifier si une sauvegarde existe
+  function hasValidSave() {
+    try {
+      var save = localStorage.getItem('morvane_save_v2');
+      if (save) {
+        var data = JSON.parse(save);
+        return data && data.P && data.P.n && data.P.cls;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function getSaveInfo() {
+    try {
+      var save = localStorage.getItem('morvane_save_v2');
+      if (save) {
+        var data = JSON.parse(save);
+        if (data && data.P) {
+          return {
+            name: data.P.n || 'Aventurier',
+            level: data.P.lv || 1,
+            cls: data.P.cls || 'g'
+          };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  // Afficher/masquer le bouton CONTINUER
+  var hasSave = hasValidSave();
+  var saveInfo = hasSave ? getSaveInfo() : null;
+
+  if (homeContinueBtn) {
+    homeContinueBtn.style.display = hasSave ? 'flex' : 'none';
+    if (hasSave && saveInfo && homeCharInfo) {
+      var clsName = {g:'Guerrier',a:'Archer',m:'Mage'}[saveInfo.cls] || 'Aventurier';
+      homeCharInfo.textContent = saveInfo.name + ' - Niveau ' + saveInfo.level + ' ' + clsName;
+    }
+  }
+
+  // Handler CONTINUER
+  if (homeContinueBtn) {
+    homeContinueBtn.onclick = function() {
+      if (typeof loadGame === 'function') loadGame();
+      if (homePage) homePage.style.display = 'none';
+      if (csEl) csEl.style.display = 'none';
+    };
+  }
+  if (homeBackBtn) {
+    homeBackBtn.onclick = function() {
+      if (csEl) csEl.style.display = 'none';
+      if (homePage) homePage.style.display = 'flex';
+      if (typeof csDisarm === 'function') csDisarm();
+    };
+  }
+
+  function closeOptions() {
+    if (!homeOptionsPanel) return;
+    homeOptionsPanel.hidden = true;
+    if (homeOptionsBtn) {
+      homeOptionsBtn.setAttribute('aria-expanded', 'false');
+      homeOptionsBtn.focus();
+    }
+  }
+
+  if (homeOptionsBtn && homeOptionsPanel) {
+    homeOptionsBtn.onclick = function() {
+      homeOptionsPanel.hidden = false;
+      homeOptionsBtn.setAttribute('aria-expanded', 'true');
+      var firstOption = homeOptionsPanel.querySelector('#mu');
+      if (firstOption) firstOption.focus();
+    };
+    homeOptionsPanel.onclick = function(event) {
+      if (event.target === homeOptionsPanel) closeOptions();
+    };
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape' && !homeOptionsPanel.hidden) closeOptions();
+    });
+  }
+  if (homeOptionsBackBtn) homeOptionsBackBtn.onclick = closeOptions;
+
+  // Handler NOUVELLE AVENTURE
+  if (homeNewBtn) {
+    homeNewBtn.onclick = function() {
+      if (homePage) homePage.style.display = 'none';
+      if (csEl) csEl.style.display = 'flex';
+      if (typeof csBoot === 'function') csBoot();
+      if (typeof csDisarm === 'function') csDisarm();
+    };
+  }
+})();
+</script>
 </body></html>

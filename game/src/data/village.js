@@ -18,7 +18,7 @@ const VILLE={w:360,h:420,L:[
  {id:'herbo',n:'Herboriste',k:'pnj',a:'pnj',np:'hesper',x:84,y:104,w:88,h:68,t:'chaumiere'},
  {id:'clocher',n:'Clocher',k:'pnj',a:'pnj',np:'brun',x:282,y:308,w:92,h:92,t:'clocher'},
  {id:'patures',n:'Friches',k:'rec',a:'recolte',x:284,y:96,w:92,h:58,t:'patures'},
- {id:'guerisseuse',n:'Guérisseuse',k:'res',x:88,y:314,w:84,h:66,t:'reserve'},
+ {id:'pretesse',n:'Prêtresse',k:'res',x:88,y:314,w:84,h:66,t:'reserve'},
  {id:'d1',k:'deco',x:50,y:270,w:40,h:36,t:'maison',r:1},
  {id:'d2',k:'deco',x:218,y:354,w:48,h:44,t:'maison',r:2},
  {id:'d3',k:'deco',x:216,y:132,w:40,h:40,t:'maison',r:0},

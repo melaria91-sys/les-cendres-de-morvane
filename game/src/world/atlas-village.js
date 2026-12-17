@@ -50,15 +50,15 @@ function atlVillageScene(W,H){
 
  /* ---- tracés de base : chemins (centre de la route, largeur) ---- */
  const ROADS=[
-  [[[180,10],[179,52],[182,96],[179,140],[180,176]],17],                              /* route du nord */
-  [[[181,98],[160,106],[142,114],[128,118]],10],                                       /* sentier de l'herboriste */
-  [[[183,94],[208,94],[238,96]],9],                                                    /* sentier des pâtures */
-  [[[128,222],[108,236],[82,246],[50,250],[12,252]],15],                               /* route de l'ouest */
-  [[[232,222],[252,230],[290,238],[330,244],[350,246]],15],                            /* route de l'est (les champs de cendre) */
-  [[[180,254],[181,290],[179,330],[178,372],[178,412]],17],                            /* chemin du sud */
-  [[[181,300],[200,306],[218,318],[233,327]],9],                                       /* vers le clocher */
-  [[[179,312],[152,314],[132,316]],9],                                                 /* vers l'emplacement de la guérisseuse */
-  [[[262,218],[262,230]],8],[[[82,226],[82,244]],8]                                    /* seuils de l'auberge et de l'atelier */
+  [[[180,10],[180,52],[180,96],[180,140],[180,176]],14],                              /* route du nord */
+  [[[180,98],[163,104],[145,112],[128,118]],14],                                      /* sentier de l'herboriste */
+  [[[183,94],[201,94],[220,95],[238,96]],14],                                         /* sentier des pâtures */
+  [[[128,222],[110,234],[90,243],[68,248],[40,251],[12,252]],14],                     /* route de l'ouest */
+  [[[232,222],[254,230],[280,237],[308,242],[330,244],[350,246]],14],                 /* route de l'est (les champs de cendre) */
+  [[[180,254],[180,292],[179,330],[179,372],[178,412]],14],                            /* chemin du sud */
+  [[[181,300],[197,305],[214,314],[233,327]],14],                                     /* vers le clocher */
+  [[[179,312],[163,313],[148,315],[132,316]],14],                                     /* vers l'emplacement réservé à la prêtresse */
+  [[[262,218],[262,230]],14],[[[82,226],[82,244]],14]                                 /* seuils de l'auberge et de l'atelier */
  ];
  const nearRoad=(x,y,pad)=>ROADS.some(([P,w])=>{for(let i=0;i<P.length-1;i++){const[a,b]=[P[i],P[i+1]],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<w/2+pad)return true}return false});
  const inBox=(x,y,pad)=>VILLE.L.some(l=>x>l.x-l.w/2-pad&&x<l.x+l.w/2+pad&&y>l.y-l.h/2-pad&&y<l.y+l.h/2+pad+(l.k=='deco'?0:16));
@@ -82,12 +82,12 @@ function atlVillageScene(W,H){
  [[40,60,38,26],[330,48,36,24],[22,250,22,60],[26,380,40,24],[330,392,40,20],[100,394,50,16],[258,394,40,16],[346,170,16,40]].forEach(([x,y,rx,ry])=>ell(x,y,rx,ry,'rgba(88,116,64,.2)',0));
 
  /* ============ 2. chemins : trois traits comme atlRoad, tous ensemble pour que les carrefours se fondent ============ */
- const rd=(P,w,lw,col)=>{cx.beginPath();cx.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length-1;i++){const a=P[i],b=P[i+1];cx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}cx.lineTo(P[P.length-1][0],P[P.length-1][1]);cx.lineWidth=lw;cx.strokeStyle=col;cx.stroke()};
+ const rd=(P,lw,col)=>{cx.beginPath();cx.moveTo(P[0][0],P[0][1]);for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];cx.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}cx.lineWidth=lw;cx.strokeStyle=col;cx.stroke()};
  cx.lineCap='round';cx.lineJoin='round';
- ROADS.forEach(([P,w])=>rd(P,w,w,'rgba(97,62,32,.78)'));
- ROADS.forEach(([P,w])=>rd(P,w,w*.74,'#c8a46e'));
- ROADS.forEach(([P,w])=>rd(P,w,w*.14,'rgba(246,229,190,.82)'));
- ROADS.forEach(([P,w])=>{cx.setLineDash([w*.2,w*.14,w*.09,w*.26]);rd(P,w,Math.max(.8,w*.07),'rgba(91,58,32,.68)');cx.setLineDash([])});
+ ROADS.forEach(([P,w])=>rd(P,w,'rgba(97,62,32,.78)'));
+ ROADS.forEach(([P,w])=>rd(P,w*.76,'#c8a46e'));
+ ROADS.forEach(([P])=>rd(P,1.3,'rgba(246,229,190,.82)'));
+ ROADS.forEach(([P])=>{cx.setLineDash([3.4,4.6]);rd(P,.9,'rgba(91,58,32,.68)');cx.setLineDash([])});
  cx.lineCap='butt';
 
  /* ============ 3. place du village : pavés ============ */
@@ -148,13 +148,13 @@ function atlVillageScene(W,H){
    cx.strokeStyle='rgba(20,14,10,.8)';cx.lineWidth=1.3;cx.lineJoin='round';cx.beginPath();cx.moveTo(x+24,y-12);cx.lineTo(x+19,y-4);cx.lineTo(x+22,y-1);cx.lineTo(x+14,y+5);cx.stroke();   /* la fissure */
    ell(x+24,y-12,2.6,2.6,'#b0793a',1);crow(x+27,y-8,.5,.9)})}
 
- /* -- emplacement réservé : la guérisseuse n'est pas encore installée (fondations au sol, piquets à fanions) -- */
- {const l=V('guerisseuse'),x=l.x,y=l.y;add(y+10,()=>{
+ /* -- emplacement réservé : la prêtresse n'est pas encore installée (fondations au sol, piquets à fanions) -- */
+ {const l=V('pretesse'),x=l.x,y=l.y;add(y+10,()=>{
    pgn([[x-30,y-26],[x+30,y-26],[x+30,y+8],[x-30,y+8]],'rgba(255,250,232,.3)',0);
    cx.setLineDash([4,3]);cx.strokeStyle='#8a734d';cx.lineWidth=1.4;cx.strokeRect(x-30,y-26,60,34);cx.lineWidth=.9;cx.beginPath();cx.moveTo(x,y-26);cx.lineTo(x,y+8);cx.moveTo(x-30,y-9);cx.lineTo(x+30,y-9);cx.stroke();cx.setLineDash([]);
    [[x-30,y-26],[x+30,y-26],[x+30,y+8],[x-30,y+8]].forEach(([a,b])=>{line(a,b,a,b-9,1.4,'#4a3220');pgn([[a,b-9],[a+8,b-6.5],[a,b-4]],'#8e2e22',.9)});
    [[x+40,y+14],[x+40,y+19],[x+40,y+24]].forEach(([a,b])=>rct(a,b,16,4,0,'#b88f5a',.8));[[x-38,y+16],[x-34,y+20],[x-40,y+22]].forEach(([a,b])=>stone(a,b,3));
-   ell(x,y-9,8.5,8.5,'#f3e6c0',1.1);cx.strokeStyle='#3b6623';cx.lineWidth=3;cx.lineCap='butt';cx.beginPath();cx.moveTo(x,y-14);cx.lineTo(x,y-4);cx.moveTo(x-5,y-9);cx.lineTo(x+5,y-9);cx.stroke()})}   /* croix verte des guérisseurs */
+   ell(x,y-9,8.5,8.5,'#f3e6c0',1.1);cx.strokeStyle='#3b6623';cx.lineWidth=3;cx.lineCap='butt';cx.beginPath();cx.moveTo(x,y-14);cx.lineTo(x,y-4);cx.moveTo(x-5,y-9);cx.lineTo(x+5,y-9);cx.stroke()})}   /* croix verte de la prêtresse */
 
  /* -- maisons décoratives (sans interaction) et ruine -- */
  VILLE.L.filter(l=>l.k=='deco').forEach(l=>{const x=l.x,y=l.y;

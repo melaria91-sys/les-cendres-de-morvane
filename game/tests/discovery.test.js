@@ -265,9 +265,9 @@ console.log('\n[8] Exploration d’origine conservée');
  check('un quatrième essai ne consomme rien et n’ouvre rien',g.ev("expl[px+','+py]")===e&&!s.open());
  g.ev('dscToggle()');
  g.ev('askTravel(px,py)');
- check('toucher sa propre case ouvre toujours la fenêtre de la zone (Cendrebourg compris)',s.open()===true);
- g.ev('zclose()');g.ev("px=START[0];py=START[1];lastB='v';zone('v')");
- check('le village garde son écran (auberge, villageois)',/Auberge/.test(s.q('#zno').textContent)||/Auberge/.test(s.q('#znd').textContent));
+ check('toucher sa propre case hors du village ouvre toujours la fenêtre de zone',s.open()===true);
+ g.ev('zclose()');g.ev("px=START[0];py=START[1];lastB='v';hud();askTravel(px,py)");
+ check('toucher sa propre case à Cendrebourg ouvre le plan sans la fenêtre générique',g.ev("tab==='vil'")&&s.open()===false&&!!s.q('#shp .vil-wrap'));
  check('aucune erreur JS',g.errs.length===0,String(g.errs[0]));}
 
 console.log('\n[9] Interface : emplacement, garde-fous tactiles, style');

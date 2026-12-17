@@ -32,7 +32,7 @@ const errs=[];
  check('données : tous les lieux tiennent dans le cadre du plan',V.L.every(l=>l.x-l.w/2>=0&&l.x+l.w/2<=V.w&&l.y-l.h/2>=0&&l.y+l.h/2<=V.h));
  check('données : zones tactiles ≥ 56 unités (≥ 44 px sur un petit iPhone) pour tout lieu touchable',V.L.filter(l=>l.k!='deco').every(l=>l.w>=56&&l.h>=56));
  check('données : les maisons sans fonction (deco) n\'ont ni action ni PNJ ; les lieux fonctionnels ont une action',V.L.filter(l=>l.k=='deco').length>=3&&V.L.filter(l=>l.k=='deco').every(l=>!l.a&&!l.np)&&V.L.filter(l=>l.k=='act'||l.k=='pnj').every(l=>l.a));
- check('données : un emplacement est réservé à la future guérisseuse (aucune action, aucun PNJ : pas de service en V1)',(()=>{const r=V.L.find(l=>l.id=='guerisseuse');return !!r&&r.k=='res'&&!r.a&&!r.np})());
+ check('données : un emplacement est réservé à la future prêtresse (aucune action, aucun PNJ : pas de service en V1)',(()=>{const r=V.L.find(l=>l.id=='pretesse');return !!r&&r.k=='res'&&r.n=='Prêtresse'&&!r.a&&!r.np})());
  check('données : lieux fonctionnels = place (villageois), auberge, atelier, herboriste et clocher (PNJ rencontrés)',JSON.stringify(V.L.filter(l=>l.k=='act'||l.k=='pnj').map(l=>l.id).sort())===JSON.stringify(['atelier','auberge','clocher','herbo','place']));
  check('aucun Math.random dans le plan (données ni interface) : dessin 100 % déterministe',!/Math\.random\s*\(/.test(src('src/data/village.js')+src('src/ui/village.js')));
  const idx=src('index.html'),i=s=>idx.indexOf(s);
@@ -52,6 +52,9 @@ const errs=[];
  check('plan : dessin déterministe (deux parties de graines différentes donnent exactement le même plan)',g1.ev('JSON.stringify(villageBuild())')===g2.ev('JSON.stringify(villageBuild())'));
  check('plan : tous les lieux touchables sont des boutons accessibles (role, tabindex, libellé)',qa(g1,'#shp .vb').length>=4&&qa(g1,'#shp .vb').every(e=>e.getAttribute('role')=='button'&&e.getAttribute('tabindex')=='0'&&e.getAttribute('aria-label')&&e.getAttribute('data-a')=='vb'));
  check('plan : l\'en-tête du panneau est celui de l\'onglet (Le village) et le plan est annoncé (aria-label)',/<h2>Le village<\/h2>/.test(html)&&/aria-label="Plan de Cendrebourg"/.test(html));
+ const desc=q(g1,'#shp .vil-desc');
+ check('plan : description courte sous la carte avec les habitants et leurs lieux',!!desc&&html.indexOf('vil-desc')>html.indexOf('vil-wrap')&&desc.textContent.length<180&&['Aldric','place','Maëlle','auberge','forgeron','atelier','Hesper','herboristerie','Brun','clocher'].every(s=>desc.textContent.includes(s)));
+ check('plan : bouton « Quitter le village » retourne à l’Atlas',(()=>{const b=q(g1,'#shp .vil-exit');if(!b||b.textContent.trim()!='Quitter le village')return false;click(g1,b);return g1.ev('tab===null')&&g1.ev("$('sh').dataset.t==='atl'")})());
  errs.push(...g1.errs,...g2.errs);
 }
 
@@ -78,7 +81,9 @@ const errs=[];
 
 /* ---------- 4. onglet Village à la place de l'onglet Combat ---------- */
 {const g=mk(),N=g.ev('Object.values(GR_N)');
- check('hors combat : onglet Village visible, onglet Combat caché ; sept onglets visibles comme avant',!q(g,'nav [data-t="vil"]').hidden&&q(g,'nav [data-t="fight"]').hidden&&qa(g,'nav button').filter(b=>!b.hidden).length===7);
+ check('au village et hors combat : onglet Village visible, onglet Combat caché ; sept onglets visibles comme avant',!q(g,'nav [data-t="vil"]').hidden&&q(g,'nav [data-t="fight"]').hidden&&qa(g,'nav button').filter(b=>!b.hidden).length===7&&!q(g,'html').classList.contains('nav-no-village'));
+ const outside=mk();away(outside);
+ check('hors du village et hors combat : onglet Village masqué et marque-pages remontés pour combler sa place',q(outside,'nav [data-t="vil"]').hidden&&q(outside,'html').classList.contains('nav-no-village')&&src('css/rendu-grimoire.css').includes('nav-no-village nav button[data-t=sp]{top:calc(var(--g-tt) + 160px)')&&outside.ev('tab===null'));
  check('l\'onglet Village a son libellé et son aria-label comme les autres onglets (GR_N)',JSON.stringify(N)==='["Atlas","Carte","Combat","Village","Sorts","Héros","Sac","Journal"]'&&q(g,'nav [data-t="vil"]').getAttribute('aria-label')==='Village');
  q(g,'nav [data-t="vil"]').click();
  check('toucher l\'onglet Village : ouvre le plan ; le retoucher revient à l\'Atlas',g.ev("tab==='vil'")&&q(g,'#shp svg.vil')&&(()=>{q(g,'nav [data-t="vil"]').click();return g.ev('tab===null')})());
@@ -94,11 +99,15 @@ const errs=[];
 
 /* ---------- 5. les lieux ouvrent les interactions EXISTANTES ---------- */
 {const g=mk();enter(g);
- check('au départ : lieux touchables = place, auberge, atelier, guérisseuse (réservée) ; Hesper et Brun pas encore rencontrés',JSON.stringify(qa(g,'#shp .vb').map(e=>e.getAttribute('data-b')).sort())===JSON.stringify(['atelier','auberge','guerisseuse','place']));
+ check('au départ : lieux touchables = place, auberge, atelier, prêtresse (emplacement réservé) ; Hesper et Brun pas encore rencontrés',JSON.stringify(qa(g,'#shp .vb').map(e=>e.getAttribute('data-b')).sort())===JSON.stringify(['atelier','auberge','place','pretesse']));
  check('au départ : la Place porte la marque de quête d\'Aldric (comme ❗ sur le bouton d\'Atlas)',g.ev("villageMark(VILLE.L.find(l=>l.id=='place'))")==='!'&&!!q(g,'#shp [data-b="place"] .vb-mk.new'));
- check('toucher la Place du village : liste des villageois existante (Aldric)',tap(g,'place')&&/Villageois/.test(zt(g))&&zbs(g).some(s=>/Aldric/.test(s))&&zbs(g).some(s=>/rumeurs/.test(s)));
+ check('toucher la Place du village : liste des villageois existante (Aldric), sans croix de fermeture sur le plan',tap(g,'place')&&/Villageois/.test(zt(g))&&zbs(g).some(s=>/Aldric/.test(s))&&zbs(g).some(s=>/rumeurs/.test(s))&&!q(g,'#sh .ph .x'));
+ check('écouter les rumeurs puis « Retour » revient à la liste des villageois, pas au menu générique',(()=>{zb(g,/rumeurs/).click();zb(g,/^Retour$/).click();return /Villageois/.test(zt(g))&&zbs(g).some(s=>/rumeurs/.test(s))})());
+ zb(g,/^Retour$/).click();
+ check('retour final depuis la Place : le plan reste ouvert, sans fenêtre de zone',!zopen()&&g.ev("tab==='vil'")&&!!q(g,'#shp .vil-wrap'));
+ tap(g,'place');
  g.ev('zclose()');
- check('un « Retour » de la liste ramène à la fenêtre d\'origine du village (comportement existant inchangé)',(()=>{tap(g,'place');zb(g,/^Retour$/).click();return /Cendrebourg/.test(zt(g))&&zbs(g).some(s=>/Auberge \(repos complet\)/.test(s))})());
+ check('un « Retour » de la liste ramène au plan du village, sans rouvrir le menu générique',(()=>{tap(g,'place');zb(g,/^Retour$/).click();return !zopen()&&g.ev("tab==='vil'")&&!!q(g,'#shp .vil-wrap')})());
  g.ev('zclose()');errs.push(...g.errs)}
 {const g=mk(),h=mk();enter(g);g.ev('P.hp=7;P.mp=1');h.ev('P.hp=7;P.mp=1');
  const t0=g.ev('t');
@@ -121,7 +130,7 @@ const errs=[];
  check('dialogue ouvert depuis la fenêtre d\'origine (plan ouvert derrière) : « Retour » ramène toujours à la liste des villageois (existant inchangé)',/Villageois/.test(zt(g)));
  g.ev('zclose()');errs.push(...g.errs)}
 {const g=mk();enter(g);
- check('toucher l\'Atelier (un seul métier utilisable) : le panneau Métiers existant s\'ouvre directement, sans fenêtre',tap(g,'atelier')&&g.ev("tab==='cr'&&!zopen()"));
+ check('toucher l\'Atelier : ouvre la page dédiée au métier, sans dialogue de zone ni marque-page Journal',tap(g,'atelier')&&g.ev("tab==='cr'&&crMode==='village'&&!zopen()")&&!q(g,'#sh .gm')&&!!q(g,'#sh .cr-talk')&&!!q(g,'#sh [data-a=crBack]'));
  g.ev("tab=null;panel();tab='vil';panel()");
  g.ev("globalThis.__ai=ateliersIci;const ks=Object.keys(MET);ateliersIci=()=>[{a:ATELIERS[0],mt:ks[0],n:2},{a:ATELIERS[0],mt:ks[1],n:2}]");
  check('plusieurs métiers possibles : une fenêtre propose chacun (comme la fenêtre d\'origine) + Retour au village',tap(g,'atelier')&&/Atelier du village/.test(zt(g))&&zbs(g).filter(s=>/🔨/.test(s)).length===2&&!!zb(g,/Retour au village/));
@@ -139,7 +148,7 @@ const errs=[];
  check('toucher le clocher : dialogue existant de Brun ; « Retour » ramène au plan',tap(g,'clocher')&&/Brun/.test(zt(g))&&(()=>{zb(g,/^Retour$/).click();return g.ev("!zopen()&&tab==='vil'")})());
  errs.push(...g.errs)}
 {const g=mk();enter(g);const s0=snap(g);
- check('emplacement réservé (guérisseuse) : le toucher affiche un message, n\'ouvre aucune fenêtre et ne change RIEN (aucun service en V1)',tap(g,'guerisseuse')&&g.ev('!zopen()&&tab===\'vil\'')&&/réservé/.test(q(g,'#shp .vil-note').textContent)&&snap(g)===s0);
+ check('emplacement réservé (prêtresse) : le toucher affiche un message, n\'ouvre aucune fenêtre et ne change RIEN (aucun service en V1)',tap(g,'pretesse')&&g.ev('!zopen()&&tab===\'vil\'')&&/réservé/.test(q(g,'#shp .vil-note').textContent)&&/prêtresse/i.test(q(g,'#shp .vil-note').textContent)&&snap(g)===s0);
  g.ev("villageTap('d1');villageTap('d2');villageTap('d3');villageTap('d4');villageTap('inconnu')");
  check('maisons décoratives : aucun élément touchable, aucun effet (même par le code)',!['d1','d2','d3','d4'].some(i=>q(g,`#shp [data-b="${i}"]`))&&g.ev('!zopen()')&&snap(g)===s0);
  const hub=q(g,'#shp .vil-hub');check('bouton « Toutes les actions du village » présent et actif au village',!!hub&&!hub.disabled);
@@ -151,11 +160,10 @@ const errs=[];
  g.ev('zclose()');errs.push(...g.errs)}
 
 /* ---------- 6. garde-fous : loin du village, en marche ---------- */
-{const g=mk();away(g);q(g,'nav [data-t="vil"]').click();const s0=snap(g);
- check('loin de Cendrebourg : le plan reste consultable (onglet), en mode « hors village » avec un message',g.ev("tab==='vil'")&&!!q(g,'#shp svg.vil.off')&&/loin de Cendrebourg/.test(q(g,'#shp .vil-note').textContent));
- check('loin de Cendrebourg : le bouton général est inactif ; toucher un lieu n\'ouvre rien et ne change rien (pas de repos à distance)',q(g,'#shp .vil-hub').disabled&&tap(g,'auberge')&&tap(g,'atelier')&&tap(g,'place')&&g.ev('!zopen()&&tab===\'vil\'')&&snap(g)===s0);
- g.ev("villageTap('hub');villageTap('auberge')");
- check('… même par le code : villageTap ne déclenche rien hors du village',g.ev('!zopen()')&&snap(g)===s0);
+{const g=mk();away(g);const s0=snap(g);
+ check('loin de Cendrebourg : l’onglet Village est masqué et aucun panneau du plan ne s’ouvre',q(g,'nav [data-t="vil"]').hidden&&g.ev("tab===null&&!q('shp').querySelector('svg.vil')"));
+ g.ev("villageEnter();villageTap('hub');villageTap('auberge');villageTap('atelier');villageTap('place')");
+ check('loin de Cendrebourg : ouvrir le plan ou toucher un lieu ne déclenche rien et ne change rien',g.ev("!zopen()&&tab===null")&&snap(g)===s0);
  errs.push(...g.errs)}
 {const g=mk();enter(g);fakeTrav(g);g.ev('panel()');const s0=snap(g);
  check('en marche : le plan se grise (hors service) avec le message « arrête ta marche » ; aucun lieu ne s\'ouvre',!!q(g,'#shp svg.vil.off')&&/arrête ta marche/i.test(q(g,'#shp .vil-note').textContent)&&q(g,'#shp .vil-hub').disabled&&tap(g,'auberge')&&tap(g,'place')&&g.ev('!zopen()')&&snap(g)===s0);
@@ -165,7 +173,7 @@ const errs=[];
 
 /* ---------- 7. sauvegarde et textes ---------- */
 {const g=mk();g.ev('saveGame(1)');const before=strip(sv(g)),k0=keys(g);
- enter(g);tap(g,'guerisseuse');g.ev("villageTap('d1')");click(g,q(g,'#shp [data-a="cl"]'));g.ev('saveGame(1)');
+ enter(g);tap(g,'pretesse');g.ev("villageTap('d1')");click(g,q(g,'#shp [data-a="cl"]'));g.ev('saveGame(1)');
  check('parcourir le plan sans rien déclencher ne change pas la sauvegarde (mêmes champs, mêmes clés de mémoire locale)',JSON.stringify(strip(sv(g)))===JSON.stringify(before)&&JSON.stringify(keys(g))===JSON.stringify(k0));
  const raw=g.w.localStorage.getItem('morvane_save_v2');
  check('aucune trace du plan dans la sauvegarde (ni champ, ni clé, ni état d\'interface)',!Object.keys(sv(g)).some(k=>/vil|ville/i.test(k))&&!/villageRet|villageSvg|rn-ui|"tab"/.test(raw)&&k0.every(k=>!/vil/i.test(k)));

@@ -6,7 +6,7 @@ const WXC=()=>{const n=Date.now();if(n-wct>250){wc=wxCells();wct=n}return wc};
 /* wxAt(x,y) : météo de l'instant (cache de 250 ms) ; wxAt(x,y,T) : météo à l'heure de jeu T, sans cache (étape C : une expédition rattrapée après une absence doit voir la météo de chaque case à SON heure). */
 function wxAt(x,y,T){const b=bio(x,y);let best=null;for(const c of(T==null?WXC():wxCells(T))){if(c.it<.3||!WX[c.t].b.includes(b))continue;const d=Math.hypot(x+.5-c.x,y+.5-c.y);if(d<c.r&&(!best||d<best.d))best={t:c.t,d,c}}return best}
 function wxHud(){const w=P&&wxAt(px,py);$('lcw').textContent=w?WX[w.t].e+' '+WX[w.t].n:'☀️ Temps calme'}
-function wxDraw(ts,k){for(const c of WXC()){if(c.it<.05)continue;const X=(c.x-camx)*k,Y=(c.y-camy)*k,R=c.r*k;if(X<-R||Y<-R||X>sz+R||Y>sz+R)continue;
+function wxDraw(ts,k){for(const c of WXC()){if(c.it<.05)continue;const X=(c.x-camx)*k,Y=(c.y-camy)*k,R=c.r*k;if(X<-R||Y<-R||X>sz+R||Y>mapH+R)continue;
 const T=c.t,tn={neige:[215,228,255,.1],vent:[170,170,155,.07],orage:[22,28,48,.3]}[T],g=cx.createRadialGradient(X,Y,R*.2,X,Y,R);g.addColorStop(0,`rgba(${tn[0]},${tn[1]},${tn[2]},${tn[3]*c.it})`);g.addColorStop(1,`rgba(${tn[0]},${tn[1]},${tn[2]},0)`);cx.fillStyle=g;cx.fillRect(X-R,Y-R,R*2,R*2);
 const n=Math.round(14*c.r*c.it);for(let i=0;i<n;i++){const u=rnd(i*1.7,c.sd*13),v=rnd(i*2.9,c.sd*7);let wx,wy;
 if(T=='neige'){wx=c.x-c.r+2*c.r*u+Math.sin(ts/700+i)*.2;wy=c.y-c.r+2*c.r*((v+ts*.0002*(.6+u))%1)}

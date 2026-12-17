@@ -70,6 +70,9 @@ html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) .q b{font:400 17px/1.25 var
 html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) .q p{font-size:14.5px}
 html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) .crt,html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) .cr{background:rgba(255,246,222,.3);border-color:var(--rn-trait)}
 html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) .bar{background:rgba(74,46,16,.25);border-color:var(--rn-trait)}
+html.rn-ui.pg #sh .cr-talk,html.rn-ui.pg #sh .met-info{border-color:var(--rn-trait);background:rgba(255,246,222,.38);color:var(--rn-txt)}
+html.rn-ui.pg #sh .cr-talk b,html.rn-ui.pg #sh .met-info h3{color:var(--rn-encre)}
+html.rn-ui.pg #sh .cr-locked summary{border-color:var(--rn-trait);background:rgba(255,246,222,.5);color:var(--rn-encre)}
 html.rn-ui.pg #sh[data-t=map] #wm{border:1px solid var(--rn-bord);box-shadow:0 0 0 3px rgba(255,246,222,.3)}
 html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) button:not(.x){background:linear-gradient(#e6d8b3,#cdbb90);border:1px solid var(--rn-bord);color:var(--rn-encre);font-family:var(--rn-sc);letter-spacing:.03em}
 
@@ -99,13 +102,47 @@ html.rn-ui.pg #sh:not([data-t=inv]):not([data-t=st]) button:not(.x){background:l
  html.rn-ui.pg #sh[data-t=fight] #cb{inset:46px 8px 6px;padding:0}
 }
 
+/* Hors de Cendrebourg et hors combat, l'onglet Village/Combat est absent : les autres remontent d'un cran. */
+html.rn-ui.pg.nav-no-village nav button[data-t=sp]{top:calc(var(--g-tt) + 160px)}
+html.rn-ui.pg.nav-no-village nav button[data-t=st]{top:calc(var(--g-tt) + 240px)}
+html.rn-ui.pg.nav-no-village nav button[data-t=inv]{top:calc(var(--g-tt) + 320px)}
+html.rn-ui.pg.nav-no-village nav button[data-t=qu]{top:calc(var(--g-tt) + 400px)}
+@media (orientation:landscape) and (max-height:520px){
+ html.rn-ui.pg.nav-no-village nav button[data-t=sp]{top:calc(var(--g-tt) + 152px)}
+ html.rn-ui.pg.nav-no-village nav button[data-t=st]{top:var(--g-tt)}
+ html.rn-ui.pg.nav-no-village nav button[data-t=inv]{top:calc(var(--g-tt) + 76px)}
+ html.rn-ui.pg.nav-no-village nav button[data-t=qu]{top:calc(var(--g-tt) + 152px)}
+}
+
 /* ---- Chapitre Atlas : même coque que les cinq autres chapitres (couverture, reliure, page #sh vide, cadre, six onglets) ; seul le CONTENU change :
    les blocs de l'exploration (HUD, carte, journal de bord, actions) se posent au-dessus de la page, dans sa boîte. Aucun second système de navigation. ---- */
-html.rn-ui.pg.at body{max-width:none;margin:0;padding:calc(var(--g-t) - env(safe-area-inset-top,0px) + 24px) calc(var(--g-r) + 20px) calc(var(--g-b) - env(safe-area-inset-bottom,0px) + 22px) calc(var(--g-l) + 20px)}
+html.rn-ui.pg.at body{max-width:none;margin:0;gap:6px;padding:calc(var(--g-t) - env(safe-area-inset-top,0px) + 24px) calc(var(--g-r) + 14px) calc(var(--g-b) - env(safe-area-inset-bottom,0px) + 22px) calc(var(--g-l) + 14px)}
 html.rn-ui.pg.at #hd,html.rn-ui.pg.at #mw,html.rn-ui.pg.at #inf,html.rn-ui.pg.at #ac{position:relative;z-index:6}
 html.rn-ui.pg.at nav{height:0;margin:0}   /* <nav> ne porte plus que les onglets (fixes) : aucune place réservée en bas */
 html.rn-ui.pg.at #sh{pointer-events:none}
+html.rn-ui.pg.at #mw{display:flex;flex-direction:column;gap:8px;min-height:0}
+html.rn-ui.pg.at #mw>#loc{position:relative;inset:auto;z-index:6;display:grid;flex:0 0 68px;grid-template-columns:minmax(0,1fr) max-content;grid-template-rows:1fr 1fr;align-items:center;gap:0 10px;width:100%;min-height:68px;padding:8px 12px;border-color:rgba(90,66,40,.65);border-radius:8px;background:rgba(10,8,12,.72)}
+html.rn-ui.pg.at #mw>#loc b{grid-column:1/-1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.rn-ui.pg.at #mw>#loc #lcp{grid-column:1;grid-row:2}
+html.rn-ui.pg.at #mw>#loc #lcw{grid-column:2;grid-row:2}
+html.rn-ui.pg.at #mw>#loc span{white-space:nowrap;font-size:10px}
+html.rn-ui.pg.at #mw>#loc span+span{margin-left:0}
+html.rn-ui.pg.at #mw>#mp{position:relative;inset:auto;left:auto;top:auto;transform:none;flex:1 1 0;align-self:stretch;width:100%;height:auto;min-height:200px}
+html.rn-ui.pg.at #inf{min-height:0;padding:4px 8px;border-color:rgba(90,66,40,.2);background:rgba(255,246,222,.16)}
+html.rn-ui.pg.at #inf #obj{min-height:44px;margin:0 0 2px;padding:3px 24px 3px 8px;border-color:rgba(90,66,40,.28);background:rgba(255,246,222,.16);box-shadow:none}
+html.rn-ui.pg.at #inf #obj b{font-size:10.5px}
+html.rn-ui.pg.at #inf #obj span{font-size:11.5px}
+html.rn-ui.pg.at #inf #obj small{font-size:10px;line-height:1.1}
+html.rn-ui.pg.at #inf #obj::after{font-size:18px;opacity:.65}
+html.rn-ui.pg.at #inf #lg{min-height:0;font-size:12px;line-height:1.2;color:var(--rn-mute)}
 @media (orientation:landscape) and (max-height:520px){
  html.rn-ui.pg.at body{padding:calc(var(--g-t) - env(safe-area-inset-top,0px) + 22px) calc(var(--g-sr) + 6px) calc(var(--g-b) - env(safe-area-inset-bottom,0px) + 14px) calc(var(--g-sl) + 44px)}
  html.rn-ui.pg.at #hd,html.rn-ui.pg.at #inf,html.rn-ui.pg.at #ac{margin:0 58px 0 24px}   /* colonne de droite = page de droite (cadre de 16 px) ; 34 px de plus du côté des onglets */
 }
+
+/* Les fenêtres de dialogue suivent le parchemin du grimoire, pas le fond sombre de l'ancien thème. */
+html.rn-ui #znc:not(.intro-dialog){color:#2c1f13;background:linear-gradient(rgba(255,248,225,.84),rgba(226,210,174,.9)),var(--rn-papier);background-color:#dfcfaa;border-color:#705532;box-shadow:inset 0 0 0 1px rgba(255,248,225,.55),0 2px 8px rgba(16,10,4,.28)}
+html.rn-ui #znc:not(.intro-dialog) h2,html.rn-ui #znc:not(.intro-dialog) #znv,html.rn-ui #znc:not(.intro-dialog) #znd{color:#2c1f13}
+html.rn-ui #znc:not(.intro-dialog) #znd .hl{color:#2c1f13}
+html.rn-ui #znc:not(.intro-dialog) #znd .bad{color:#702e20}
+html.rn-ui #znc:not(.intro-dialog) #zno button{color:#2c1f13;border-color:#705532;background:linear-gradient(rgba(255,248,225,.88),rgba(214,195,151,.9)),var(--rn-papier);box-shadow:inset 0 0 0 1px rgba(255,248,225,.5),0 1px 3px rgba(16,10,4,.25)}

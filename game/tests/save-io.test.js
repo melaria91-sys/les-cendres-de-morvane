@@ -127,7 +127,7 @@ await TA(async()=>{const a=hero(10,'g');up(a,5);const b=hero(11,'a');up(b,2);con
  const bk=sto(a,KB);
  check('…la partie remplacée (Guerrier niveau 5) est à l’abri, copie relue',bk&&bk.P.cls==='g'&&bk.P.lv===5);
  const s=reopen(a,12);
- check('…et l’écran de départ la propose en « Partie précédente »',/niveau 5/.test(el(s,'svx').textContent));
+ check('…la partie précédente n’est plus proposée par un bouton sur l’écran de choix de classe',!/Partie précédente/.test(el(s,'svx').textContent));
  s.ev('csRestore(KEYB)');
  check('…qui, reprise, redonne le Guerrier niveau 5 (retour en arrière possible)',s.ev('P.cls')==='g'&&s.ev('P.lv')===5);
  check('aucune erreur JS',a.errs.length===0&&b.errs.length===0&&s.errs.length===0,a.errs[0]||s.errs[0])});
@@ -167,16 +167,16 @@ await TA(async()=>{const g=hero(30,'g');up(g,2);const sid=g.ev('SID');
  check('nouvelle partie : un identifiant est créé et écrit dans la sauvegarde (champ ajouté, aucun champ retiré)',/^[a-z0-9]{8,32}$/.test(sid)&&sto(g).sid===sid&&['P','eq','inv','px','py','t','seen','srch','vis','gath','done','stk','pdone','pknow','expl','camped','QS','QM','QV','DS'].every(k=>k in sto(g)));
  let h=g;for(let i=0;i<3;i++){h.ev('saveGame(1)');h=reopen(h,40+i);cont(h)}
  check('trois fermer / rouvrir : même identifiant',h.ev('SID')===sid);
- const n=reopen(h,50);n.ev('var __n=Date.now();Date.now=()=>__n');const b=dom(n).querySelector('.cls[data-c=a]');b.click();n.ev('__n+=1000');b.click();
+ const n=reopen(h,50);n.ev('var __n=Date.now();Date.now=()=>__n');const b=dom(n).querySelector('.cls[data-c=a]');b.click();el(n,'classConfirmBtn').click();n.ev('__n+=1000');el(n,'classConfirmBtn').click();
  check('« nouvelle partie » par-dessus : nouvel identifiant, l’ancienne partie (avec le sien) est à l’abri',n.ev('SID')!==sid&&/^[a-z0-9]{8,32}$/.test(n.ev('SID'))&&sto(n,KB).sid===sid);
  const dmg=JSON.parse(raw(g));dmg.sid=12345;const x=G(1,JSON.stringify(dmg));cont(x);
  check('identifiant invalide dans une sauvegarde : remplacé par un nouveau, partie chargée normalement',/^[a-z0-9]{8,32}$/.test(x.ev('SID'))&&x.ev('P.lv')===2&&x.errs.length===0)});
 
 console.log('\n[6] Fenêtre 💾 : exporter, importer avec double confirmation, copier, fichier');
 await TA(async()=>{const h=G(1);
- check('écran de départ : un bouton fixe « Exporter / importer » est toujours présent (hors #svx : aucune action de récupération ajoutée)',!!el(h,'svio')&&el(h,'svx').children.length===0);
+ check('« Exporter / importer » est dans les Options de l’accueil, pas dans le choix de classe (hors #svx : aucune action ajoutée)',!!el(h,'svio')&&el(h,'svio').closest('#homeOptionsPanel')&&!el(h,'svio').closest('#cs')&&el(h,'svx').children.length===0);
  el(h,'svio').click();
- check('…il ouvre la fenêtre, qui marche sans partie lancée : rien à exporter, zone d’import présente',el(h,'sio').hidden===false&&/Aucune partie à exporter/.test(el(h,'sioc').textContent)&&!!el(h,'sioi')&&!el(h,'sioe'));
+ check('…depuis Options, il ouvre la fenêtre qui marche sans partie lancée : rien à exporter, zone d’import présente',el(h,'sio').hidden===false&&/Aucune partie à exporter/.test(el(h,'sioc').textContent)&&!!el(h,'sioi')&&!el(h,'sioe'));
  sb(h,'x').click();check('…et se ferme',el(h,'sio').hidden===true)});
 await TA(async()=>{const g=hero(60,'g');up(g,4);g.ev("tab='st';panel()");
  const btn=dom(g).querySelector('#sh [data-a="svio"]');
@@ -295,7 +295,7 @@ await TA(async()=>{const cl=mkCloud(),A=await enabled(cl,83);const old=raw(A);
  check('préparation : la copie en ligne est plus avancée que l’ancienne copie locale de la même partie',JSON.parse(latest).rev>JSON.parse(old).rev+1);
  const mkE=seed=>G(seed,undefined,{ls:{[K]:old,[KCL]:'1'},...withCl(cl)});
  const E=mkE(84);await flush(E);
- check('copie locale ancienne + copie en ligne plus récente de la MÊME partie : proposée au démarrage (« Copie en ligne plus récente »), sans rien charger',!!cardOf(E,/Copie en ligne plus récente/)&&el(E,'ld').style.display==='block'&&E.ev('typeof P')==='undefined');
+ check('copie locale ancienne + copie en ligne plus récente de la MÊME partie : proposée au démarrage (« Copie en ligne plus récente »), sans rien charger',!!cardOf(E,/Copie en ligne plus récente/)&&el(E,'ld').style.display==='flex'&&E.ev('typeof P')==='undefined');
  cont(E);E.ev('P.xp+=1;hud()');E.advance(31000);await flush(E);
  check('le joueur continue la partie locale ancienne : envoi SUSPENDU (« en pause »), la copie en ligne plus avancée n’est PAS écrasée',E.ev('CLD.st')==='pause'&&cl.get(CUR).raw===latest&&cl.S.sets===sets0);
  E.ev('P.xp+=1;hud()');E.advance(120000);await flush(E);
