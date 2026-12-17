@@ -1,7 +1,9 @@
-/* Carte de Cendrebourg (chantier C, V1) : onglet « Village » et page du plan. Tout est sous html.rn-ui : l'ancien rendu n'est pas touché.
-   Le dessin lui-même est du SVG fabriqué par src/ui/village.js ; ici : l'onglet, la page, les étiquettes tactiles et le bouton d'Atlas. */
+/* Carte de Cendrebourg (chantier C, V1 puis V2) : onglet « Village » et page du plan. Tout est sous html.rn-ui : l'ancien rendu n'est pas touché.
+   Le dessin est un <canvas> (src/world/atlas-village.js, outils de l'Atlas) ; le calque SVG transparent de src/ui/village.js se superpose exactement et porte les zones tactiles, les étiquettes et les textes.
+   Ici : l'onglet, la page, le calque tactile et le bouton d'Atlas. */
 
-/* onglet Village : MÊME emplacement que l'onglet Combat (ils ne sont jamais visibles ensemble : voir grShell dans grimoire.js) */
+/* onglet Village : MÊME emplacement que l'onglet Combat (ils ne sont jamais visibles ensemble : voir grShell dans grimoire.js).
+   Position fixe (comme tous les onglets du grimoire) : quand l'onglet est caché (hors de Cendrebourg, ou en combat), son emplacement reste vide et les autres onglets ne bougent pas. */
 html.rn-ui nav button[data-t=vil]::after{content:'Village'}
 html.rn-ui nav button[data-t=vil]{order:2}
 html.rn-ui.pg nav button[data-t=vil]{top:calc(var(--g-tt) + 160px)}
@@ -13,9 +15,14 @@ html.rn-ui.pg nav button[data-t=vil]{top:calc(var(--g-tt) + 160px)}
 html.rn-ui #ac #re.vil{font-size:12.5px;line-height:1.15;white-space:normal;padding-left:4px;padding-right:4px}
 
 /* page du plan */
-html.rn-ui.pg #sh[data-t=vil] .vil{display:block;width:100%;height:auto;max-width:560px;margin:4px auto 0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html.rn-ui.pg #sh[data-t=vil] .vil-wrap{position:relative;width:100%;max-width:560px;margin:4px auto 0}
+html.rn-ui.pg #sh[data-t=vil] .vil-wrap::before{content:'';display:block;padding-top:116.6667%}   /* proportions du plan : 360 × 420 */
+html.rn-ui.pg #sh[data-t=vil] .vil-cv,html.rn-ui.pg #sh[data-t=vil] .vil{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+html.rn-ui.pg #sh[data-t=vil] .vil{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 html.rn-ui .vil text{font-family:var(--rn-sc)}
-html.rn-ui .vil .vil-title{font-family:var(--rn-sc)}
+html.rn-ui .vil .vil-title{font-family:var(--rn-sc);fill:var(--rn-encre)}
+html.rn-ui .vil .vil-n{font-family:var(--rn-sc);fill:var(--rn-encre);font-weight:700}
+html.rn-ui .vil .vil-cap{font-family:var(--rn-tx);font-style:italic;fill:rgba(60,40,24,.9);letter-spacing:.4px}
 html.rn-ui .vil .vb{cursor:pointer;outline:none}
 html.rn-ui .vil.off .vb{cursor:default}
 html.rn-ui .vil .vb-tag{fill:#f3e6c0;stroke:#b98f3a;stroke-width:1.2}
@@ -31,8 +38,7 @@ html.rn-ui.pg #sh[data-t=vil] .vil-note{margin:8px 6px 2px;min-height:2.6em;text
 html.rn-ui.pg #sh[data-t=vil] .vil-note.hit{animation:vilHit .7s ease-out}
 @keyframes vilHit{0%{color:var(--rn-rouge);transform:translateX(-3px)}25%{transform:translateX(3px)}55%{transform:translateX(-2px)}100%{color:var(--rn-mute);transform:none}}
 @media (prefers-reduced-motion:reduce){html.rn-ui.pg #sh[data-t=vil] .vil-note.hit{animation:none;color:var(--rn-rouge)}}
-html.rn-ui.pg #sh[data-t=vil] .vil-hub:disabled{opacity:.55}
-/* paysage : le plan reste entier à l'écran quand c'est possible (la page défile sinon) */
+/* paysage : le plan garde une taille lisible (étiquettes et zones tactiles ≥ 44 px) ; la page défile au doigt s'il dépasse l'écran */
 @media (orientation:landscape) and (max-height:520px){
- html.rn-ui.pg #sh[data-t=vil] .vil{max-height:calc(100vh - 108px)}
+ html.rn-ui.pg #sh[data-t=vil] .vil-wrap{max-width:460px}
 }
