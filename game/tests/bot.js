@@ -10,7 +10,7 @@ function botVal(s,u,from){ /* valeur attendue d'un sort sur u depuis la position
   const b=bonusOf(s),base=(s.d[0]+s.d[1])/2+b;let v=Math.max(1,base-(s.pen?0:(u.ar||0)));
   (s.e||[]).forEach(([st,val,tu,ch,vl])=>{ch=ch==null?1:ch;if(st=='psn'||st=='brn')v+=ch*Math.max(1,Math.round(val+(vl||0)*P.lv))*tu*.85;else if(st=='slow'||st=='root'||st=='stun')v+=ch*1.5});
   return Math.min(v,u.hp+(u.hp>0?2:0))}
-function botInR(s,from,u){const d=Math.abs(from.x-u.x)+Math.abs(from.y-u.y),k=s.k||'dmg';return k=='aoe'?d<=(s.r||1):k=='self'?false:d>=s.a&&d<=s.b}
+function botInR(s,from,u){const d=Math.abs(from.x-u.x)+Math.abs(from.y-u.y),k=s.k||'dmg';return k=='aoe'?d<=(s.r||1):k=='self'?false:d>=s.a&&d<=s.b&&(spellTarget(s)=='enemy'?lineClear(from.x,from.y,u.x,u.y):true)}
 function botPlan(from,pa,foes){ /* meilleur enchaînement glouton de sorts depuis from avec pa PA : renvoie dégâts attendus */
   let tot=0,left=pa;const used={};const hp=new Map(foes.map(e=>[e,e.hp]));
   for(let it=0;it<4;it++){let best=null,bv=0;
@@ -29,8 +29,8 @@ function botTurn(){ /* joue un tour complet du héros ; renvoie une liste d'acti
   const reach=bfs(pl,pl.pm);let best=null,bs=-1e9;
   for(const k of reach.keys()){const[x,y]=k.split(',').map(Number),cost=reach.get(k),t={x,y},dealt=botPlan(t,pl.pa,foes),recv=botRecv(t,foes);
     const sc=dealt-BOT_LAMBDA*recv-cost*.05;if(sc>bs){bs=sc;best=[x,y]}}
-  /* aucune attaque possible depuis la meilleure case : se rapprocher de l'ennemi le plus proche */
-  if(best&&botPlan({x:best[0],y:best[1]},pl.pa,foes)<=0){let bd=1e9,bt=null;for(const k of reach.keys()){const[x,y]=k.split(',').map(Number);const d=Math.min(...foes.map(e=>Math.abs(x-e.x)+Math.abs(y-e.y)));if(d<bd){bd=d;bt=[x,y]}}if(bt)best=bt}
+  /* aucune attaque possible depuis les cases atteignables : prendre le premier segment du chemin vers la case libre la plus proche avec ligne de tir. */
+  if(best&&botPlan({x:best[0],y:best[1]},pl.pa,foes)<=0){let bp=null;for(const k of bfs(pl,99).keys()){const[x,y]=k.split(',').map(Number);if(botPlan({x,y},pl.pa,foes)<=0)continue;const p=bpath(pl,x,y);if(p.length&&(!bp||p.length<bp.length))bp=p}if(bp)best=bp[Math.min(pl.pm,bp.length)-1];else{let bd=1e9,bt=null;for(const k of reach.keys()){const[x,y]=k.split(',').map(Number),d=Math.min(...foes.map(e=>Math.abs(x-e.x)+Math.abs(y-e.y)));if(d<bd||(d===bd&&k!==pl.x+','+pl.y)){bd=d;bt=[x,y]}}if(bt)best=bt}}
   if(best&&(best[0]!=pl.x||best[1]!=pl.y))botMoveTo(best[0],best[1]);
   return 1}
 function botCast(){ /* lance le meilleur sort disponible ; renvoie true si un sort a été lancé */

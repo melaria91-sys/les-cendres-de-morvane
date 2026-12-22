@@ -146,3 +146,15 @@ html.rn-ui #znc:not(.intro-dialog) h2,html.rn-ui #znc:not(.intro-dialog) #znv,ht
 html.rn-ui #znc:not(.intro-dialog) #znd .hl{color:#2c1f13}
 html.rn-ui #znc:not(.intro-dialog) #znd .bad{color:#702e20}
 html.rn-ui #znc:not(.intro-dialog) #zno button{color:#2c1f13;border-color:#705532;background:linear-gradient(rgba(255,248,225,.88),rgba(214,195,151,.9)),var(--rn-papier);box-shadow:inset 0 0 0 1px rgba(255,248,225,.5),0 1px 3px rgba(16,10,4,.25)}
+
+/* Combat sur téléphone : donner plus de hauteur au journal et remonter ensemble la grille et les commandes. */
+@media (orientation:portrait) and (max-width:520px){
+ html.rn-ui.pg #sh[data-t=fight] #cb #cpn{gap:5px;padding:5px 8px 7px}
+ html.rn-ui.pg #sh[data-t=fight] #cb #spl .sc{flex-basis:58px;height:58px;padding:3px 2px}
+ html.rn-ui.pg #sh[data-t=fight] #cb #spl .sc i{font-size:18px}
+ html.rn-ui.pg #sh[data-t=fight] #cb #spl .sc b{font-size:10px}
+ html.rn-ui.pg #sh[data-t=fight] #cb #spl .sc span{font-size:9px;line-height:1}
+ html.rn-ui.pg #sh[data-t=fight] #cb #turnbar{display:flex;flex:none}
+ html.rn-ui.pg #sh[data-t=fight] #cb .turn-end{width:100%;height:38px;min-height:38px;padding:3px 10px;font:700 13px Cinzel,Georgia,serif}
+ html.rn-ui.pg #sh[data-t=fight] #cb #cl{flex:0 0 142px;height:142px;padding:5px 8px 48px;font-size:12px;line-height:1.3}
+}

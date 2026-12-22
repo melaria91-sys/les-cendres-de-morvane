@@ -121,5 +121,25 @@ console.log('\n[10] Mode test ⚡');
 T(()=>{const g=start(12);g.ev('instant=true');const t0=g.ev('t'),exp=g.ev('costOf(pathTo(px+3,py))*TRAVEL_S');g.ev('askTravel(px+3,py)');
  check('⚡ : arrivée immédiate, aucune fenêtre, même coût en temps de jeu que la marche',g.ev('trav')===null&&g.ev('zopen()')===false&&Math.abs(g.ev('t')-t0-exp)<1e-6,'Δt='+(g.ev('t')-t0)+' attendu '+exp)})
 
+console.log('\n[11] Feu de camp : récupération plafonnée et une fois par emplacement');
+T(()=>{const g=start(13),pos=J(g,"(function(){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(map[y][x]!='v'&&pass(x,y))return[x,y];return null})()");
+ check('jeu d’essai : une case de camp valide hors du village existe',!!pos,JSON.stringify(pos));
+ if(pos){
+  g.ev(`px=${pos[0]};py=${pos[1]};P.hp=Math.floor(P.hpm*.2);camped.clear();camp();Math.random=()=>.75`);
+  check('le feu annonce le plafond de PV et la récupération unique, sans réduction des PV',/une seule récupération/i.test(el(g,'znd').textContent)&&/50 %/.test(el(g,'znd').textContent)&&/ne réduit jamais/.test(el(g,'znd').textContent));
+  const cap=g.ev('Math.floor(P.hpm/2)');
+  el(g,'zno').querySelector('button').click();
+  check('dormir au camp soigne jusqu’à 50 % au plus, sans dépasser le plafond',g.ev('P.hp===Math.floor(P.hpm/2)&&camped.has(px+\",\"+py)'),g.ev('P.hp+\" / \"+P.hpm'));
+  g.ev('camped.clear();P.hp=Math.floor(P.hpm/2)+4;camp()');
+  el(g,'zno').querySelector('button').click();
+  check('dormir ne réduit jamais des PV déjà supérieurs à 50 %',g.ev('P.hp===Math.floor(P.hpm/2)+4'),g.ev('P.hp+\" / \"+P.hpm'));
+  g.ev(`P.hp=${cap}-10;camped.clear();camp()`);
+  [...el(g,'zno').querySelectorAll('button')].find(b=>/Veillée/.test(b.textContent)).click();
+  check('la veillée applique le même plafond à son soin, sans dépasser 50 %',g.ev('P.hp===Math.floor(P.hpm/2)&&camped.has(px+\",\"+py)'),g.ev('P.hp+\" / \"+P.hpm'));
+  g.ev('camp()');
+  check('une seconde récupération sur le même emplacement est bloquée',/braises de ton feu sont froides/.test(el(g,'znd').textContent)&&![...el(g,'zno').querySelectorAll('button')].some(b=>/Dormir|Veillée/.test(b.textContent)));
+ }
+})
+
 check('aucune erreur JS dans l’ensemble des scénarios',games.every(g=>g.errs.length===0),String(games.map(g=>g.errs[0]).filter(Boolean)[0]));
 console.log(`\n${ko?'✘':'✔'} ${ok} réussi(s), ${ko} échec(s)`);if(ko){console.log('Échecs :\n - '+fails.join('\n - '));process.exit(1)}

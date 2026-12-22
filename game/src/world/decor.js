@@ -70,12 +70,15 @@ function cairnMark(X,Y,k,x,y){const px=X+k*(cellR(x,y,83)>.5?.2:.8),py=Y+k*(.55+
 function scarecrow(X,Y,k,x,y){const px=X+k*(.3+.4*cellR(x,y,71)),py=Y+k*.82,t=(cellR(x,y,72)-.5)*3;shd(px,py+1,k*.1);dline(px,py,px+t,py-k*.5,'#3b2b1a',2);dline(px-k*.17,py-k*.34,px+k*.17,py-k*.3,'#3b2b1a',1.8);dline(px-k*.17,py-k*.31,px-k*.2,py-k*.2,'#6a5a3a',1);dline(px+k*.17,py-k*.3,px+k*.2,py-k*.2,'#6a5a3a',1);ell(px+t,py-k*.53,k*.05,k*.05,'#8a7a55');poly([[px+t-k*.09,py-k*.5],[px+t,py-k*.63],[px+t+k*.09,py-k*.5]],'#241a10')}
 function drawCrow(px,py,k){ell(px,py,k*.05,k*.065,'#0d0b10');ell(px,py-k*.05,k*.035,k*.035,'#0d0b10');tri(px-k*.012,py-k*.04,px+k*.012,py-k*.04,px,py-k*.01,'#2a2a2a')}
 /* Clocher fissuré de Cendrebourg : repère visible de loin, la cloche est le fil du récit (case LOOK.tower) */
-function tower(X,Y,k){const a=X+k*.1,w=k*.3,b=Y+k*.66,h=k*.5;shd(a+w/2+k*.05,b+1,w*.75);
-cx.fillStyle='#8b877e';cx.fillRect(a,b-h,w,h);cx.fillStyle='rgba(0,0,0,.24)';cx.fillRect(a+w*.55,b-h,w*.45,h);
-cx.fillStyle='#9a968b';cx.fillRect(a-k*.02,b-h-k*.1,w+k*.04,k*.11);cx.fillStyle='#17110c';cx.fillRect(a+w*.28,b-h-k*.085,w*.44,k*.08);ell(a+w/2,b-h-k*.04,k*.04,k*.05,'#b0793a');
-poly([[a-k*.04,b-h-k*.1],[a+w/2,b-h-k*.52],[a+w+k*.04,b-h-k*.1]],'#3d4452');poly([[a+w/2,b-h-k*.52],[a+w+k*.04,b-h-k*.1],[a+w/2,b-h-k*.1]],'rgba(0,0,0,.28)');poly([[a+w/2,b-h-k*.52],[a+w*.2,b-h-k*.27],[a+w*.8,b-h-k*.27]],'rgba(205,200,195,.5)');
-cx.fillStyle='#17110c';cx.fillRect(a+w*.4,b-k*.2,w*.2,k*.2);
-cx.strokeStyle='rgba(20,15,10,.75)';cx.lineWidth=1.3;cx.beginPath();cx.moveTo(a+w*.62,b-h+k*.02);cx.lineTo(a+w*.5,b-h*.7);cx.lineTo(a+w*.64,b-h*.5);cx.lineTo(a+w*.48,b-h*.25);cx.stroke()}
+function tower(X,Y,k){const c=X+k*.5,base=Y+k*.78,w=k*.58,l=c-w/2,top=Y-k*.38;shd(c,base+1,w*.9);
+poly([[l,base],[l+k*.06,top+k*.28],[l+k*.18,top+k*.2],[l+k*.22,top+k*.12],[l+w*.8,top+k*.12],[l+w*.84,top+k*.2],[l+w-k*.06,top+k*.28],[l+w,base]],'#777d7e');
+poly([[c,top+k*.12],[l+w*.8,top+k*.12],[l+w-k*.06,top+k*.28],[l+w,base],[c,base]],'#535d63');
+for(let i=0;i<4;i++){const yy=top+k*(.31+i*.25);cx.strokeStyle=i%2?'#b3aa96':'rgba(39,34,31,.65)';cx.lineWidth=Math.max(1,k*.025);cx.beginPath();cx.moveTo(l+k*.08,yy);cx.lineTo(l+w-k*.08,yy);cx.stroke()}
+for(const yy of [top+k*.38,top+k*.63])for(const dx of [-.14,.14]){cx.fillStyle='#263440';cx.fillRect(c+k*dx-k*.035,yy,k*.07,k*.13);cx.fillStyle='rgba(116,220,218,.88)';cx.fillRect(c+k*dx-k*.012,yy+k*.025,k*.024,k*.07)}
+cx.fillStyle='#17110c';cx.fillRect(c-k*.09,base-k*.24,k*.18,k*.24);cx.strokeStyle='rgba(20,15,10,.85)';cx.lineWidth=Math.max(1.3,k*.03);cx.strokeRect(l,top+k*.12,w,base-(top+k*.12));
+poly([[l-k*.08,top+k*.14],[c,top-k*.27],[l+w+k*.08,top+k*.14]],'#3d4452');poly([[c,top-k*.27],[l+w+k*.08,top+k*.14],[c,top+k*.14]],'rgba(0,0,0,.3)');
+cx.fillStyle='#241a14';cx.beginPath();cx.moveTo(c-k*.055,top+k*.12);cx.lineTo(c,top-k*.52);cx.lineTo(c+k*.055,top+k*.12);cx.closePath();cx.fill();cx.strokeStyle='rgba(20,15,10,.85)';cx.lineWidth=Math.max(1,k*.025);cx.stroke();
+cx.fillStyle='#b0793a';cx.beginPath();cx.arc(c,top+k*.12,k*.055,0,7);cx.fill();cx.strokeStyle='rgba(20,15,10,.75)';cx.lineWidth=Math.max(1,k*.02);cx.beginPath();cx.moveTo(l+w*.78,top+k*.2);cx.lineTo(l+w*.68,top+k*.36);cx.lineTo(l+w*.75,top+k*.44);cx.lineTo(l+w*.66,top+k*.56);cx.stroke()}
 
 /* ───────── Décors des lieux d'intérêt (clé = type de POI, data/world.js) : on devine le lieu avant de l'avoir visité ───────── */
 const SITE={

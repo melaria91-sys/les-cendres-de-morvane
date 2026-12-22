@@ -9,7 +9,7 @@
    Clés : KEY = partie en cours · KEYC = copie de sécurité (état du début de session, renouvelée toutes les 10 min) · KEYB et KEYB2 = les deux dernières parties mises de côté
    par une « nouvelle partie » · KEYX = copie brute d'une sauvegarde illisible · KEYT = temporaire (échange de copies).
    Format : clé inchangée (v2). Champs facultatifs : ver (niveau de schéma), rev (n° d'écriture : repère une fenêtre plus ancienne), ts (date), trav (voyage en cours : il reprend en temps réel,
-   comme si la page était restée en arrière-plan), xped (expédition dans le brouillard en cours, étape C : reprise par exResume, world/expedition.js ; sa case en vol est dans trav avec ex / u / g), sid (identifiant de la partie : même sid = même partie, pour comparer des copies). Absents d'une ancienne sauvegarde = valeurs par défaut (normSave). Tout nouveau champ de P ou de l'état doit avoir sa valeur par défaut dans normSave.
+   comme si la page était restée en arrière-plan), xped (expédition dans le brouillard en cours, étape C : reprise par exResume, world/expedition.js ; sa case en vol est dans trav avec ex / u / g), xpend (destination choisie pendant la marche vers la lisière ; facultatif, pour reprendre cette approche), sid (identifiant de la partie : même sid = même partie, pour comparer des copies). Absents d'une ancienne sauvegarde = valeurs par défaut (normSave). Tout nouveau champ de P ou de l'état doit avoir sa valeur par défaut dans normSave.
    Étape I1 (ver 3 inchangé : champs facultatifs, une ancienne partie se charge telle quelle) : P.res = réserve de ressources {id : quantité} (resNorm : ressources connues, entiers ≥ 1) ; P.mt[id] = {xp, sp?, st?} (metNorm : spécialisation connue,
    état = nombres seulement). Les ressources d'une partie plus ancienne qui sont encore des lignes du sac ou du butin en attente passent dans la réserve au chargement (resSplit) ; la partie réécrite ensuite est au nouveau format.
    Autour de ce fichier : game/save-io.js (export / import en texte, remplacement sûr) · game/save-cloud.js (copie en ligne OPTIONNELLE) · ui/save-ui.js (fenêtre 💾). Tous passent par svPack (état → texte), svParse / normSave (texte → état) et sGet / sPut (stockage local) :
@@ -28,7 +28,7 @@ const sDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
 
 /* ---- Validation : coreOk = une partie reconnaissable (sinon rien à réparer) ; numBad = valeurs chiffrées abîmées (réparables par normSave, sur demande du joueur) ; okSave = les deux ---- */
 const coreOk=d=>!!d&&typeof d=='object'&&!!d.P&&typeof d.P=='object'&&typeof d.P.n=='string'&&Object.prototype.hasOwnProperty.call(CL,d.P.cls);
-const numBad=d=>{const b=['lv','xp','hp','hpm'].filter(k=>!Number.isFinite(d.P[k])).map(k=>'P.'+k);if(!(Number.isInteger(d.px)&&Number.isInteger(d.py)&&d.px>=0&&d.py>=0&&d.px<N&&d.py<N))b.push('position');return b};
+const numBad=d=>{const b=['lv','xp','hp','hpm'].filter(k=>!Number.isFinite(d.P[k])).map(k=>'P.'+k);if(Object.prototype.hasOwnProperty.call(d.P,'ecu')&&(!Number.isInteger(d.P.ecu)||d.P.ecu<0||d.P.ecu>ECU_MAX))b.push('P.ecu');if(!(Number.isInteger(d.px)&&Number.isInteger(d.py)&&d.px>=0&&d.py>=0&&d.px<N&&d.py<N))b.push('position');return b};
 const okSave=d=>coreOk(d)&&!numBad(d).length;
 /* Lecture d'une clé avec un verdict précis : none (absente = première ouverture) · ok · fix (valeurs abîmées, réparable) · bad (illisible) · future (écrite par une version plus récente) · err (le stockage ne répond pas). */
 /* Verdict sur un TEXTE de sauvegarde (même résultat que svRead, sans passer par le stockage : sert aussi à l'import et à la copie en ligne). */
@@ -66,7 +66,7 @@ return{...v,q,dest,tot:v.done+v.dur+(sum-c0)*TRAVEL_S*1000}}
 /* ---- Écriture ---- */
 function svPack(){const eq={};for(const k in P.eq)if(P.eq[k])eq[k]=P.eq[k].id;
 const o={ver:SAVE_VER,rev:SV.rev+1,ts:Date.now(),sid:SID||(SID=svNewId()),P:{...P,eq:undefined},eq,inv,px,py,t,seen:[...seen],srch:[...srch],vis,gath,done,stk,pdone:[...pdone],pknow:[...pknow],expl,camped:[...camped],QS,QM:[...QM],QV:[...QV],DS};
-const tv=travPack();if(tv)o.trav=tv;const xv=xpedPack();if(xv)o.xped=xv;return JSON.stringify(o)}
+const tv=travPack();if(tv)o.trav=tv;const xv=xpedPack();if(xv)o.xped=xv;const xp=xpendPack();if(xp)o.xpend=xp;return JSON.stringify(o)}
 /* Textes des écritures suspendues : [court (bandeau), long (fenêtre de détails)]. */
 const SVL={future:['Une version plus récente du jeu a enregistré cette partie : recharge la page.','Une version plus récente du jeu a enregistré cette partie. Pour ne rien écraser, cette page n\'enregistre plus. Recharge la page (ou vide le cache du navigateur) pour obtenir la dernière version.'],
 autre:['Une autre fenêtre a enregistré cette partie plus récemment : recharge la page.','Une autre fenêtre (ou un autre onglet) a enregistré cette partie plus récemment que celle-ci. Pour ne rien écraser, cette page n\'enregistre plus. Recharge la page pour retrouver la dernière sauvegarde.'],
@@ -94,6 +94,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='
 /* ---- Chargement ---- */
 function normSave(d){const c=CL[d.P.cls],num=(v,f)=>Number.isFinite(v)?v:f,obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{},arr=v=>Array.isArray(v)?v:[],p={...d.P};
 p.lv=Number.isFinite(p.lv)?Math.max(1,Math.floor(p.lv)):1;p.xp=Number.isFinite(p.xp)?Math.max(0,p.xp):0;p.pity=num(p.pity,0);p.bn=obj(p.bn);p.tips=obj(p.tips);p.mt=metNorm(p.mt);p.res=resNorm(p.res);p.stash=resSplit(arr(p.stash).filter(r=>Array.isArray(r)&&typeof r[0]=='string'&&Number.isFinite(r[2])&&r[2]>0).map(rowFix),p.res);p.eq={};
+p.spec=typeof p.spec=='string'&&HERO_SPECS[p.spec]&&HERO_SPECS[p.spec].cls==p.cls?p.spec:null;
+const oldLearned=p.learned&&typeof p.learned=='object'?p.learned:{};p.learned={};const s=heroSpecById(p.spec);if(s)for(const a of s.abilities)if(oldLearned[a.id]==1)p.learned[a.id]=1;
+p.ecu=ecuNorm(p.ecu);const oldShop=obj(p.shop);p.shop={};
+ECONOMIE.marchand.forEach(s=>{const q=oldShop[s.id];p.shop[s.id]=Number.isInteger(q)&&q>=0?Math.min(q,s.q):s.q});
+const oldContracts=obj(p.contracts);p.contracts={};
+ECONOMIE.commandes.forEach(c=>{const n=oldContracts[c.id];p.contracts[c.id]=Number.isInteger(n)&&n>=0?Math.min(1,n):0});
+const oldRewards=obj(p.ecuRewards);p.ecuRewards={};
+Object.keys(ECONOMIE.recompenses).forEach(id=>{if(oldRewards[id]===1)p.ecuRewards[id]=1});
+p.recoveryUsed=p.recoveryUsed===1?1:0;p.recoveryPending=p.recoveryUsed?0:(p.recoveryPending===1?1:0);
 const de=obj(d.eq);for(const k in de){const it=typeof de[k]=='string'?IT(de[k]):null;if(it&&!p.eq[it.slot])p.eq[it.slot]=it}
 /* Migration / fiabilité : les caractéristiques enregistrées (P.f, P.d, P.a, P.hpm, P.pmb, P.mpm) peuvent être périmées (anciennes données d'objets, ancienne formule). On ne les relit jamais : elles sont recalculées depuis la classe, le niveau et les objets réellement équipés. */
 p.mp=num(p.mp,c.mp);recalc(p);
@@ -101,16 +110,16 @@ p.mp=num(p.mp,c.mp);recalc(p);
 if(!p.tips.intro){p.tips.intro=1;if(d.xped||Object.keys(obj(d.QS)).length||arr(d.seen).length>21)p.tips.exp=1}
 if(!d.P.tips){if(Object.keys(obj(d.QS)).length)p.tips.start=1;if(Object.keys(p.eq).length||arr(d.inv).some(r=>Array.isArray(r)&&r[4]))p.tips.eq=1}
 const ok=pass(d.px,d.py);
-return{p,inv:resSplit(arr(d.inv).filter(r=>Array.isArray(r)&&typeof r[0]=='string'&&Number.isFinite(r[2])&&r[2]>0).map(rowFix),p.res),px:ok?d.px:START[0],py:ok?d.py:START[1],t:num(d.t,0),seen:new Set(arr(d.seen)),srch:new Set(arr(d.srch)),vis:obj(d.vis),gath:num(d.gath,0),done:obj(d.done),stk:num(d.stk,0),pdone:new Set(arr(d.pdone)),pknow:new Set(arr(d.pknow).filter(k=>typeof k=='string')),expl:obj(d.expl),camped:new Set(arr(d.camped)),QS:obj(d.QS),QM:new Set(arr(d.QM).length?d.QM:['aldric']),QV:new Set(arr(d.QV)),DS:obj(d.DS),trav:travNorm(d.trav),xped:xpedNorm(d.xped),sid:typeof d.sid=='string'&&/^[a-z0-9]{8,32}$/.test(d.sid)?d.sid:svNewId()}}
+return{p,inv:resSplit(arr(d.inv).filter(r=>Array.isArray(r)&&typeof r[0]=='string'&&Number.isFinite(r[2])&&r[2]>0).map(rowFix),p.res),px:ok?d.px:START[0],py:ok?d.py:START[1],t:num(d.t,0),seen:new Set(arr(d.seen)),srch:new Set(arr(d.srch)),vis:obj(d.vis),gath:num(d.gath,0),done:obj(d.done),stk:num(d.stk,0),pdone:new Set(arr(d.pdone)),pknow:new Set(arr(d.pknow).filter(k=>typeof k=='string')),expl:obj(d.expl),camped:new Set(arr(d.camped)),QS:obj(d.QS),QM:new Set(arr(d.QM).length?d.QM:['aldric']),QV:new Set(arr(d.QV)),DS:obj(d.DS),trav:travNorm(d.trav),xped:xpedNorm(d.xped),xpend:xpendNorm(d.xpend),sid:typeof d.sid=='string'&&/^[a-z0-9]{8,32}$/.test(d.sid)?d.sid:svNewId()}}
 function saveNote(s){$('ldn').textContent=s;$('ldn').className=/^⚠/.test(s)?'warn':'';$('ldn').style.display='block'}
 /* from = résultat de svRead (sinon la partie en cours) ; msg = message du journal. Ne change RIEN tant que la partie n'est pas entièrement lue. */
 function loadGame(from,msg){const s=from||svRead(KEY);
 if(s.st!='ok'&&s.st!='fix')return saveNote(s.st=='none'?'⚠️ Aucune sauvegarde à charger.':'⚠️ Cette sauvegarde ne peut pas être chargée ('+(s.why||s.st)+'). Rien n\'est effacé.');
 let S;try{S=normSave(s.d)}catch(e){return saveNote('⚠️ Cette sauvegarde est incomplète et n\'a pas pu être chargée ('+errTxt(e)+'). Rien n\'est effacé.')}
-P=S.p;inv=S.inv;px=S.px;py=S.py;vx=px;vy=py;t=S.t;seen=S.seen;srch=S.srch;vis=S.vis;gath=S.gath;done=S.done;stk=S.stk;pdone=S.pdone;pknow=S.pknow;expl=S.expl;camped=S.camped;QS=S.QS;QM=S.QM;QV=S.QV;DS=S.DS;SID=S.sid;lastB=map[py][px];trav=travFit(S.trav);rtRes=null;xped=xpedFit(S.xped);xpend=null;trvWx='';dscReset();
+P=S.p;inv=S.inv;px=S.px;py=S.py;vx=px;vy=py;t=S.t;seen=S.seen;srch=S.srch;vis=S.vis;gath=S.gath;done=S.done;stk=S.stk;pdone=S.pdone;pknow=S.pknow;expl=S.expl;camped=S.camped;QS=S.QS;QM=S.QM;QV=S.QV;DS=S.DS;SID=S.sid;lastB=map[py][px];trav=travFit(S.trav);rtRes=null;xped=xpedFit(S.xped);xpend=S.xpend;trvWx='';dscReset();
 SV.rev=Math.max(SV.rev,+s.d.rev||0);
 amb();$('cs').style.display='none';fit();$('tv').style.display=trav?'flex':'none';hud();draw();
-log((msg||'Partie chargée. Bon retour à Morvane.')+(xped?(xped.en?' Une rencontre te barre la route !':' Ton expédition continue.'):trav?' Tu reprends ta route.':''));if(trav&&instant)while(trav)arrive();if(xped)exResume(Math.max(0,Date.now()-(+s.d.ts||Date.now())));return 1}
+log((msg||'Partie chargée. Bon retour à Morvane.')+(xped?(xped.en?' Une rencontre te barre la route !':' Ton expédition continue.'):trav?' Tu reprends ta route.':xpend?' Tu reprends ton approche vers la lisière.':''));if(trav&&instant)while(trav)arrive();if(!trav&&!xped&&xpend)exPendingResume();if(xped)exResume(Math.max(0,Date.now()-(+s.d.ts||Date.now())));return 1}
 
 /* ---- Nouvelle partie, copies, écran de départ ---- */
 /* Nouvelle partie : l'ancienne est d'abord mise à l'abri (écritures relues). Si c'est impossible, la nouvelle partie n'est PAS lancée. Renvoie 1 si on peut continuer. */

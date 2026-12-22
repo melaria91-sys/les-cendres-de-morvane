@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="css/rendu-ui.css">
 <link rel="stylesheet" href="css/rendu-grimoire.css"><link rel="stylesheet" href="css/rendu-village.css"></head><body>
 <header id="hd"><div id="av"><span id="ai">🛡️</span><small id="lv">1</small></div>
-<div id="hs"><div id="hn"><b id="nm"></b><span id="ck"></span></div><div class="bar" id="hb"><i></i><span></span></div><div class="bar x" id="xb"><i></i><span></span></div></div>
+<div id="hs"><div id="hn"><b id="nm"></b><span id="ck"></span><b id="ecu">🪙 15 écus</b></div><div class="bar" id="hb"><i></i><span></span></div><div class="bar x" id="xb"><i></i><span></span></div></div>
 </header>
 <div id="mw"><main id="mp"><canvas id="cv"></canvas><div id="loc"><b id="lcn"></b><span id="lcp"></span><span id="lcw"></span></div><div id="dsc" hidden><button id="dsh" type="button" data-a="tg" aria-expanded="false" aria-controls="dsb"><i id="dsi"></i><span><b id="dst"></b><small id="dss"></small></span><u id="dsn" hidden></u><em aria-hidden="true">▾</em></button><div id="dsb" role="region" aria-label="Lieux à proximité" hidden></div></div><div id="tv"><div class="tb"><i id="tvb"></i></div><span id="tvt"></span><button class="ib" id="tvc" style="width:auto;padding:0 10px">Annuler</button></div><div id="hv" hidden></div></main></div>
 <section id="inf"><button id="svw" type="button" hidden></button><button id="obj" type="button" hidden></button><div id="lg">Touche une case de la carte pour voyager.</div></section>
@@ -15,7 +15,7 @@
 <div id="zn"><div id="znc"><h2 id="znt"></h2><div id="znv"></div><div id="znd"></div><div id="zno"></div></div></div>
 <div id="sh"><div id="shp"></div><div id="cb" style="display:none"><div id="ctop"><div id="crd"><b id="crn"></b><span id="cph"></span></div><span id="cz"></span><div id="ctr"></div></div>
 <div id="cvw"><canvas id="cc"></canvas><div id="cin"></div></div>
-<div id="cpn"><div id="chr"><div id="chav"><span id="chi"></span><small id="chl"></small></div><div id="chs"><div id="chb"><u></u><i></i><span></span></div><div id="cpp"></div></div></div><div id="act"></div><div id="cl"></div></div>
+<div id="cpn"><div id="chr"><div id="chav"><span id="chi"></span><small id="chl"></small></div><div id="chs"><div id="chb"><u></u><i></i><span></span></div><div id="cpp"></div></div></div><div id="act"></div><div id="turnbar"></div><div id="cl"><button id="clRecent" type="button" hidden aria-label="Revenir aux messages récents">Messages récents ↓</button></div></div>
 <div id="cres"><div id="crc"></div><button id="cont">Continuer</button></div></div></div>
 <div id="sio" hidden><div id="sioc"></div></div>
 <!-- PAGE D'ACCUEIL -->
@@ -97,6 +97,10 @@
         <span class="home-menu-icon" aria-hidden="true">🏹</span>
         <span class="class-choice-copy"><b>Archer</b><span>Arc et carquois : attaque à distance, précis et agile.</span></span>
       </button>
+      <button class="cls class-choice" data-c="m" type="button" aria-expanded="false">
+        <span class="home-menu-icon" aria-hidden="true">🔮</span>
+        <span class="class-choice-copy"><b>Mage</b><span>Magie des runes ou des cendres : contrôle et préparation du terrain.</span></span>
+      </button>
     </div>
     <section id="classDetails" hidden aria-live="polite" aria-labelledby="classDetailsTitle">
       <h2 id="classDetailsTitle"></h2>
@@ -121,7 +125,9 @@
 <script src="src/data/loot.js"></script>
 <script src="src/data/monsters.js"></script>
 <script src="src/data/spells.js"></script>
+<script src="src/data/specialisations.js"></script>
 <script src="src/data/equipment.js"></script>
+<script src="src/data/economie.js"></script>
 <script src="src/data/metiers.js"></script>
 <script src="src/data/recettes.js"></script>
 <script src="src/data/quests.js"></script>
@@ -135,7 +141,9 @@
 <script src="src/world/weather.js"></script>
 <script src="src/audio/audio.js"></script>
 <script src="src/game/player.js"></script>
+<script src="src/game/specialisations.js"></script>
 <script src="src/game/equipment.js"></script>
+<script src="src/game/economie.js"></script>
 <script src="src/game/metiers.js"></script>
 <script src="src/game/quests.js"></script>
 <script src="src/game/dungeon.js"></script>
@@ -146,6 +154,7 @@
 <script src="src/ui/metiers-ui.js"></script>
 <script src="src/ui/worldmap.js"></script>
 <script src="src/ui/village.js"></script>
+<script src="src/ui/specialisations.js"></script>
 <script src="src/world/decor.js"></script>
 <script src="src/world/terrain.js"></script>
 <script src="src/world/atlas.js"></script>

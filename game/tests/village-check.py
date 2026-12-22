@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Plan de Cendrebourg (chantier C, V1) dans un vrai navigateur (Chromium émulé iPhone, encoche simulée) : captures + contrôles d'ergonomie.
+"""Plan de Cendrebourg dans un navigateur Chromium émulé iPhone (encoche simulée) : captures + contrôles d'ergonomie.
 Usage : python3 tests/village-check.py [dossier de sortie des captures]     (nécessite : pip install playwright pillow && playwright install chromium)
 Vérifie sur iPhone 11 / SE en portrait et iPhone 14 en paysage : le bouton d'Atlas « Entrer dans le village » (texte entier, ≥ 44 px) ; l'onglet Village (≥ 44 px, dans l'écran,
 sans chevauchement, onglet Combat toujours caché hors combat) ; le plan (tient dans la largeur, aucun débordement horizontal, polices IM Fell) ; chaque lieu touchable ≥ 44 px ;
-de VRAIS touchers : Auberge, Atelier, Place du village, bouton « Toutes les actions du village », emplacement réservé (message, rien ne s'ouvre), maison décorative (rien ne se passe).
+de VRAIS touchers : Auberge, Atelier, Place (Aldric et ses conseils), panneau des commandes, emplacement réservé (message, rien ne s'ouvre), maison décorative (rien ne se passe).
 Limite : Chromium, pas WebKit : la validation sur iPhone Safari réel reste à faire (voir les instructions de test remises avec le chantier)."""
 import sys, io, socket, subprocess, time, pathlib
 from PIL import Image
@@ -63,22 +63,35 @@ try:
             jpg(pg.screenshot(), OUT / f'{vn}-2-village.jpg')
             # ---- chaque lieu touchable fait au moins 44 px une fois à l'échelle
             gs = pg.evaluate("[...document.querySelectorAll('#sh svg.vil .vb')].map(g=>{const r=g.querySelector('.vb-hit').getBoundingClientRect();return{b:g.getAttribute('data-b'),w:r.width,h:r.height}})")
-            check(f'{tag} Village : lieux touchables = place, auberge, atelier, guérisseuse (+ bouton général)', sorted(x['b'] for x in gs) == ['atelier', 'auberge', 'guerisseuse', 'place'], str(gs))
+            check(f'{tag} Village : lieux touchables incluent panneau, marchand, place, auberge et atelier', ['atelier', 'auberge', 'commandes', 'marchand', 'place', 'pretesse'] == sorted(x['b'] for x in gs), str(gs))
             check(f'{tag} Village : chaque lieu ≥ 44 × 44 px', all(x['w'] >= 44 and x['h'] >= 44 for x in gs), str([(x['b'], round(x['w']), round(x['h'])) for x in gs]))
-            hub = pg.evaluate(RECT, '.vil-hub'); check(f'{tag} Village : bouton « Toutes les actions du village » ≥ 44 px', hub and hub['h'] >= 44 and hub['w'] >= 44, str(hub))
+            check(f'{tag} Village : ancien bouton « Toutes les actions du village » supprimé', pg.locator('.vil-hub').count() == 0)
             # ---- vrais touchers sur les lieux
             def tap(sel):
                 c = pg.evaluate(CENTRE, sel); pg.touchscreen.tap(c['x'], c['y']); pg.wait_for_timeout(450)
             tap('.vb[data-b=auberge] .vb-hit')
-            check(f'{tag} toucher l\'Auberge → fenêtre « Auberge » (dormir)', pg.evaluate("zopen()&&/Auberge/.test($('znt').textContent)&&[...$('zno').querySelectorAll('button')].some(b=>/Dormir/.test(b.textContent))"))
+            check(f'{tag} toucher l\'Auberge → Maëlle présente, repos accessible seulement par son dialogue', pg.evaluate("zopen()&&/Auberge/.test($('znt').textContent)&&[...$('zno').querySelectorAll('button')].some(b=>/Parler à Maëlle/.test(b.textContent))&&![...$('zno').querySelectorAll('button')].some(b=>/Dormir/.test(b.textContent))"))
+            pg.evaluate("[...$('zno').querySelectorAll('button')].find(b=>/Parler à Maëlle/.test(b.textContent)).click()")
+            check(f'{tag} Maëlle → prix normal de 4 écus annoncé avant le repos', pg.evaluate("/Maëlle/.test($('znt').textContent)&&/Une nuit coûte 4 écus/.test($('znd').textContent)&&[...$('zno').querySelectorAll('button')].some(b=>/chambre.*4 écus/.test(b.textContent))"))
             jpg(pg.screenshot(), OUT / f'{vn}-3-auberge.jpg')
+            pg.evaluate("[...$('zno').querySelectorAll('button')].find(b=>/chambre.*4 écus/.test(b.textContent)).click()")
+            check(f'{tag} repos Maëlle → PV/PM restaurés, 4 écus débités, huit heures', pg.evaluate("P.ecu===11&&P.hp===P.hpm&&P.mp===P.mpm&&/Repos complet payé : 4 écus/.test($('znd').textContent)"))
             pg.evaluate("[...$('zno').querySelectorAll('button')].find(b=>/Retour au village/.test(b.textContent)).click()"); pg.wait_for_timeout(450)
             check(f'{tag} « Retour au village » ferme la fenêtre et laisse le plan', pg.evaluate("!zopen()&&tab==='vil'"))
             tap('.vb[data-b=place] .vb-hit')
-            check(f'{tag} toucher la Place du village → liste des villageois', pg.evaluate("zopen()&&/Villageois/.test($('znt').textContent)"))
+            check(f'{tag} Place → une seule interaction Aldric', pg.evaluate("zopen()&&/Place du village/.test($('znt').textContent)&&[...$('zno').querySelectorAll('button')].filter(b=>/Aldric|maire/i.test(b.textContent)).length===1&&[...$('zno').querySelectorAll('button')].some(b=>/Parler à Aldric/.test(b.textContent))&&!/Demander conseil/.test($('zno').textContent)"))
+            pg.evaluate("[...$('zno').querySelectorAll('button')].find(b=>/Parler à Aldric/.test(b.textContent)).click()")
+            check(f'{tag} Aldric → quêtes et orientations en texte, sans choix de services', pg.evaluate("/Aldric/.test($('znt').textContent)&&/Maëlle/.test($('znd').textContent)&&/auberge/i.test($('znd').textContent)&&/atelier/i.test($('znd').textContent)&&/Odo/.test($('znd').textContent)&&![...$('zno').querySelectorAll('button')].some(b=>/Maëlle|atelier|cultivateur|Tableau des commandes/i.test(b.textContent))"))
+            pg.evaluate("[...$('zno').querySelectorAll('button')].find(b=>/^Retour$/.test(b.textContent)).click()")
+            check(f'{tag} retour d’Aldric → carte V2', pg.evaluate("!zopen()&&tab==='vil'&&!!document.querySelector('#shp .vil-wrap')"))
             pg.evaluate("zclose()"); pg.wait_for_timeout(450)
-            tap('.vil-hub')
-            check(f'{tag} toucher « Toutes les actions du village » → fenêtre d\'origine du village', pg.evaluate("zopen()&&[...$('zno').querySelectorAll('button')].some(b=>/Parler aux villageois/.test(b.textContent))&&[...$('zno').querySelectorAll('button')].some(b=>/Poursuivre ta route/.test(b.textContent))"))
+            tap('.vb[data-b=commandes] .vb-hit')
+            check(f'{tag} toucher le panneau d\'affichage → tableau des commandes fonctionnel', pg.evaluate("zopen()&&/Tableau des commandes/.test($('znt').textContent)&&$('zno').querySelectorAll('button.contract-option').length===3"))
+            check(f'{tag} tableau : stocks et quantités utilisent du texte noir', pg.evaluate("getComputedStyle($('zno').querySelector('.contract-copy small')).color==='rgb(0, 0, 0)'"))
+            pg.evaluate("[...$('zno').querySelectorAll('button')].find(b=>/Retour au village/.test(b.textContent)).click()")
+            check(f'{tag} tableau : retour direct à la carte V2', pg.evaluate("!zopen()&&tab==='vil'&&!!document.querySelector('#shp .vil-wrap')"))
+            tap('.vb[data-b=commandes] .vb-hit')
+            check(f'{tag} tableau : les boutons de commande restent disponibles après retour', pg.evaluate("zopen()&&$('zno').querySelectorAll('button.contract-option').length===3"))
             pg.evaluate("zclose()"); pg.wait_for_timeout(450)
             before = pg.evaluate("[t,P.hp,inv.length,tab]")
             tap('.vb[data-b=guerisseuse] .vb-hit')
@@ -89,7 +102,7 @@ try:
             # ---- loin du village : le plan reste consultable, rien ne s'ouvre
             pg.evaluate("tab=null;panel();px=12;py=12;hud();tab='vil';panel()"); pg.wait_for_timeout(450)
             tap('.vb[data-b=auberge] .vb-hit')
-            check(f'{tag} loin de Cendrebourg : toucher l\'Auberge n\'ouvre rien, message d\'explication', pg.evaluate("!zopen()&&tab==='vil'&&/loin de Cendrebourg/.test(document.querySelector('.vil-note').textContent)&&document.querySelector('.vil-hub').disabled"))
+            check(f'{tag} loin de Cendrebourg : toucher l\'Auberge n\'ouvre rien, message d\'explication', pg.evaluate("!zopen()&&tab==='vil'&&/loin de Cendrebourg/.test(document.querySelector('.vil-note').textContent)"))
             jpg(pg.screenshot(), OUT / f'{vn}-5-loin.jpg')
             ctx.close()
         b.close()

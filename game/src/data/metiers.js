@@ -59,7 +59,7 @@ sp:[{id:'gardien',n:'Gardien des semences',e:'🌱',lv:15,t:"La terre est morte,
 {id:'veilleur',n:'Veilleur de la corruption',e:'🕯️',lv:15,t:"Tu veilles là où le blé noircit. Ce que la corruption laisse derrière elle, tu sais le cueillir.",w:"Terres contaminées, ressources maudites, récoltes dangereuses : la voie risquée, pour oser.",fx:{qc:.3,fd:[['graines_corrompues',.12]]}}]}};
 const MXD=[1,1,.7,.45,.25,.1];
 const MAT={
-peau_brute:{n:'Peau brute',e:'🟤',c:'brute',t:'Une dépouille grossière, encore tachée. À tanner avant tout usage.',src:{'Rat':[.7,1,1],'Gros rat':[.8,1,2]}},
+peau_brute:{n:'Peau brute',e:'🟤',c:'brute',t:'Une dépouille grossière, encore tachée. À tanner avant tout usage.',src:{'Rat':[.3,1,1],'Gros rat':[.35,1,2]}},
 peau_epaisse:{n:'Peau épaisse',e:'🟫',c:'brute',t:'Une peau massive, dure comme du bois. Elle demande une préparation soignée.',src:{'Sanglier':[.8,1,2],'Ours des neiges':[.8,1,2]}},
 cuir:{n:'Cuir',e:'🟠',c:'transformee',t:'Une peau tannée : souple, solide, prête à être taillée.'},
 cuir_epais:{n:'Cuir épais',e:'🟧',c:'transformee',t:'Un cuir lourd et serré, pour les pièces qui doivent encaisser.'},

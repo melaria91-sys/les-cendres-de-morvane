@@ -2,6 +2,13 @@
 /* XP pour passer du niveau lv au suivant. Niveaux 1-5 : table réglée sur les récompenses du chapitre 1 (docs/PROGRESSION.md) ; ensuite 50 × niveau, sans jamais redescendre sous la dernière valeur de la table. */
 const XPN=[0,100,200,300,400,450],xpNeed=lv=>lv<XPN.length?XPN[lv]:Math.max(XPN[XPN.length-1],lv*50);
 const fmtN=v=>String(Math.round(v*10)/10).replace('.',','),pmOf=()=>(CL[P.cls].pm||3)+(P.pmb||0);
+/* Monnaie : les écus sont enregistrés dans P.ecu. Toute variation est entière, positive et bornée ; une écriture refusée annule la transaction en mémoire. */
+const ECU_START=15,ECU_MAX=999999999;
+function ecuNorm(v){return Number.isInteger(v)&&v>=0?Math.min(ECU_MAX,v):ECU_START}
+function ecuSync(){const e=$('ecu');if(e)e.textContent='🪙 '+ecuNorm(P&&P.ecu)+' écus'}
+function ecuChange(n){if(!P||!Number.isInteger(n)||n==0)return 0;const old=ecuNorm(P.ecu),next=old+n;if(next<0||next>ECU_MAX)return 0;P.ecu=next;ecuSync();if(saveGame(1))return 1;P.ecu=old;ecuSync();return 0}
+function ecuGain(n){return Number.isInteger(n)&&n>0?ecuChange(n):0}
+function ecuSpend(n){return Number.isInteger(n)&&n>0&&ecuNorm(P&&P.ecu)>=n?ecuChange(-n):0}
 /* Caractéristiques : jamais cumulées à la main. Valeurs finales (P.hpm, P.f, P.d, P.a, P.pmb, P.mpm et, depuis l'étape H, P.pp, P.crit, P.critd, P.prec, P.esq) = base(classe, niveau) + bonus permanents (P.bn) + objets équipés (données actuelles), puis plafonds CB. Elles sont recalculées à chaque changement (équipement, niveau, chargement), donc ni dérive ni bonus fantôme : une ancienne sauvegarde n'a rien à migrer. */
 function baseStats(cls,lv){const c=CL[cls],g=c.g||{},n=Math.max(0,(lv||1)-1),at=k=>c[k]+Math.floor(n*(g[k]||0)+1e-9);return{hpm:at('hp'),mpm:at('mp'),f:at('f'),d:at('d'),a:at('a'),pmb:0}}
 /* Étape H, règles de combat. pp : Puissance physique (+% de dégâts des sorts) ; crit : chance de coup critique (%, 12 de base comme avant) ; critd : bonus de dégâts critiques (%, 50 de base = ×1,5 comme avant) ; prec / esq : Précision / Esquive (%).
@@ -21,7 +28,7 @@ const lvGainTxt=(cls=P.cls)=>{const g=CL[cls].g||{};return[['hp','PV',1],['f','F
 const srnd=x=>Math.floor(x+Math.random()),armRed=()=>{const r=Math.max(0,P.a)/2,f=Math.floor(r);return f+(Math.random()<r-f?1:0)};
 /* Dégâts reçus : l'armure retire des dégâts à chaque coup, mais jamais plus de ARM.cap (70 %) du coup, minimum 1 : une armure élevée ne rend pas un ennemi inoffensif. sx = réduction supplémentaire d'un statut. */
 const ARM={cap:.7},dmgIn=(raw,sx=0)=>Math.max(1,srnd(Math.max(raw*(1-ARM.cap),raw-armRed()-sx))),dmgInAvg=raw=>Math.max(1,raw*(1-ARM.cap),raw-P.a/2);
-function gain(x){P.xp+=x;while(P.xp>=xpNeed(P.lv)){P.xp-=xpNeed(P.lv);P.lv++;recalc();P.hp=P.hpm;P.mp=P.mpm;log('Tu gagnes en puissance : niveau '+P.lv+'.'+(SP[P.cls].some(s=>s.lv==P.lv)?' Nouveau sort !':''))}}
+function gain(x){P.xp+=x;while(P.xp>=xpNeed(P.lv)){P.xp-=xpNeed(P.lv);P.lv++;recalc();P.hp=P.hpm;P.mp=P.mpm;log('Tu gagnes en puissance : niveau '+P.lv+'.'+(P.lv==5?' La tour du mage peut maintenant te proposer une spécialisation.':''))}}
 /* Réserve (étape I1) : les RESSOURCES (matières de métiers MAT et ressources de biome RSX, data/metiers.js) ne sont plus des lignes du sac : elles s'empilent par identifiant dans P.res = {id : quantité},
    sans limite d'emplacements. Le sac garde ses BAG lignes pour les objets, équipements, outils et consommables (la limite n'a pas changé).
    add(nom, emoji, q) range tout seul une ressource dans la réserve et renvoie 1 : une ressource n'attend jamais en 📦. invQty / invTake (game/quests.js) la comptent et la prélèvent par son nom, comme avant.

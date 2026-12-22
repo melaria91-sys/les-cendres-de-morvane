@@ -36,6 +36,7 @@ console.log('Racine testée :',root);
 console.log('\n[1] Format : champs ajoutés facultatifs, aucun champ retiré');
 T(()=>{const g=hero(1),d=sto(g);
  check('nouvelle partie : une sauvegarde est écrite avec version (ver 3), révision (rev) et date (ts)',!!d&&d.ver===3&&d.rev>=1&&Number.isFinite(d.ts),JSON.stringify(d&&[d.ver,d.rev,d.ts]));
+ check('nouvelle partie : solde initial de 15 écus affiché et sauvegardé',g.ev('P.ecu')===15&&d.P.ecu===15&&el(g,'ecu').textContent==='🪙 15 écus',g.ev('P.ecu')+' / '+el(g,'ecu').textContent);
  const must=['P','eq','inv','px','py','t','seen','srch','vis','gath','done','stk','pdone','pknow','expl','camped','QS','QM','QV','DS'];
  check('tous les champs d’origine sont toujours là, sous la même clé morvane_save_v2',must.every(k=>k in d),must.filter(k=>!(k in d)).join());
  check('aucun voyage en cours : pas de champ trav',!('trav' in d));
@@ -43,6 +44,18 @@ T(()=>{const g=hero(1),d=sto(g);
  check('chaque écriture augmente la révision (rev)',sto(g).rev>r0,r0+' → '+sto(g).rev);
  check('état sain : aucune alerte, bandeau caché, dernière sauvegarde datée',g.ev('SV.ok===1&&SV.lock===""&&SV.at>0')&&el(g,'svw').hidden===true);
  check('aucune erreur JS',g.errs.length===0,g.errs[0])});
+
+console.log('\n[1B] Monnaie : solde initial, transactions, anciennes sauvegardes');
+T(()=>{const g=hero(2);
+ check('gain atomique : +7 écus met immédiatement à jour la bourse',g.ev('ecuGain(7)')===1&&g.ev('P.ecu')===22&&el(g,'ecu').textContent==='🪙 22 écus'&&sto(g).P.ecu===22,g.ev('P.ecu')+' / '+el(g,'ecu').textContent);
+ check('achat valide : 5 écus sont débités, valeur affichée et sauvegarde identiques',g.ev('ecuSpend(5)')===1&&g.ev('P.ecu')===17&&el(g,'ecu').textContent==='🪙 17 écus'&&sto(g).P.ecu===17,g.ev('P.ecu'));
+ check('achat sans solde : aucun débit, jamais de solde négatif',g.ev('ecuSpend(18)')===0&&g.ev('P.ecu')===17&&sto(g).P.ecu===17,g.ev('P.ecu'));
+ check('montant invalide : zéro, négatif et décimal sont refusés sans effet',g.ev("[ecuGain(0),ecuSpend(-2),ecuSpend(2.5)]").every(v=>v===0)&&g.ev('P.ecu')===17);
+ const off=failWrite(g.w);check('écriture impossible : la transaction est annulée et le solde précédent reste en mémoire',g.ev('ecuSpend(4)')===0&&g.ev('P.ecu')===17,el(g,'svw').textContent);off();
+ const h=reopen(g,3);cont(h);check('rechargement : le solde acquis reste persistant',h.ev('P.ecu')===17&&el(h,'ecu').textContent==='🪙 17 écus');
+ check('fiche Personnage : la bourse est lisible',h.ev("tab='st';panel();document.getElementById('sh').textContent.includes('Bourse')")===true);
+ check('ancienne sauvegarde sans ecu : montant initial ajouté sans perte',(()=>{const d=sto(g);delete d.P.ecu;const o=G(4,JSON.stringify(d));cont(o);return o.ev('P.ecu')===15&&o.errs.length===0&&el(o,'ecu').textContent==='🪙 15 écus'})());
+ check('sauvegarde ecu invalide : réparation au montant initial',(()=>{const d=sto(g);d.P.ecu=-8;const o=G(5,JSON.stringify(d));return el(o,'ldn').textContent.includes('P.ecu')&&el(o,'ld').style.display==='none'})())});
 
 console.log('\n[2] Sauvegarder, fermer, rouvrir : progression strictement identique (scénarios 1 à 5)');
 for(const cls of['g','a'])T(()=>{const g=hero(5,cls);up(g,4);g.ev('P.xp=17;P.hp=Math.round(P.hpm*.6);hud()');
@@ -159,7 +172,7 @@ T(()=>{const a=hero(14);up(a,6);a.ev("qTalk('aldric')");zbtn(a,/Accepter/).click
  check('…réparée : niveau 6, sac et quête conservés ; seule l’XP est remise à 0 ; l’original est gardé à part',g.ev('P.lv')===6&&g.ev('P.xp')===0&&g.ev('inv.length')===d.inv.length&&Object.keys(J(g,'QS')).length===1&&raw(g,KX)===bad&&g.errs.length===0)});
 T(()=>{const g=hero(8);g.ev("qTalk('aldric')");zbtn(g,/Accepter/).click();
  check('quête acceptée, fenêtre encore ouverte : déjà enregistrée (ancien code : seulement à la fermeture)',Object.keys(sto(g).QS||{}).length===1);
- const h=hero(9);h.ev("zone('v')");zbtn(h,/Auberge/).click();
+ const h=hero(9);h.ev("zone('v')");zbtn(h,/Auberge.*Maëlle/).click();zbtn(h,/Parler à Maëlle/).click();zbtn(h,/chambre.*4 écus/).click();
  check('nuit à l’auberge, fenêtre ouverte : le temps passé est déjà enregistré (ancien code : 0 s)',sto(h).t===h.ev('t')&&h.ev('t')>=28800,sto(h).t+' vs '+h.ev('t'))});
 T(()=>{const g=hero(16);const before=sto(g).P.xp;g.ev('P.xp+=7');hide(g);
  check('l’application passe en arrière-plan : un changement non encore enregistré l’est (visibilitychange)',sto(g).P.xp===g.ev('P.xp')&&sto(g).P.xp===before+7);

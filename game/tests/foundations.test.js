@@ -16,8 +16,8 @@ const put=(g,id,q)=>g.ev(`add(rsGet('${id}').n,rsGet('${id}').e,${q})`),res=(g,i
 const fillTo=(g,n)=>g.ev(`(function(){let i=0;while(inv.length<${n})inv.push(['Caillou '+(i++),'▫️',1])})()`);
 const cell=(g,b)=>J(g,`(function(){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(map[y][x]=='${b}'&&pass(x,y))return[x,y];return null})()`);
 const moveTo=(g,[x,y])=>g.ev(`px=${x};py=${y};vx=px;vy=py;lastB=map[py][px];hud()`);
-/* combat réel gagné par win(), tirage fixé (0,5) ; done() referme l'écran de résultats ET rend un vrai hasard (un tirage constant ferait tourner certaines boucles du jeu sans fin) */
-function win(g,b,types,rng=.5){g.ev(`startCombat('${b}',{types:${JSON.stringify(types)}})`);g.ev(`Math.random=()=>${rng}`);g.ev('win()');g.advance(2000);return dom(g).getElementById('crc').textContent}
+/* Combat réel gagné avec un hasard contrôlé : ressources de test assurées, butins d'équipement et quêtes aléatoires évités. */
+function win(g,b,types){g.ev(`startCombat('${b}',{types:${JSON.stringify(types)}})`);g.ev("(function(){const r={loot:{...LOOT_CHANCE},mat:{}};for(const id in MAT)if(MAT[id].src){r.mat[id]={};for(const n in MAT[id].src){r.mat[id][n]=MAT[id].src[n][0];MAT[id].src[n][0]=1}}globalThis.__foundationDropRates=r;Object.keys(LOOT_CHANCE).forEach(k=>LOOT_CHANCE[k]=1)})()");g.ev('Math.random=()=>.5');g.ev('win()');g.ev("(function(){Object.assign(LOOT_CHANCE,__foundationDropRates.loot);for(const id in __foundationDropRates.mat)for(const n in __foundationDropRates.mat[id])MAT[id].src[n][0]=__foundationDropRates.mat[id][n];delete globalThis.__foundationDropRates})()");g.advance(2000);return dom(g).getElementById('crc').textContent}
 const done=g=>{g.ev("$('cont').click()");g.reseed(77)};
 const up=(g,n)=>{g.ev(`(function(){while(P.lv<${n})gain(xpNeed(P.lv)-P.xp)})()`);g.ev('hud()')};
 const KEY='morvane_save_v2';

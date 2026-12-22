@@ -11,6 +11,7 @@ const far=rt.filter(([x,y])=>LK.every(([a,b])=>Math.hypot(x-a,y-b)>3.5)&&((pass(
 [.3,.7].forEach(f=>{const t=far[Math.floor(far.length*f)];if(t){map[t[1]][t[0]]='c';BR.add(t[0]+','+t[1])}});
 for(let y=0;y<N;y++)for(let x=0;x<N;x++){const b=map[y][x];if(b!='v'&&b!='w'&&!BR.has(x+','+y)&&rnd(x*5.3+1.7,y*2.9+4.1)>.955&&Math.hypot(x-START[0],y-START[1])>3){const a=PB[b];poi.set(x+','+y,a[Math.floor(rnd(x*1.3,y*7.1)*a.length)])}}
 PSET.forEach(([x,y,t])=>{if(pass(x,y)&&map[y][x]!='v')poi.set(x+','+y,t)});
+if(pass(7,9)&&map[9][7]!='v')poi.set('7,9','tour_mage');
 const A4=[[1,0],[-1,0],[0,1],[0,-1]],RD=new Set([START[0]+','+START[1]]);
 function buildRoad(tx,ty){const INF=1e9,D=Array.from({length:N},()=>Array(N).fill(INF)),Pv=Array.from({length:N},()=>Array(N).fill(null)),Q=[[0,tx,ty]];D[ty][tx]=0;let end=null;
 while(Q.length){let mi=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[mi][0])mi=i;const[d,a,b]=Q.splice(mi,1)[0];if(d>D[b][a])continue;if(RD.has(a+','+b)){end=[a,b];break}

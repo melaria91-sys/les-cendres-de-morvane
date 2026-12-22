@@ -17,7 +17,22 @@ function exGo(x,y){if(C)return;const p=pathTo(x,y,2);if(!p)return log('Aucun che
 const i=p.findIndex(([u,v])=>!exKnown(u,v));
 if(i<0){xpend=null;return exWalk(p,0)}                  /* tout est découvert : marche classique */
 if(i==0){xpend=null;return exSheet([x,y])}              /* déjà à la lisière : fenêtre d'expédition */
-exWalk(p.slice(0,i),1);xpend=[x,y]}                     /* marche jusqu'à la lisière, la fenêtre s'ouvre à l'arrivée (arrive) */
+exPlan(x,y,p.slice(0,i))}
+
+function exPlan(x,y,p){const b=map[py][px],zl=ZL[b],loot=LOOT[b],home=pathTo(START[0],START[1],1),w=[...new Set(p.map(([u,v])=>wxAt(u,v)).filter(Boolean).map(q=>q.t))],
+key=x+','+y,known=exKnown(x,y),poiId=known&&poi.get(key),dest=known?(poiId?POI[poiId].n:regionName(x,y)):'case inconnue — cap '+exDir(x-px,y-py),
+retour=home?home.length?'chemin connu de '+home.length+' case'+(home.length>1?'s':''):'tu es au village':'aucun chemin connu pour le retour';
+const budgets=EXP.opts.map(n=>n+' case'+(n>1?'s':'')+' · '+fmt(n*EXP.game)).join(' / ');
+zshow('🧭 Préparer le trajet',`<p class="hl">Position : ${regionName(px,py)}</p><p class="hl">Destination : ${dest}${known?' (connue)':' (cap, arrivée non garantie)'}</p><p>Approche jusqu’à la lisière : ${p.length} case${p.length>1?'s':''} connue${p.length>1?'s':''}, environ ${fmt(Math.round(costOf(p)*TRAVEL_S))}${w.length?' · météo à surveiller : '+w.map(k=>WX[k].n).join(', '):''}.</p><p>Zone connue : créatures niv. ${zl[0]}–${zl[1]} · butin possible en combat : ${loot[1]} ${loot[0]}. Au-delà de la lisière, terrain et ressources restent inconnus.</p><p class="sm">Retour : ${retour}. À la lisière, tu choisiras le budget : ${budgets} (temps de jeu).</p><p class="sm">Défaite : expédition interrompue, retour au village, PV à 50 % et 10 min de jeu; la récupération de première défaite suit les règles existantes.</p>`,
+[['🚶 Aller à la lisière',()=>{zn.style.display='none';exApproach(x,y)}],['Annuler',()=>{zn.style.display='none';if(xpend){xpend=null;saveGame()}}]])}
+
+function exApproach(x,y){if(C||trav)return;const p=pathTo(x,y,2);if(!p)return log('Aucun chemin ne mène là-bas.');
+const i=p.findIndex(([u,v])=>!exKnown(u,v));
+if(i<0){xpend=null;return exWalk(p,0)}
+if(i==0){xpend=null;return exSheet([x,y])}
+xpend=[x,y];exWalk(p.slice(0,i),1)}   /* la cible est enregistrée avant le départ vers la lisière */
+
+function exPendingResume(){if(!xpend||trav||xped||C)return;exGo(xpend[0],xpend[1])}
 
 function exWalk(p,edge){const n=p.length,c=costOf(p),st=[...new Set(p.map(([u,v])=>wxAt(u,v)).filter(Boolean).map(w=>w.t))];
 go(p);trvWx=st.length?'⚠️'+st.map(k=>WX[k].e).join(''):'';
@@ -159,8 +174,10 @@ addEventListener('pageshow',e=>{if(e.persisted){exResume(xpHid?Date.now()-xpHid:
 /* Suivi de la progression (barre de voyage, en-tête de panneau, fenêtre ouverte). */
 const exCase=()=>xped?Math.min(xped.n,xped.k+(trav&&trav.u?1:0)):0;
 const exTag=()=>'🔥 '+exCase()+'/'+xped.n;
-const exTxt=()=>xped.stop?'🛑 Arrêt après cette case':'🔥 Expédition '+exCase()+'/'+xped.n;
+const exTxt=()=>xped.stop?'🛑 Arrêt après cette case':'🔥 Expédition '+exCase()+'/'+xped.n+' · '+(xped.pl?'destination':'cap '+exDir(xped.tg[0]-px,xped.tg[1]-py));
 const exPct=el=>Math.min(100,(xped.k+(trav&&trav.u?Math.min(1,el/trav.dur):0))/xped.n*100);
+const xpendPack=()=>Array.isArray(xpend)?[xpend[0],xpend[1]]:null;
+function xpendNorm(v){return Array.isArray(v)&&v.length===2&&Number.isInteger(v[0])&&Number.isInteger(v[1])&&v[0]>=0&&v[1]>=0&&v[0]<N&&v[1]<N?[v[0],v[1]]:null}
 
 /* Dessin (appelés par mdraw) : torche procédurale (halo, manche, flamme, étincelles : aucune image, aucun filtre) et anneau de révélation. Mouvement réduit : halo fixe, ni étincelles ni anneau. */
 const exRM=()=>typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;

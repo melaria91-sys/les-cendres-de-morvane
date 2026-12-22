@@ -23,8 +23,8 @@ function newGame(seed,cls='a',lv=8){
   g.ev(`csStart('${cls}')`);
   g.ev(`(function(){while(P.lv<${lv}){gain((typeof xpNeed=='function'?xpNeed(P.lv):P.lv*50)-P.xp)}P.xp=0;P.hp=P.hpm})()`);
   g.ev(`globalThis.__atk=[];globalThis.__snap=[];
-(function(){const a=eAtk;eAtk=function(e,done){globalThis.__atk.push({n:e.n,x:e.x,y:e.y,d:dm(e,C.pl)});return a(e,done)}})();
-(function(){const t=eTurn;eTurn=function(i){globalThis.__snap.push({i,u:[C.pl,...C.en].map(u=>({x:u.x,y:u.y,hp:u.hp,st:JSON.stringify(u.st||[])}))});return t(i)}})()`);
+(function(){const a=eAtk;eAtk=function(e,done){globalThis.__atk.push({n:e.n,x:e.x,y:e.y,d:dm(e,C.pl),los:lineClear(e.x,e.y,C.pl.x,C.pl.y)});return a(e,done)}})();
+(function(){const t=eTurn;eTurn=function(i){globalThis.__snap.push({i,u:[C.pl,...C.en].map(u=>({x:u.x,y:u.y,hp:u.hp,st:JSON.stringify(u.st||[]),skillAt:u.skillAt,role:u.role}))});return t(i)}})()`);
   return g}
 /* Scène de combat : mons = noms (ou définitions de monstre en JSON), hero = [x,y], pos = positions des ennemis, obs = obstacles. Aucun obstacle aléatoire. */
 function setup(g,{mons,hero=[1,6],pos,obs=[],lv=7}){
@@ -53,7 +53,8 @@ const stepsOK=t=>t.every((c,i)=>!i||man(xy(c),xy(t[i-1]))==1);   /* chaque dépl
 /* Référence indépendante du jeu : distance (en pas) de chaque case libre à la case de tir la plus proche. */
 function distFrom(src,obs,block){const m=new Map(),q=[];for(const s of src){m.set(key(...s),0);q.push(s)}
   for(let i=0;i<q.length;i++){const[x,y]=q[i],d=m.get(key(x,y));for(const[a,b]of DIRS){const nx=x+a,ny=y+b,k=key(nx,ny);if(nx<0||ny<0||nx>7||ny>7||m.has(k)||obs.has(k)||block.has(k))continue;m.set(k,d+1);q.push([nx,ny])}}return m}
-function fireCells(H,po,obs,occ){const o=[];for(let x=0;x<8;x++)for(let y=0;y<8;y++){const d=man([x,y],H);if(d>=1&&d<=po&&!obs.has(key(x,y))&&!occ.has(key(x,y)))o.push([x,y])}return o}
+function fireCells(H,po,obs,occ){const o=[];for(let x=0;x<8;x++)for(let y=0;y<8;y++){const d=man([x,y],H);if(d>=1&&d<=po&&!obs.has(key(x,y))&&!occ.has(key(x,y))&&clearLOS([x,y],H,obs))o.push([x,y])}return o}
+function clearLOS(a,b,obs){let[x,y]=a,[x1,y1]=b,dx=Math.abs(x1-x),dy=Math.abs(y1-y),sx=x<x1?1:-1,sy=y<y1?1:-1,err=dx-dy;for(;;){if(!(x===a[0]&&y===a[1])&&!(x===x1&&y===y1)&&obs.has(key(x,y)))return false;if(x===x1&&y===y1)return true;const ox=x,oy=y,e2=err*2;if(e2>-dy){err-=dy;x+=sx}if(e2<dx){err+=dx;y+=sy}if(x!==ox&&y!==oy&&obs.has(key(x,oy))&&obs.has(key(ox,y)))return false}}
 const heroHp=g=>g.ev("P.hp");
 /* Un groupe qui lève une exception compte comme un échec et n'empêche pas les groupes suivants de s'exécuter. */
 const group=(title,fn)=>{console.log('\n'+title);try{fn()}catch(e){ko++;fails.push(title+' (exception)');console.log('  ✘ exception : '+String(e&&e.message||e).split('\n')[0])}};
@@ -83,6 +84,8 @@ group('[1] PM des ennemis : cohérents avec les données',()=>{const g=newGame(1
  check('PM réels : Gros rat enragé (PV < 50 %) → 4',pmT(4,'e.hp=Math.floor(e.hpm*.4)')===4);
  check('rôles déduits des données : Tournesol tourelle ; Vigne, Feu follet, boss à distance ; les autres au corps à corps',
    JSON.stringify(g.ev("(function(){const o={};[...Object.values(MON).flat(),...Object.values(DMON)].forEach(m=>{o[m[0]]=eRole(mstat(m,5))});return o})()"))===JSON.stringify({'Corbeau':'melee','Rat':'melee','Vagabond':'melee','Gros rat':'melee','Tournesol':'tourelle','Vigne sauvage':'distance','Araignée':'melee','Sanglier':'melee','Feu follet':'distance','Golem de pierre':'melee','Nain rebelle':'melee','Ours des neiges':'melee','Épouvantail':'melee',"L'Épouvantail des Cendres":'distance'}));
+ const roles=g.ev("[...Object.values(MON).flat().map(m=>m[6].role),mstat(dgMon(\"L'Épouvantail des Cendres\"),10).role]");
+ check('données ennemies couvrent les six identités tactiques', ['fighter','shooter','support','summoner','corrupter','protector'].every(r=>roles.includes(r)),JSON.stringify(roles));
 });
 
 /* ===================================================================== */
@@ -143,7 +146,17 @@ group('[4] Attaque immédiate possible, et Tournesol (immobile)',()=>{const g=ne
 });
 
 /* ===================================================================== */
-group('[5] Aucune case valable : fin de tour propre, sans erreur',()=>{const g=newGame(5);
+group('[5] Soutien et protection : actions limitées, bouclier absorbant',()=>{const g=newGame(45,'g',8);
+ setup(g,{mons:['Nain rebelle','Gros rat'],hero:[1,6],pos:[[6,0],[5,0]]});
+ let r=g.ev("(function(){const h=C.en[1].hp;C.en[1].hp=Math.floor(h*.4);const b=C.en[1].hp,used=eSkill(C.en[0]),after=C.en[1].hp,again=eSkill(C.en[0]);return{used,b,after,hpm:C.en[1].hpm,again,at:C.en[0].skillAt}})()");
+ check('soutien : soigne un allié blessé sans dépasser ses PV max et respecte son temps de recharge',r.used===1&&r.after>r.b&&r.after<=r.hpm&&r.again===0&&r.at>1,JSON.stringify(r));
+ setup(g,{mons:['Golem de pierre','Gros rat'],hero:[1,6],pos:[[6,0],[5,0]]});
+ r=g.ev("(function(){const t=C.en[1];t.hp=Math.floor(t.hpm*.4);const used=eSkill(C.en[0]),sh=stV(t,'shield'),hp=t.hp;P.pp=0;P.crit=0;const s={d:[1,1],pa:3,pen:1,use:1},raw=srnd(1+bonusOf(s)),hit=hitE(s,t,1,1);return{used,sh,hp,after:t.hp,hit,raw,left:stV(t,'shield'),again:eSkill(C.en[0])}})()");
+ check('protecteur : accorde 8 points de bouclier, qui absorbent les dégâts avant la perte de PV',r.used===1&&r.sh===8&&r.hit===0&&r.after===r.hp&&r.left===8-r.raw,JSON.stringify(r));
+});
+
+/* ===================================================================== */
+group('[6] Aucune case valable : fin de tour propre, sans erreur',()=>{const g=newGame(5);
  setup(g,{mons:['Gros rat'],hero:[1,6],pos:[[7,0]],obs:[[6,0],[7,1]]});let r=phase(g);
  check('ennemi muré par des obstacles : ne bouge pas, la phase se termine et le héros reprend la main',r.done&&r.trail[0].length===1&&g.ev("C.ep===0&&C.busy===0")&&g.errs.length===0);
  setup(g,{mons:['Gros rat','Gros rat'],hero:[1,6],pos:[[7,0],[6,0]],obs:[[7,1],[6,1],[5,0]]});r=phase(g);
@@ -151,22 +164,24 @@ group('[5] Aucune case valable : fin de tour propre, sans erreur',()=>{const g=n
  /* héros enfermé dans un coin muré, hors d'atteinte à pied */
  setup(g,{mons:['Gros rat'],hero:[0,0],pos:[[5,5]],obs:[[1,0],[0,1]]});r=phase(g);
  check('corps à corps, héros muré (aucune case adjacente libre) : l\'ennemi ne bouge pas et le tour se termine',r.done&&r.trail[0].length===1&&g.errs.length===0);
- /* ANCIEN DÉFAUT : le tireur restait figé si le chemin vers le héros n'existait pas, alors que le héros est à portée par-dessus les murs */
+ /* Une cible enfermée derrière deux obstacles ne peut pas être touchée à travers les murs, même si sa distance est dans la portée. */
  {const{hero,obs}=setup(g,{mons:['Vigne sauvage'],hero:[0,0],pos:[[5,5]],obs:[[1,0],[0,1]]});r=phase(g);const t=r.trail[0],
    D=distFrom(fireCells(hero,2,obs,new Set()),obs,new Set([key(...hero)])),L0=D.get('5,5'),L1=D.get(last(t));
-  check('tireur, héros muré mais à portée par-dessus les murs : avance vers une case de tir (l\'ancienne IA restait figée)',r.done&&t.length===3&&L1===L0-2,`reste ${L1} sur ${L0} ; ${t.join('>')}`);}
+  check('tireur : deux obstacles qui enferment la cible bloquent aussi les tirs diagonaux qui frôleraient leur coin',r.done&&r.atk.length===0&&t.length<=3&&g.ev("lineClear(5,5,0,0)===false"),`attaques ${r.atk.length} ; ${t.join('>')}`);}
  /* ANCIEN DÉFAUT : ennemis figés quand les alliés occupent toutes les cases autour du héros */
  setup(g,{mons:['Gros rat','Gros rat','Gros rat'],hero:[0,0],pos:[[1,0],[0,1],[5,5]]});r=phase(g);
  check('héros dans un coin, cases voisines prises par deux alliés : le 3e ennemi se range derrière eux (l\'ancienne IA restait figée)',r.done&&r.trail[2].length-1===3&&man(xy(last(r.trail[2])),[0,0])===7&&stepsOK(r.trail[2]),r.trail[2].join('>'));
  setup(g,{mons:['Gros rat','Gros rat','Gros rat'],hero:[0,0],pos:[[1,0],[0,1],[1,1]]});r=phase(g);
  check('ennemi déjà collé derrière ses alliés (aucune case plus proche) : reste en place, tour terminé',r.done&&r.trail[2].length===1&&g.errs.length===0);
- /* ANCIEN DÉFAUT : détour absurde — le tireur filait vers la case du héros au lieu de la case de tir la plus proche */
+ /* Le tireur contourne les obstacles et ne déclenche pas d'attaque à travers un mur. */
  {const{hero,obs}=setup(g,{mons:['Vigne sauvage','Gros rat','Gros rat'],hero:[0,2],pos:[[3,1],[2,3],[3,3]],obs:[[1,1],[1,2],[3,0],[4,3]]});r=phase(g);const t=r.trail[0];
-  check('tireur près d\'un mur : rejoint (2,2), case de tir à 2 cases du héros par-dessus le mur, au lieu de contourner par le haut',r.done&&last(t)==='2,2'&&r.atk.some(a=>a.n==='Vigne sauvage'&&a.d===2),t.join('>'));}
+  check('tireur près d\'un mur : se repositionne et ne tire pas à travers les cases bloquantes',r.done&&t.length>1&&r.atk.every(a=>a.n!=='Vigne sauvage'||a.los),t.join('>')+' ; '+JSON.stringify(r.atk));}
+ setup(g,{mons:['Vigne sauvage'],hero:[1,3],pos:[[1,1]],obs:[[1,2]]});r=phase(g);
+ check('ligne de vue directe bloquée : la Vigne contourne et chaque attaque enregistrée a une ligne dégagée',r.done&&g.ev('lineClear(1,1,1,3)===false')&&r.atk.length>0&&r.atk.every(a=>a.los),r.trail[0].join('>')+' ; '+JSON.stringify(r.atk));
 });
 
 /* ===================================================================== */
-group('[6] Statuts : racines, étourdissement, ralentissement',()=>{const g=newGame(6);
+group('[7] Statuts : racines, étourdissement, ralentissement',()=>{const g=newGame(6);
  const run=(pre)=>{setup(g,{mons:['Gros rat'],hero:[1,6],pos:[[6,1]]});g.ev(pre);return phase(g)};
  let r=run("stAdd(C.en[0],'root',1,1)");check('enraciné : ne bouge pas, ne tire pas, la phase se termine',r.done&&r.trail[0].length===1&&r.atk.length===0);
  r=run("stAdd(C.en[0],'stun',1,1)");check('étourdi : ne bouge pas, n\'attaque pas',r.done&&r.trail[0].length===1&&r.atk.length===0);
@@ -179,7 +194,7 @@ group('[6] Statuts : racines, étourdissement, ralentissement',()=>{const g=newG
 });
 
 /* ===================================================================== */
-group('[7] Obstacles, cases occupées, PM, fin de tour : 300 scénarios aléatoires (graine fixe)',()=>{const g=newGame(7,'g',9),rnd=mulberry32(2024),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+group('[8] Obstacles, cases occupées, PM, fin de tour : 300 scénarios aléatoires (graine fixe)',()=>{const g=newGame(7,'g',9),rnd=mulberry32(2024),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
  const names=g.ev("[...Object.values(MON).flat().map(m=>m[0]),...Object.keys(DMON)]");
  const SPEC=new Set(['charge','blink','run']);   /* déplacements spéciaux (saut) : seule la validité de la case finale est vérifiée */
  const bad={fin:[],pas:[],case:[],pm:[],progres:[],heros:[]};let turns=0,moved=0,maxMs=0;
@@ -202,7 +217,7 @@ group('[7] Obstacles, cases occupées, PM, fin de tour : 300 scénarios aléatoi
   });
   /* progression optimale de chaque ennemi à son tour (état au début de son tour : les alliés déjà passés ont bougé) */
   for(let k=0;k<r.snap.length-1;k++){
-    const a=r.snap[k].u,b=r.snap[k+1].u,i=r.snap[k].i;if(i>=nEn||a[i+1].hp<=0)continue;const m=meta[i];if(SPEC.has(m.bh))continue;
+    const a=r.snap[k].u,b=r.snap[k+1].u,i=r.snap[k].i;if(i>=nEn||a[i+1].hp<=0||a[i+1].skillAt!==b[i+1].skillAt)continue;const m=meta[i];if(SPEC.has(m.bh))continue;
     const from=[a[i+1].x,a[i+1].y],to=[b[i+1].x,b[i+1].y],H=[a[0].x,a[0].y],occ=new Set(a.filter((u,j)=>j&&j!==i+1&&u.hp>0).map(u=>key(u.x,u.y)));
     const st=JSON.parse(a[i+1].st||'[]'),pm=st.some(s=>s.k==='root'||s.k==='stun')?0:Math.max(0,m.pm-st.filter(s=>s.k==='slow').reduce((t,s)=>t+s.v,0));
     turns++;
@@ -229,7 +244,7 @@ group('[7] Obstacles, cases occupées, PM, fin de tour : 300 scénarios aléatoi
 });
 
 /* ===================================================================== */
-group('[8] Le plan de déplacement ne modifie rien',()=>{const g=newGame(8);
+group('[9] Le plan de déplacement ne modifie rien',()=>{const g=newGame(8);
  setup(g,{mons:['Gros rat','Vigne sauvage','Tournesol'],hero:[2,5],pos:[[6,1],[5,2],[7,0]],obs:[[3,3],[4,4],[2,2]]});
  const S="JSON.stringify([C.pl.x,C.pl.y,P.hp,[...C.ob.keys()],C.en.map(e=>[e.x,e.y,e.hp,e.pm,JSON.stringify(e.st)]),C.rd,C.cd])";
  const a=g.ev(S),plans=[0,1,2].map(i=>g.ev(`JSON.stringify(ePlan(C.en[${i}],C.en[${i}].pm))`)),b=g.ev(S);
@@ -240,13 +255,13 @@ group('[8] Le plan de déplacement ne modifie rien',()=>{const g=newGame(8);
 });
 
 /* ===================================================================== */
-group('[9] Combats complets et compatibilité avec le reste du jeu',()=>{const g=newGame(9,'g',1);g.w.__adv=g.advance;g.ev(BOT,'bot.js');
- let fights=0,notOver=0,errs=0;const lv={v:2,c:6,f:11,m:16};
+group('[10] Combats complets et compatibilité avec le reste du jeu',()=>{const g=newGame(9,'g',1);g.w.__adv=g.advance;g.ev(BOT,'bot.js');
+ let fights=0,notOver=0,errs=0;const blocked=[],lv={v:2,c:6,f:11,m:16};
  for(const cls of['g','a'])for(const b of['v','c','f','m']){
   for(let i=0;i<3;i++){g.ev(`csStart('${cls}')`);g.ev(`(function(){while(P.lv<${lv[b]}){gain((typeof xpNeed=='function'?xpNeed(P.lv):P.lv*50)-P.xp)}P.xp=0;P.hp=P.hpm})()`);
    g.ev(`startCombat('${b}',{n:${2+i%2}})`);g.advance(3000);const res=g.ev("botFight(ms=>__adv(ms))");fights++;
-   if(g.ev("!!(C&&!C.over)")&&res.turns<60)notOver++;g.ev("if(C){C=null;$('cb').style.display='none'}")}}
- check(`${fights} combats complets (2 classes × 4 biomes) menés par le bot jusqu'au bout, sans combat resté bloqué`,notOver===0,notOver+' bloqués');
+   if(g.ev("!!(C&&!C.over)")&&res.turns<60){notOver++;blocked.push(`${cls}/${b}/${i}: tour ${res.turns}, état ${g.ev("JSON.stringify({p:[C.pl.x,C.pl.y,C.pl.pm,C.pl.pa,C.pl.st],e:C.en.filter(e=>e.hp>0).map(e=>[e.n,e.hp,e.hpm,e.x,e.y,e.po]),ob:[...C.ob.keys()],reach:[...bfs(C.pl,C.pl.pm).keys()].filter(k=>C.en.some(e=>e.hp>0&&lineClear(...k.split(',').map(Number),e.x,e.y))).length})")}`)}g.ev("if(C){C=null;$('cb').style.display='none'}")}}
+ check(`${fights} combats complets (2 classes × 4 biomes) menés par le bot jusqu'au bout, sans combat resté bloqué`,notOver===0,blocked.join(' ; '));
  check('aucune erreur JavaScript pendant ces combats',g.errs.length===0,String(g.errs[0]));
  /* donjon : salle des tournesols + salle des épouvantails + boss (invoque des corbeaux) */
  let dj=0,djBad=0;

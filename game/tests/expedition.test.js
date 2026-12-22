@@ -20,10 +20,12 @@ const tick=g=>g.ev('__now=trav.t0+trav.dur;tickTravel()');                  /* t
 const finish=g=>{let k=0;while(g.ev('!!trav')&&k++<200)tick(g);return k};
 const pos=g=>g.ev("px+','+py");
 const sheetOpen=g=>g.ev('zopen()')&&/Expédition/.test(el(g,'znt').textContent);
+const prepOpen=g=>g.ev('zopen()')&&/Préparer le trajet/.test(el(g,'znt').textContent);
+const approach=g=>[...el(g,'zno').children].find(b=>/Aller à la lisière/.test(b.textContent)).click();
 const chip=(g,n)=>el(g,'znd').querySelector(`[data-n="${n}"]`).click();
 const launch=g=>[...el(g,'zno').children].find(b=>/Explorer/.test(b.textContent)).click();
 /* amène le héros à la lisière (5,3) en touchant une case inconnue à l'est, puis choisit n et lance */
-const toEdge=(g,x=10,y=3)=>{g.ev(`askTravel(${x},${y})`);finish(g)};
+const toEdge=(g,x=10,y=3)=>{g.ev(`askTravel(${x},${y})`);if(prepOpen(g))approach(g);finish(g)};
 const expedition=(g,n,x=10,y=3)=>{toEdge(g,x,y);chip(g,n);launch(g)};
 console.log('Racine testée :',root);
 
@@ -39,14 +41,16 @@ T(()=>{const g=start(1);
  check('…alors que le trajet sur le terrain réel, lui, changerait (le test sait détecter une fuite)',reel===null||JSON.stringify(reel)!==JSON.stringify(base),JSON.stringify(reel));
  const w=J(g,"(function(){for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(map[y][x]=='w'&&!seen.has(x+','+y)&&pathTo(x,y,2))return[x,y];return null})()");
  g.ev('log(\'\')');g.ev(`askTravel(${w[0]},${w[1]})`);
- check('toucher une case d’eau inconnue ne répond pas « eau » : le joueur ne sait pas encore ce qu’il y a',!/eau/i.test(el(g,'lg').textContent)&&(g.ev('!!trav')||sheetOpen(g)),el(g,'lg').textContent);
+ check('toucher une case d’eau inconnue ne répond pas « eau » : le joueur ne sait pas encore ce qu’il y a',!/eau/i.test(el(g,'lg').textContent)&&(prepOpen(g)||g.ev('!!trav')||sheetOpen(g)),el(g,'lg').textContent);
  g.ev('trav=null;xpend=null;zn.style.display="none";$("tv").style.display="none"');
  g.ev(`seen.add('${w[0]},${w[1]}')`);g.ev('log(\'\')');g.ev(`askTravel(${w[0]},${w[1]})`);
  check('…alors qu’une case d’eau DÉCOUVERTE répond toujours « Tu ne peux pas marcher sur l’eau »',/eau/i.test(el(g,'lg').textContent)&&g.ev('!trav'),el(g,'lg').textContent)});
 
 console.log('\n[2] Marche vers la lisière : rien n’est révélé, la fenêtre s’ouvre à la frontière');
 T(()=>{const g=start(2),s0=g.ev('seen.size');g.ev('askTravel(10,3)');
- check('toucher une case inconnue lance une marche vers la lisière, sans fenêtre pendant le trajet',g.ev('!!trav')&&g.ev('!trav.ex')&&g.ev('zopen()')===false&&g.ev('!!xpend')&&/lisière/.test(el(g,'lg').textContent),el(g,'lg').textContent);
+ check('avant tout déplacement, la préparation distingue position, cap, risques connus, budget et retour sans révéler le terrain caché',prepOpen(g)&&/Position :/.test(el(g,'znd').textContent)&&/case inconnue — cap est/.test(el(g,'znd').textContent)&&/Forêt|Champs de cendre/.test(el(g,'znd').textContent)&&/Retour :/.test(el(g,'znd').textContent)&&/Défaite :/.test(el(g,'znd').textContent)&&g.ev('!trav')&&g.ev('xpend')===null,el(g,'znd').textContent);
+ approach(g);
+ check('confirmer l’approche enregistre la destination puis lance la marche vers la lisière',g.ev('!!trav')&&g.ev('!trav.ex')&&g.ev('!!xpend')&&/lisière/.test(el(g,'lg').textContent),el(g,'lg').textContent);
  let steady=true,k=0;while(g.ev('!!trav')&&k++<20){tick(g);if(g.ev('seen.size')!==s0)steady=false}
  check('marcher sur des cases découvertes ne révèle aucune case (seen inchangé), même à l’arrivée à la lisière',steady&&g.ev('seen.size')===s0);
  check('à la lisière : la marche est finie, la fenêtre « Expédition » est ouverte, cap à l’est',g.ev('trav')===null&&sheetOpen(g)&&/Cap : est/.test(el(g,'znd').textContent)&&pos(g)==='5,3',pos(g)+' | '+el(g,'znd').textContent.slice(0,60));
@@ -164,7 +168,7 @@ T(()=>{const g=start(13);expedition(g,5);const k0=g.ev('xped.k');
  check('…et reprend là où elle en était (la pause n’est pas comptée dans la case)',g.ev('trav.t0')===t0+50000&&g.ev('!!trav')&&pos(g)==='5,3',g.ev('trav.t0')+' vs '+(t0+50000));
  const v=start(14);expedition(v,5);v.ev("wxAt=function(){return{t:'vent'}};Math.random=function(){return 0}");tick(v);
  check('pas de déviation du vent pendant une expédition (tempête de vent forcée) : la case suivante est exactement celle du planificateur',v.ev('trav.re')===false&&v.ev('JSON.stringify([trav.x,trav.y])===JSON.stringify(pathTo(xped.tg[0],xped.tg[1],2)[0])')&&!/déporté/.test(el(v,'lg').textContent),el(v,'lg').textContent);
- const w=start(15);w.ev("wxAt=function(){return{t:'vent'}};Math.random=function(){return 0}");w.ev('askTravel(10,3)');
+ const w=start(15);w.ev("wxAt=function(){return{t:'vent'}};Math.random=function(){return 0}");w.ev('askTravel(10,3)');if(prepOpen(w))approach(w);
  check('en marche classique, une déviation du vent ne mène jamais sur une case inconnue',w.ev('!!trav')&&w.ev("seen.has(trav.x+','+trav.y)"),w.ev('trav&&trav.x+","+trav.y'))});
 
 console.log('\n[10] Sauvegarde : l’expédition et sa case en vol sont enregistrées ; anciens voyages coupés à la lisière');
@@ -186,7 +190,7 @@ console.log('\n[11] Mode test ⚡ : le brouillard se traverse comme avant');
 T(()=>{const g=start(21),s0=g.ev('seen.size'),exp=g.ev('costOf(pathTo(10,3))*TRAVEL_S'),t0=g.ev('t');g.ev('instant=true');g.ev('askTravel(10,3)');
  check('⚡ : arrivée immédiate à la case touchée, aucune fenêtre, révélation à chaque arrivée (comme avant)',pos(g)==='10,3'&&g.ev('trav')===null&&g.ev('zopen()')===false&&g.ev('seen.size')>s0+10&&g.ev('xped')===null);
  check('…et le temps de jeu avance de la durée de marche (aucune case à 120 s en mode test)',Math.abs(g.ev('t')-t0-exp)<1e-6,'Δt='+(g.ev('t')-t0)+' attendu '+exp);
- const h=start(22);h.ev('askTravel(10,3)');h.ev('$("tm").onclick()');   /* le bouton ⏱️/⚡ pendant une marche : elle se termine tout de suite */
+ const h=start(22);h.ev('askTravel(10,3)');if(prepOpen(h))approach(h);h.ev('$("tm").onclick()');   /* le bouton ⏱️/⚡ pendant une marche : elle se termine tout de suite */
  check('activer ⚡ en pleine marche vers la lisière la termine immédiatement',h.ev('trav')===null);
  const e=start(26);expedition(e,5);const te=e.ev('t');e.ev('$("tm").onclick()');
  check('activer ⚡ en pleine expédition la termine immédiatement, avec le même coût de temps (120 s par case inconnue)',e.ev('xped')===null&&e.ev('trav')===null&&(e.ev('t')-te)%2===0&&e.ev('t')-te>=120&&e.errs.length===0,'Δt='+(e.ev('t')-te))});
@@ -210,7 +214,7 @@ T(()=>{const g=start(24),rnd=mulberry32(4242),R=n=>Math.floor(rnd()*n);let sheet
    if(t1<tp)bad.add('le temps recule');if(u){unk++;if(t1-pt!==120)bad.add('case inconnue ≠ 120 s : '+(t1-pt))}
    if(!g.ev('pass(px,py)'))bad.add('héros sur case infranchissable');if(!g.ev('seen.has(px+","+py)'))bad.add('héros sur case inconnue');tp=t1}
   if(k>=300)bad.add('boucle sans fin')};
- for(let i=0;i<350;i++){if(g.ev('zopen()'))g.ev('zn.style.display="none"');g.ev(`askTravel(${R(32)},${R(32)})`);run();
+ for(let i=0;i<350;i++){if(g.ev('zopen()'))g.ev('zn.style.display="none"');g.ev(`askTravel(${R(32)},${R(32)})`);if(prepOpen(g))approach(g);run();
   if(sheetOpen(g)){sheets++;chip(g,[1,3,5,10][R(4)]);launch(g);if(R(4)==0&&g.ev('!!trav')){g.ev('__now=trav.t0+Math.round(trav.dur*.3);tickTravel()');el(g,'tvc').click()}run();if(g.ev('xped')!==null)bad.add('expédition jamais terminée')}}
  check('350 touchers aléatoires ('+sheets+' expéditions, '+unk+' cases inconnues, '+steps+' cases) : temps jamais en arrière, 120 s par case inconnue, héros toujours sur une case valide et découverte, toutes les expéditions se terminent',sheets>=15&&unk>=20&&bad.size===0,[...bad].join(' | ')+' (expéditions '+sheets+', inconnues '+unk+')')});
 
@@ -218,7 +222,9 @@ console.log('\n[14] Îlot découvert isolé (lieu marqué par une quête) : marc
 T(()=>{const g=start(25);g.ev('revealAt(9,2,1)');const pocket=J(g,"[...seen].filter(c=>Math.hypot(c.split(',')[0]-9,c.split(',')[1]-2)<1.5)");
  check('jeu d’essai : un îlot de 5 cases découvertes autour de (9,2), séparé du reste du terrain connu',pocket.length===5&&g.ev("seen.has('9,2')")&&!g.ev("seen.has('7,2')"),pocket.join(' '));
  const s0=g.ev('seen.size');g.ev('askTravel(9,2)');
- check('toucher un lieu DÉCOUVERT mais inaccessible par le seul terrain connu : marche jusqu’à la lisière (pas de fenêtre pendant la marche)',g.ev('!!trav')&&g.ev('!trav.ex')&&g.ev('!!xpend')&&g.ev('zopen()')===false);
+ check('un lieu connu inaccessible par le terrain connu est présenté avant tout déplacement',prepOpen(g)&&/destination connue/.test(el(g,'znd').textContent)&&g.ev('!trav'));
+ approach(g);
+ check('confirmer démarre la marche connue vers la lisière et conserve le lieu comme cible',g.ev('!!trav')&&g.ev('!trav.ex')&&g.ev('!!xpend')&&g.ev('zopen()')===false);
  finish(g);
  check('à la lisière : la fenêtre d’expédition s’ouvre, cap vers le lieu',sheetOpen(g)&&/Cap : /.test(el(g,'znd').textContent),el(g,'znd').textContent.slice(0,80));
  chip(g,10);launch(g);const t0=g.ev('t');let unkLegs=0,bad=0,k=0;

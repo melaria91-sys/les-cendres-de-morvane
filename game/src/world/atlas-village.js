@@ -50,26 +50,26 @@ function atlVillageScene(W,H){
 
  /* ---- tracés de base : chemins (centre de la route, largeur) ---- */
  const ROADS=[
-  [[[180,10],[180,52],[180,96],[180,140],[180,176]],14],                              /* route du nord */
-  [[[180,98],[163,104],[145,112],[128,118]],14],                                      /* sentier de l'herboriste */
-  [[[183,94],[201,94],[220,95],[238,96]],14],                                         /* sentier des pâtures */
-  [[[128,222],[110,234],[90,243],[68,248],[40,251],[12,252]],14],                     /* route de l'ouest */
-  [[[232,222],[254,230],[280,237],[308,242],[330,244],[350,246]],14],                 /* route de l'est (les champs de cendre) */
-  [[[180,254],[180,292],[179,330],[179,372],[178,412]],14],                            /* chemin du sud */
-  [[[181,300],[197,305],[214,314],[233,327]],14],                                     /* vers le clocher */
-  [[[179,312],[163,313],[148,315],[132,316]],14],                                     /* vers l'emplacement réservé à la prêtresse */
-  [[[262,218],[262,230]],14],[[[82,226],[82,244]],14]                                 /* seuils de l'auberge et de l'atelier */
+  [[[210,10],[210,54],[210,100],[210,150],[210,198]],14],
+  [[[210,108],[180,112],[150,120],[134,132]],14],
+  [[[212,108],[244,108],[268,108],[283,108]],14],
+  [[[156,246],[128,252],[100,260],[72,268],[42,270],[12,270]],14],
+  [[[264,246],[292,252],[322,260],[352,266],[390,270],[410,270]],14],
+  [[[210,292],[210,326],[208,362],[208,405],[208,474]],14],
+  [[[260,300],[282,316],[302,334],[316,350]],14],
+  [[[208,356],[195,386],[192,418],[192,438]],14],
+  [[[264,205],[292,205]],14],[[[126,300],[92,318],[72,329]],14]
  ];
  const nearRoad=(x,y,pad)=>ROADS.some(([P,w])=>{for(let i=0;i<P.length-1;i++){const[a,b]=[P[i],P[i+1]],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<w/2+pad)return true}return false});
  const inBox=(x,y,pad)=>VILLE.L.some(l=>x>l.x-l.w/2-pad&&x<l.x+l.w/2+pad&&y>l.y-l.h/2-pad&&y<l.y+l.h/2+pad+(l.k=='deco'?0:16));
- const blocked=(x,y,pad)=>inBox(x,y,pad)||nearRoad(x,y,pad)||(x>74&&x<286&&y<48)||Math.hypot(x-38,y-68)<28||Math.hypot((x-180)/58,(y-214)/46)<1||(x>148&&x<262&&y>378)||(x>326&&y>248&&y<352);   /* + légendes et champs de cendre */
+ const blocked=(x,y,pad)=>inBox(x,y,pad)||nearRoad(x,y,pad)||(x>74&&x<346&&y<48)||Math.hypot(x-38,y-68)<28||Math.hypot((x-210)/58,(y-245)/46)<1||(x>170&&x<260&&y>466)||(x>380&&y>260&&y<380);
 
  cx.save();rrect(12,12,W-24,H-24,7);cx.clip();   /* tout le dessin reste à l'intérieur du cadre */
 
  /* ============ 1. sol : vélin, lavis, grain ============ */
  cx.fillStyle='rgb('+ATL_VEL+')';cx.fillRect(0,0,W,H);
- wash(180,222,250,ATL_W.v,1.6);wash(60,120,110,ATL_W.f,.7);wash(300,70,100,ATL_W.f,.5);wash(330,300,120,[150,146,130,.34],1);   /* lavis de biome : village chaud, herbe au nord, cendre à l'est */
- [[96,100,52,30],[276,184,58,38],[84,196,52,36],[180,222,80,56],[282,310,58,46],[88,322,48,30],[190,360,60,26]].forEach(([x,y,rx,ry],i)=>{ell(x,y+4,rx,ry,'rgba(150,118,76,.08)',0,(i%2?.1:-.08));ell(x+rx*.2,y+ry*.1,rx*.7,ry*.8,'rgba(150,118,76,.06)',0,.4)});   /* terre battue autour des maisons */
+ wash(210,245,290,ATL_W.v,1.6);wash(60,130,110,ATL_W.f,.7);wash(350,82,100,ATL_W.f,.5);wash(380,320,120,[150,146,130,.34],1);
+ [[96,108,52,30],[330,205,58,38],[72,350,56,42],[210,245,80,56],[330,382,50,54],[200,454,48,30],[175,350,48,28]].forEach(([x,y,rx,ry],i)=>{ell(x,y+4,rx,ry,'rgba(150,118,76,.08)',0,(i%2?.1:-.08));ell(x+rx*.2,y+ry*.1,rx*.7,ry*.8,'rgba(150,118,76,.06)',0,.4)});
  /* pâtures (herbe d'enclos) et champs de cendre : lavis + sillons */
  pgn([[241,72],[329,70],[331,121],[240,122]],'rgba(126,134,74,.24)',0);
  pgn([[322,252],[356,246],[356,346],[326,340],[321,300]],'rgba(150,146,128,.46)',0);
@@ -97,15 +97,18 @@ function atlVillageScene(W,H){
  for(let j=-5;j<=5;j++)for(let i=-8;i<=8;i++){const x=px0+i*6.2+(j%2?3.1:0)+(hs(i,j)-.5)*1.4,y=py0+j*6.6+(hs(j,i)-.5)*1.2,e=Math.hypot((x-px0)/47,(y-py0)/36.5);if(e>1)continue;stone(x,y,2.5+hs(i+9,j)*.7,hs(i,j+40)<.35?'#bcae88':hs(i,j+60)<.5?'#cdbfa3':'#d6c8a2')}   /* pavés en rangs décalés */
  ell(px0,py0,48.5,38,null,1.2,0,'rgba(59,38,22,.55)');
  /* lueur de l'auberge sur le sol */
- wash(262,216,40,[255,214,120,.7],1);
+ const inn=V('auberge');wash(inn.x-16,inn.y+30,40,[255,214,120,.7],1);
 
  /* ============ 4. objets triés par profondeur (comme l'Atlas : du fond vers le devant) ============ */
  const I=[];const add=(y,f)=>I.push({y,f});
 
  /* -- place : puits, panneau d'avis, bancs, tonneaux, lanterne -- */
- add(py0+6,()=>{well(px0-14,py0-4);board(px0+30,py0-18);bench(px0-38,py0+14,15,.5);bench(px0+36,py0+16,15,-.5);barrel(px0+40,py0+2,4.6);barrel(px0+46,py0-4,4.2);crate(px0+34,py0+30,7,.15);
+ add(py0+6,()=>{well(px0-14,py0-4);bench(px0-38,py0+14,15,.5);bench(px0+36,py0+16,15,-.5);barrel(px0+40,py0+2,4.6);barrel(px0+46,py0-4,4.2);crate(px0+34,py0+30,7,.15);
   post(px0-2,py0+34,2);ell(px0-2,py0+34,5,5,'rgba(255,214,120,.35)',0)});
  add(238,()=>{shadow(196,240,2,2,0,0);post(196,240,1.8);rct(196,236,11,3.4,.2,'#8a6a3e',.8);rct(196,243,11,3.4,-.15,'#8a6a3e',.8)});   /* poteau indicateur du carrefour */
+
+ /* panneau des commandes : bâtiment propre, séparé de la place et de l'auberge */
+ {const l=V('commandes'),x=l.x,y=l.y;add(y+18,()=>{shadow(x,y+5,38,28,0,.2,3,4);fence([[x-25,y+18],[x+25,y+18]],0);post(x-15,y+4,2.1);post(x+15,y+4,2.1);line(x-15,y-20,x-15,y+19,2.2,'#4a3220');line(x+15,y-20,x+15,y+19,2.2,'#4a3220');board(x,y-15);line(x-15,y-20,x+15,y-20,2.4,'#4a3220');ell(x,y-15,2.3,2.3,'#8a2b24',.8)})}
 
  /* -- auberge : corps de logis en L, lucarne, appentis à bois, auvent éclairé, enseigne, tonneaux -- */
  {const l=V('auberge'),x=l.x,y=l.y;add(y+30,()=>{
@@ -127,6 +130,17 @@ function atlVillageScene(W,H){
    [[x+27,y+22,8],[x+42,y+16,6.5]].forEach(([a,b,r])=>{shadow(a,b,r*2,r*2,0,.2,2,3);ell(a,b,r,r,'#9a7443',1.2);ell(a,b,r*.76,r*.76,'#5e4326',.7);ell(a-r*.2,b-r*.2,r*.28,r*.2,'rgba(255,226,180,.35)',0)});   /* cuves de tannage */
    rct(x-14,y+35,24,6,0,'#8a6a3e',1);[[x-20,y+35],[x-8,y+35]].forEach(([a,b])=>post(a,b,1.2));crate(x+36,y+34,7,.2);pgn([[x+46,y+30],[x+52,y+29],[x+54,y+34],[x+47,y+36]],'#946236',.9)})}
 
+ /* -- échoppe du marchand : charpente, auvent rayé, étals et enseigne aux écus -- */
+ {const l=V('marchand'),x=l.x,y=l.y;add(y+26,()=>{
+   roof(x-14,y-8,52,34,0,ATL_ROOF[1]);dress(x-14,y-8,52,34,0,{n:3,moss:1});
+   post(x-34,y+18,1.8);post(x+8,y+18,1.8);rct(x-13,y+20,34,8,0,'#d7c49a',1);
+   for(let i=-2;i<=2;i++){rct(x+i*7,y+20,6,8,0,i%2?'#6f4428':'#b58b4a',.8)}
+   rct(x+20,y+4,12,16,0,'#b58b4a',1);rct(x+20,y+2,16,5,0,'#6f4428',1);
+   shadow(x-20,y+31,11,6,0,.18,2,2);crate(x-20,y+31,7,.15);
+   shadow(x+22,y+30,10,6,0,.18,2,2);crate(x+22,y+30,7,-.1);
+   ell(x+20,y-2,2.4,2.4,'#d8b55b',1);line(x+20,y-5,x+20,y+1,.7,INK);
+ })}
+
  /* -- herboriste : chaumière, appentis, potager clos en planches, séchoir à herbes, ruches -- */
  {const l=V('herbo'),x=l.x,y=l.y;add(y+24,()=>{
    roof(x-30,y+2,26,22,.06,ATL_ROOF[3]);dress(x-30,y+2,26,22,.06,{n:2});roof(x+8,y-8,48,36,-.04,'#c2a25c');dress(x+8,y-8,48,36,-.04,{n:3,moss:1});
@@ -137,16 +151,25 @@ function atlVillageScene(W,H){
    [[x+36,y-14],[x+36,y+2]].forEach(([a,b])=>post(a,b,1.7));line(x+36,y-14,x+36,y+2,1.4,INK);[[-11,'#6d4a7a'],[-6,'#6b7f3f'],[-1,'#7e9648'],[4,'#6d4a7a']].forEach(([d,c])=>ell(x+40,y+d+8,2.2,3.4,c,.7));   /* herbes qui sèchent */
    barrel(x-40,y-18,4.5);[[x+38,y+20],[x+44,y+16]].forEach(([a,b])=>{ell(a,b,3.4,3,'#d9bb6e',.9);line(a-2.4,b,a+2.4,b,.5,INK)})})}   /* ruches */
 
- /* -- clocher fissuré + nef + petit cimetière clos -- */
- {const l=V('clocher'),x=l.x,y=l.y;add(y+30,()=>{
-   fence0([[x+4,y-46],[x-50,y-46],[x-50,y-32]]);fence0([[x-50,y-18],[x-50,y+3]]);
-   [[-38,-30],[-30,-37],[-18,-31],[-42,-16],[-12,-38],[-28,-22]].forEach(([a,b],i)=>{shadow(x+a,y+b,5,7,0,.18,1.5,2.5);rct(x+a,y+b,5,7,i*.07,'#b5a88c',.9);line(x+a,y+b-1.5,x+a,y+b+2,.6,'rgba(59,38,22,.6)')});   /* stèles */
-   roof(x-18,y+20,56,34,0,'#68707a');dress(x-18,y+20,56,34,0,{n:3,moss:1});rct(x-46,y+20,5,10,0,'#d7c49a',.8);
-   [[-34,11],[-18,11],[-2,11]].forEach(([a,b])=>rct(x+a,y+b,5,3,0,'#bdb7a8',.8));   /* contreforts */
-   cx.strokeStyle='#2a2018';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(x-45,y+17);cx.lineTo(x-45,y+23);cx.moveTo(x-48,y+19.5);cx.lineTo(x-42,y+19.5);cx.stroke();   /* croix du pignon */
-   roof(x+24,y-12,36,36,0,'#4d535d',{hip:1,dx:8,dy:10});
-   cx.strokeStyle='rgba(20,14,10,.8)';cx.lineWidth=1.3;cx.lineJoin='round';cx.beginPath();cx.moveTo(x+24,y-12);cx.lineTo(x+19,y-4);cx.lineTo(x+22,y-1);cx.lineTo(x+14,y+5);cx.stroke();   /* la fissure */
-   ell(x+24,y-12,2.6,2.6,'#b0793a',1);crow(x+27,y-8,.5,.9)})}
+ /* -- grande tour du mage : l'ancien clocher fissuré, consolidé autour de la cloche muette -- */
+ {const l=V('clocher'),x=l.x,y=l.y;add(y+22,()=>{cx.save();cx.translate(x,y);cx.scale(.68,.76);cx.translate(-x,-y);
+   fence0([[x+39,y-49],[x-42,y-49],[x-42,y-30]]);fence0([[x-42,y-13],[x-42,y+16]]);
+   [[-32,-38],[-23,-43],[-12,-36],[-36,-21],[-19,-23],[-7,-39]].forEach(([a,b],i)=>{shadow(x+a,y+b,5,7,0,.18,1.5,2.5);rct(x+a,y+b,5,7,i*.07,'#b5a88c',.9);line(x+a,y+b-1.5,x+a,y+b+2,.6,'rgba(59,38,22,.6)')});
+   /* nef basse et grande tour carrée à contreforts, trois étages de fenêtres, toit en poivrière */
+   roof(x-23,y+29,68,42,0,'#8a6a3e');dress(x-23,y+29,68,42,0,{n:4,moss:1});
+   rct(x-19,y-42,48,76,0,'#c9b894',1.8);rct(x+3,y-42,26,76,0,'#a88e66',1.1);
+   [-42,-18,7,30].forEach(v=>{line(x-24,y+v,x+34,y+v,1.2,'#b2aa95');line(x-24,y+v+2,x+34,y+v+2,.7,'rgba(36,31,29,.7)')});
+   [-14,3,20].forEach(v=>[-11,14].forEach(a=>{rct(x+a-3,y+v-5,6,11,0,'#493522',.9);ell(x+a-1,y+v-3,1.3,1.6,'#d7c49a',0)}));
+   [[-22,-34],[-22,25],[31,-34],[31,25]].forEach(([a,b])=>{rct(x+a,y+b,7,18,0,'#9b9b8e',.9);line(x+a,y+b,x+a+7,y+b,1,'#d0c3a7')});
+   roof(x-22,y-49,54,38,0,'#7c2d22',{hip:1,dx:7,dy:9});
+   cx.fillStyle='#b0793a';cx.beginPath();cx.moveTo(x-20,y-66);cx.lineTo(x+7,y-50);cx.lineTo(x-20,y-50);cx.closePath();cx.fill();cx.strokeStyle=INK;cx.lineWidth=1;cx.stroke();
+   line(x+6,y-51,x+6,y-70,1.5,'#4a3525');ell(x+6,y-71,2.5,2.5,'#d8bd79',.8);
+   /* lueur arcanique discrète aux fenêtres et cloche conservée dans la maçonnerie */
+   ell(x+5,y-35,5.2,6,'#3b2616',.8);ell(x+5,y+13,3.8,3.8,'#3b2616',0);
+   cx.strokeStyle='rgba(20,14,10,.8)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x+8,y-48);cx.lineTo(x+3,y-30);cx.lineTo(x+8,y-20);cx.lineTo(x+2,y-6);cx.stroke();
+   line(x+5,y-41,x+5,y-34,1.2,'#d7c49a');pgn([[x+1,y-36],[x+9,y-36],[x+8,y-30],[x+2,y-30]],'#b58b4a',1);ell(x+5,y-30,1,1,'#4a3220',0);crow(x+29,y-38,.55,.9);
+   cx.restore();
+ })}
 
  /* -- emplacement réservé : la prêtresse n'est pas encore installée (fondations au sol, piquets à fanions) -- */
  {const l=V('pretesse'),x=l.x,y=l.y;add(y+10,()=>{

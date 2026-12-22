@@ -196,6 +196,15 @@ function atlSite(t,x,y,k,I){
   pg=(a,col)=>{poly(a.map(([u,v])=>P(u,v)),col);cx.strokeStyle=ATL_INK;cx.lineWidth=lw;cx.lineJoin='round';atlPl(a.map(([u,v])=>P(u,v)));cx.closePath();cx.stroke()},
   roof=(u,v,L,W,th,col,ch)=>atlRoof(X+u*k,Y+v*k,L*k,W*k,th,col,k,r,ch,false),
   F={
+  tour_mage:()=>{sh(.5,.9,.34);pg([[.34,.92],[.34,.38],[.4,.32],[.6,.32],[.66,.38],[.66,.92]],'#9ca69a');
+   pg([[.34,.38],[.4,.32],[.6,.32],[.66,.38],[.58,.44],[.42,.44]],'#d7cba8');
+   pg([[.5,.06],[.36,.34],[.64,.34]],'#6f7467');ln(.5,.06,.5,.32,.025,'#4f3020');
+   cx.fillStyle='#4a3525';cx.fillRect(X+.47*k,Y+.72*k,k*.06,k*.20);cx.fillStyle='rgba(255,218,126,.9)';
+   [[.42,.48],[.58,.48],[.42,.62],[.58,.62]].forEach(([u,v])=>{cx.fillRect(X+u*k-k*.035,Y+v*k-k*.035,k*.07,k*.09);cx.strokeStyle='rgba(68,48,30,.8)';cx.lineWidth=Math.max(.8,k*.018);cx.strokeRect(X+u*k-k*.035,Y+v*k-k*.035,k*.07,k*.09)});
+   cx.strokeStyle='rgba(92,198,205,.75)';cx.lineWidth=Math.max(.8,k*.012);
+   for(let i=0;i<3;i++){const u=.5+(i-1)*.12,v=.18+i*.08;cx.beginPath();cx.arc(X+u*k,Y+v*k,k*.025,0,7);cx.stroke()}
+   const glow=z=>{cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(X+.5*k,Y+.5*k,0,X+.5*k,Y+.5*k,k*.48);g.addColorStop(0,'rgba(112,220,210,'+(0.14+.04*Math.sin(r(1)*6.28))+')');g.addColorStop(1,'rgba(112,220,210,0)');cx.fillStyle=g;cx.beginPath();cx.arc(X+.5*k,Y+.5*k,k*.48,0,7);cx.fill();cx.globalCompositeOperation='source-over'};
+   glow();[[.18,.78],[.82,.78],[.15,.9],[.85,.9],[.28,.94],[.72,.94]].forEach(([u,v])=>{const s=k*(.08+.04*r(u*20+v));sh(u,v,s/k)})},
   camp:()=>{sh(.5,.84,.3);pg([[.5,.5],[.28,.82],[.72,.82]],'#d9c7a0');pg([[.5,.5],[.5,.82],[.72,.82]],'rgba(70,46,22,.22)');pg([[.5,.64],[.44,.82],[.56,.82]],'#4a3220');ln(.5,.5,.5,.42,.02);
    [[.84,.84],[.9,.8],[.9,.9],[.8,.9]].forEach(([u,v])=>st(u-.04,v-.04,.022));cx.fillStyle='#d98a3a';cx.beginPath();cx.ellipse(X+.86*k,Y+.82*k,k*.03,k*.045,0,0,7);cx.fill()},
   ferme:()=>{sh(.5,.86,.36);roof(.42,.62,.46,.28,(r(1)-.5)*.3,ATL_ROOF[2],true);roof(.78,.72,.26,.2,1.5708+(r(2)-.5)*.2,ATL_ROOF[3],false);

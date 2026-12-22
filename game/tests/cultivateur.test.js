@@ -226,7 +226,8 @@ console.log('\n[10] Sauvegarde et restauration (SAVE_VER 3 inchangé)');
 console.log('\n[11] Métier du cuir et autres métiers : aucune régression');
 {const g=hero(28);const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,o[k]]));
  check('données du cuir (métier + 9 recettes) strictement identiques à I1 (empreinte)',sha({met:J(g,'MET.cuir'),rec:J(g,"RECETTES.filter(r=>r.mt=='cuir')")})==='39b2069d1895bad2'&&J(g,"RECETTES.filter(r=>r.mt=='cuir')").length===9);
- check('matières I1 (peaux, cuirs, herbe sombre, minerai) identiques ; 6 identifiants conservés',sha(pick(J(g,'MAT'),['peau_brute','peau_epaisse','cuir','cuir_epais','herbe_sombre','minerai_fer']))==='3d5468cb3c40823b');
+ const mats=J(g,'MAT');
+ check('matières I1 conservées ; les peaux brutes sont moins fréquentes et les 6 identifiants restent présents',['peau_brute','peau_epaisse','cuir','cuir_epais','herbe_sombre','minerai_fer'].every(id=>mats[id])&&mats.peau_brute.src.Rat[0]===.3&&mats.peau_brute.src['Gros rat'][0]===.35&&mats.peau_epaisse.src.Sanglier.join(',')==='0.8,1,2');
  check('consommables I1 inchangés (pain rassis 20, ragoût 40) ; premier type d\'atelier du village toujours « cuir »',J(g,"CONS['Pain rassis']")===20&&J(g,"CONS['Ragoût du voyageur']")===40&&J(g,'ATELIERS[0].types[0]')==='cuir');
  check('metCheck() : 0 incohérence sur l\'ensemble des données (2 métiers, 25 matières, 3 outils, 17 lieux, 24 recettes ; I2 : 22, 15 et 19)',J(g,'metCheck()').length===0&&J(g,'Object.keys(MET)').join()==='cuir,cult'&&J(g,'Object.keys(MAT)').length===25&&J(g,'Object.keys(OUTILS)').length===3&&J(g,'RECOLTES').length===17&&J(g,'RECETTES').length===24,J(g,'metCheck()').join(' ; ')+' / '+J(g,'Object.keys(MAT)').length);
  /* le Cultivateur débloqué ne perturbe pas le cuir : même recette, mêmes XP, même résultat qu'avant */

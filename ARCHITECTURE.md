@@ -84,6 +84,7 @@ Exploration
 Combat
 
 * Règles : `combat/combat.js` (`startCombat`, sorts, tour des ennemis, `win()` / `lose()`), `combat/status.js`, `combat/enemy-ai.js`, données `data/spells.js` et `data/monsters.js`. Plateau de 8 × 8 cases, points d'action (PA) et de mouvement (PM), 7 sorts par classe, statuts. `startCombat` ne fait rien tant qu'un combat (`C`) existe.
+* Les spécialisations de héros sont additives : `data/specialisations.js` décrit les quatre voies et leurs capacités, `game/specialisations.js` vérifie les niveaux, les achats à 10 écus et les capacités apprises, et `ui/specialisations.js` fournit l'interface du mage. Les règles de combat restent dans `combat/combat.js`; les capacités apprises sont ajoutées à la liste existante sans remplacer les sorts historiques.
 * Deux rendus pour les mêmes règles. Vue du dessus (par défaut) : `combat/combat-top.js` ne contient aucune règle de jeu ; il lit l'état `C`, dessine le plateau, les jetons et les décors, et n'écrit dans les unités que des repères d'affichage. Il est actif quand `C.td` est vrai, c'est-à-dire quand le réglage `combat` est activé et que `tdDraw` existe (`tdOn()` dans `combat/grid.js`).
 * Raccords : `cdraw()` (`combat-render.js`) délègue à `tdDraw` quand `C.td` est vrai ; `cfit()` (`combat-ui.js`) appelle `tdFit()` ; la saisie tactile passe par `tdCell`, `tdUnitAt` et `tdHeroAt`. Les effets (impacts, projectiles, textes flottants) restent ceux de `combat-render.js`.
 * Repli : avec le réglage `combat` désactivé (`?rendu=ancien`, ou `?rendu=atlas,ui`), le rendu isométrique historique (`combat-scene.js` + `combat-render.js`) travaille seul, comme avant.
@@ -92,6 +93,7 @@ Combat
 Personnage, progression et inventaire
 
 * `data/classes.js` (Guerrier, Archer), `game/player.js` (XP, niveaux, sac de 20 lignes), `game/equipment.js` et `data/equipment.js` (emplacements, objets, raretés). Caractéristiques = base + équipement.
+* Spécialisations héroïques : `P.spec` contient l'identifiant unique choisi au niveau 5; `P.learned` contient les capacités achetées. Ces champs sont facultatifs, normalisés dans `normSave`, validés contre la classe et sans changement de `SAVE_VER` (reste à 3).
 * Le sac (20 lignes) contient les objets, équipements, outils et consommables ; les ressources s'empilent dans la réserve `P.res`, sans limite d'emplacements. Un butin en attente existe aussi.
 * Quêtes : `game/quests.js` et `data/quests.js`. Donjons : `game/dungeon.js` et `data/dungeon.js`.
 

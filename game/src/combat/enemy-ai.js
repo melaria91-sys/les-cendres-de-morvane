@@ -29,7 +29,7 @@ const ePref=(e,d)=>eRole(e)=='distance'?(d<2?-(e.po+1):d-e.po):0;
 function eFire(e,all){const H=C.pl,r=Math.max(1,e.po|0),o=[];
   for(let x=Math.max(0,H.x-r);x<=Math.min(G-1,H.x+r);x++)for(let y=Math.max(0,H.y-r);y<=Math.min(G-1,H.y+r);y++){
     const d=Math.abs(x-H.x)+Math.abs(y-H.y);
-    if(d<1||d>r||(all?C.ob.has(x+','+y):occ(x,y,e)))continue;
+    if(d<1||d>r||(all?C.ob.has(x+','+y):occ(x,y,e))||!lineClear(x,y,H.x,H.y))continue;
     o.push([x,y,d])}
   return o}
 

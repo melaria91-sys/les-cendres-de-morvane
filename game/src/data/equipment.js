@@ -32,6 +32,11 @@ const ITEMS=[
 {id:'cape_lueurs',n:'Cape de lueurs',e:'🧥',slot:'cape',r:3,s:{d:2,crit:6,critd:15},src:'Feu follet',ch:.2},
 {id:'plastron_pierre',n:'Plastron de pierre',e:'🦺',slot:'chest',r:3,s:{a:3,hp:12},src:'Golem de pierre',ch:.2},
 {id:'cape_ours',n:"Cape de fourrure d'ours",e:'🧥',slot:'cape',r:3,s:{a:2,hp:16,crit:3},src:'Ours des neiges',ch:.2},
+{id:'racine_gardien',n:'Talisman du Nœud',e:'🌿',slot:'belt',r:3,s:{a:1,hp:12,pp:3,esq:3}},
+{id:'cape_corbeau',n:'Cape du Nid cendreux',e:'🧥',slot:'cape',r:3,s:{d:1,crit:6,critd:20,prec:4}},
+{id:'plume_mere',n:'Broche de la Mère cendreuse',e:'🪶',slot:'cape',r:3,s:{d:1,crit:5,critd:5,prec:3,esq:3}},
+{id:'basalte_veilleur',n:'Garde-bras du veilleur',e:'🪨',slot:'hands',r:3,s:{f:1,a:2,hp:8,prec:2}},
+{id:'cristal_ancien',n:'Sceau du Souffle Blanc',e:'❄️',slot:'belt',r:3,s:{d:1,a:1,hp:10,pp:3,esq:2}},
 {id:'chapeau_epouvantail',n:"Chapeau de l'Épouvantail",e:'🎩',slot:'head',r:3,s:{d:2,a:1,hp:8,prec:4,crit:3}},
 {id:'cape_paille',n:'Cape de paille ardente',e:'🧥',slot:'cape',r:3,s:{f:1,a:1,hp:10,crit:4,critd:15}},
 {id:'battant_cloche',n:'Battant de la cloche muette',e:'🔔',slot:'belt',r:3,s:{f:1,d:1,a:1,hp:10,pp:5}},
@@ -44,4 +49,7 @@ const ITEMS=[
 {id:'bottes_cuir',n:'Bottes de cuir',e:'🥾',slot:'feet',r:0,s:{a:1,hp:4,esq:3}},
 {id:'capuchon_cuir',n:'Capuchon de cuir',e:'🧢',slot:'head',r:1,s:{a:1,hp:10,esq:2}},
 {id:'cuirasse_cuir',n:'Cuirasse de cuir épais',e:'🦺',slot:'chest',r:2,s:{a:3,hp:9,pp:1,esq:2}},
-{id:'cape_pisteur',n:'Manteau du pisteur',e:'🧥',slot:'cape',r:3,s:{d:1,a:1,hp:10,esq:4}}];
+{id:'cape_pisteur',n:'Manteau du pisteur',e:'🧥',slot:'cape',r:3,s:{d:1,a:1,hp:10,esq:4}},
+/* Équipement peu commun du marchand : alternatives de progression, en dessous des récompenses de quête du même emplacement. */
+{id:'cape_marcheur',n:'Cape de marcheur',e:'🧥',slot:'cape',r:1,s:{d:1,esq:3,hp:3}},
+{id:'gilet_matelasse',n:'Gilet matelassé',e:'🦺',slot:'chest',r:1,s:{a:2,hp:6,esq:1}}];

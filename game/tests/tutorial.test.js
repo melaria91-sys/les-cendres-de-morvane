@@ -18,7 +18,7 @@ const fresh=(seed=1)=>{const g=G(seed);g.ev("csStart('g')");return g};          
 const start=(seed=1)=>{const g=fresh(seed);g.ev('zclose()');g.ev(NEUTRE);return g};            /* introduction fermée, horloge virtuelle */
 const tick=g=>g.ev('__now=trav.t0+trav.dur;tickTravel()');
 const finish=g=>{let k=0;while(g.ev('!!trav')&&k++<200)tick(g);return k};
-const toEdge=(g,x=10,y=3)=>{g.ev(`askTravel(${x},${y})`);finish(g)};                          /* touche l'inconnu : marche jusqu'à la lisière, la fenêtre d'expédition s'ouvre */
+const toEdge=(g,x=10,y=3)=>{g.ev(`askTravel(${x},${y})`);const b=[...el(g,'zno').children].find(x=>/Aller à la lisière/.test(x.textContent));if(b)b.click();finish(g)};                          /* prépare l'approche, puis rejoint la lisière */
 const sheetOpen=g=>g.ev('zopen()')&&/Expédition/.test(el(g,'znt').textContent);
 const btn=(g,re)=>[...el(g,'zno').children].find(b=>re.test(b.textContent));
 const reopen=g=>{g.ev('saveGame(1)');const h=G(7,g.w.localStorage.getItem(K));h.ev('loadGame()');h.ev(NEUTRE);return h};
@@ -88,9 +88,9 @@ T(()=>{const g=start(2);toEdge(g);
  check('la 1re fenêtre d’expédition affiche le conseil (brume, rencontre aussitôt, « Arrêter »)',sheetOpen(g)&&/La brume cache des dangers/.test(el(g,'znd').textContent)&&/rencontre/.test(el(g,'znd').textContent)&&/Arrêter/.test(el(g,'znd').textContent),el(g,'znd').textContent.slice(-220));
  check('la fenêtre garde ses puces, son cap et ses deux boutons (le conseil s’ajoute, rien ne disparaît)',el(g,'znd').querySelectorAll('[data-n]').length===4&&/Cap :/.test(el(g,'znd').textContent)&&!!btn(g,/🔥 Explorer/)&&!!btn(g,/Annuler/));
  check('le conseil est noté comme lu (P.tips.exp), dès l’affichage',g.ev('P.tips.exp')===1);
- btn(g,/Annuler/).click();g.ev('askTravel(10,3)');
+ btn(g,/Annuler/).click();toEdge(g);
  check('2e ouverture : la fenêtre est la même, SANS le conseil',sheetOpen(g)&&!/La brume cache des dangers/.test(el(g,'znd').textContent)&&el(g,'znd').querySelectorAll('[data-n]').length===4);
- btn(g,/Annuler/).click();const h=reopen(g);h.ev('askTravel(10,3)');
+ btn(g,/Annuler/).click();const h=reopen(g);toEdge(h);
  check('après fermeture et réouverture du jeu, le conseil n’est pas rejoué',sheetOpen(h)&&!/La brume cache des dangers/.test(el(h,'znd').textContent)&&h.ev('P.tips.exp')===1)});
 T(()=>{const g=start(3);g.ev("qTalk('aldric')");btn(g,/Accepter/).click();g.ev('zclose()');const h=reopen(g);
  check('une partie du tutoriel qui a déjà une quête mais jamais d’expédition voit le conseil (pas de « partie ancienne » par erreur)',h.ev('P.tips.exp')===undefined&&h.ev('P.tips.intro')===1&&h.ev('P.tips.start')===1);

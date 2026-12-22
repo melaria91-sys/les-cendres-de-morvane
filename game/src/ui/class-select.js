@@ -5,6 +5,7 @@ let csSelected=null;
 const CSINFO={
 g:{main:'Force',attack:'Corps à corps',perks:c=>['Très résistant : '+c.hp+' PV et '+fmtN(c.a/2)+' points d’armure pour encaisser les coups.','Combat au corps à corps avec une épée et un bouclier.','La Force renforce ses sorts de dégâts.']},
 a:{main:'Dextérité',attack:'À distance',perks:(c,at)=>['Attaque de loin avec son arc, sur une portée de '+at.a+' à '+at.b+' cases.','Sa Dextérité améliore sa précision et son esquive.','Plus fragile : '+c.hp+' PV et '+fmtN(c.a/2)+' point d’armure.']}}
+CSINFO.m={main:'Dextérité',attack:'Magie à portée modérée',perks:c=>['Deux voies : Arcaniste des runes ou Tisseur de cendres.','Sorts de contrôle, protections, invocations et zones persistantes.','Fragile au contact : '+c.hp+' PV et '+fmtN(c.a/2)+' point d’armure.']};
 const CSDETAIL=$('classDetails'),CSSTATS=$('classStats'),CSPERKS=$('classPerks'),CSCONFIRM=$('classConfirmBtn'),CSCONFIRMLABEL=$('classConfirmLabel');
 function csDisarm(){csArmed=null;csSelected=null;CSB.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-expanded','false')});if(CSDETAIL)CSDETAIL.hidden=true;if(CSCONFIRM){CSCONFIRM.disabled=true;CSCONFIRM.classList.remove('warning')}if(CSCONFIRMLABEL)CSCONFIRMLABEL.textContent='Choisis une classe'}
 function csSelect(k){const c=CL[k],info=CSINFO[k];if(!c||!info)return;csDisarm();csSelected=k;
@@ -46,7 +47,7 @@ c.textAlign='left';c.lineWidth=1;c.strokeStyle=INK;c.fillStyle=BASE;c.fillRect(2
 c.fillStyle=INK;c.font='italic 13px Georgia,serif';c.fillText('connu',250,134);c.fillText('brume',250,152);c.fillText('lieu cité',250,170);c.fillText('toi',250,188);c.fillStyle=RED;c.font='700 16px Georgia,serif';c.fillText('?',232,170);c.beginPath();c.moveTo(236.5,182);c.lineTo(240.5,188);c.lineTo(236.5,194);c.lineTo(232.5,188);c.fill();
 const g=c.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,W*.68);g.addColorStop(0,'rgba(30,18,8,0)');g.addColorStop(1,'rgba(30,18,8,.6)');c.fillStyle=g;c.fillRect(0,0,W,H);c.strokeStyle='rgba(44,31,19,.6)';c.lineWidth=1;c.strokeRect(6.5,6.5,W-13,H-13)}   /* bords brûlés et cadre */
 function csStart(k){const c=CL[k];if(!backupSave())return;csDisarm();SID=svNewId();
-P={cls:k,n:c.n,lv:1,xp:0,hp:c.hp,mp:c.mp,eq:{},bn:{},mt:{},tips:{intro:1}};recalc();inv=c.inv.map(i=>[...i]);
+P={cls:k,n:c.n,lv:1,xp:0,ecu:ECU_START,hp:c.hp,mp:c.mp,eq:{},bn:{},mt:{},shop:{},contracts:{},ecuRewards:{},recoveryUsed:0,recoveryPending:0,tips:{intro:1},spec:null,learned:{}};ecoShopNorm();ecoContractNorm();recalc();inv=c.inv.map(i=>[...i]);
 amb();$('cs').style.display='none';vis.v=1;startReveal();fit();hud();draw();log('Tu t\'éveilles aux portes du village. Les terres sombres t\'attendent.');csIntro()}
 CSB.forEach(b=>b.onclick=()=>csSelect(b.dataset.c));
 if(CSCONFIRM)CSCONFIRM.onclick=csConfirm;

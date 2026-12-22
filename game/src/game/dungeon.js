@@ -13,7 +13,7 @@ const pr=s.r>0&&s.r<=n?d.rooms[s.r-1]:null;if(pr&&pr.rest&&!s.rs.includes(s.r-1)
 else o.push(['🔁 Recommencer le donjon',()=>{s.r=0;s.rs=[];djShow(id,'<p>Les salles se sont refermées derrière toi.</p>')}]);
 o.push(['Quitter le donjon',zclose]);zshow(d.e+' '+d.n,h,o)}
 function djFight(id){const d=DJ[id],s=DS[id],r=dgRooms(d)[s.r],boss=s.r==d.rooms.length;zn.style.display='none';
-startCombat(d.sc,{en:r.en.map(([nm,lv])=>[dgMon(nm),lv]),dj:{id,room:s.r},nm:d.n+' : '+r.n,lb:d.b,obn:boss?3:7,boss})}
+startCombat(d.sc,{en:r.en.map(([nm,lv])=>[dgMon(nm),lv]),dj:{id,room:s.r},nm:d.n+' : '+r.n,lb:d.b,obn:r.obn==null?(boss?3:7):r.obn,boss})}
 function djRest(id){const s=DS[id],v=Math.min(Math.round(P.hpm*.3),P.hpm-P.hp);P.hp+=v;t+=600;s.rs.push(s.r-1);hud();djShow(id,`<p class="hl">🕯️ Tu te recueilles près de l'autel : +${v} PV.</p>`)}
 function djDone(dj){const d=DJ[dj.id],s=DS[dj.id],last=dj.room==d.rooms.length,room=last?d.boss:d.rooms[dj.room];s.r=dj.room+1;let h=`<p class="hl">✅ ${room.n} : salle vaincue !</p>`;
 if(!last&&room.rw)h+=djGive(room.rw,'Butin de la salle :');if(last){h+=djGive(s.c?d.rw2:d.rw,s.c?'Butin du boss :':'Récompense du donjon :');s.c++}

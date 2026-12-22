@@ -178,7 +178,8 @@ const TDP={f:[tdPine,tdDead,tdMenhir],m:[tdPeak,tdRocks,tdIce],v:[tdBarrel,tdRui
 function tdProps(z){const cs=TD.cs;let bell=false;TD.fire=[];
 C.ob.forEach((v,k)=>{const[x,y]=k.split(',').map(Number),[a,b]=tdCenter(x,y),q=tdRng(x*131+y*17+Math.floor(C.seed*100));
 if(C.b=='v'&&v==0&&!bell){bell=true;tdBell(z,a,b,cs,q)}   /* la cloche est unique dans l'histoire : seule la première case de variante 0 la porte (comme l'ancien rendu) */
-else((TDP[C.b]||TDP.c)[v]||tdBale)(z,a,b,cs,q)})}
+else((TDP[C.b]||TDP.c)[v]||tdBale)(z,a,b,cs,q);
+z.save();z.strokeStyle='rgba(12,8,9,.92)';z.lineWidth=Math.max(2,cs*.045);z.strokeRect(TD.x0+x*cs+1,TD.y0+y*cs+1,cs-2,cs-2);z.strokeStyle='rgba(218,180,112,.35)';z.lineWidth=1;z.strokeRect(TD.x0+x*cs+2.5,TD.y0+y*cs+2.5,cs-5,cs-5);z.restore()})}
 
 /* vignette : mêmes bandes haut et bas que scVig (raccord avec la barre du haut et le panneau du bas), assombrissement des bords plus léger (le plateau doit rester lisible dans les coins) */
 function tdVig(W,H,d){const c=document.createElement('canvas');c.width=Math.round(W*d);c.height=Math.round(H*d);const z=c.getContext('2d');z.setTransform(d,0,0,d,0,0);
@@ -201,7 +202,7 @@ z.save();
 if(C.thr)box(ks(C.thr),'rgba(222,110,52,.20)','rgba(255,172,98,.75)',1.3,[],1.5);
 if(C.rch)box([...C.rch].filter(([k,dv])=>dv>0).map(([k])=>k.split(',').map(Number)),'rgba(255,238,160,'+(.20+.08*pu)+')','rgba(255,244,176,1)',1.6,[5,4],3.2,'rgba(30,20,4,.62)');
 const s=TD.spl;
-if(s&&(s.k||'dmg')!='self'){const k=s.k||'dmg',R=new Set(),L=[];for(let y=0;y<G;y++)for(let x=0;x<G;x++){const d=Math.abs(x-pl.x)+Math.abs(y-pl.y);if((k=='aoe'?d>0&&d<=(s.r||1):d>=s.a&&d<=s.b)&&!C.ob.has(x+','+y)){R.add(x+','+y);L.push([x,y])}}
+if(s&&spellTarget(s)!='self'){const R=new Set(),L=[];for(let y=0;y<G;y++)for(let x=0;x<G;x++)if(spellCellOk(s,x,y)){R.add(x+','+y);L.push([x,y])}
 box(L,'rgba(64,180,174,'+(.15+.04*pu)+')',null,0,[],0);z.beginPath();
 L.forEach(([x,y])=>{const X=x0+x*cs,Y=y0+y*cs;[[0,-1,X,Y,X+cs,Y],[1,0,X+cs,Y,X+cs,Y+cs],[0,1,X,Y+cs,X+cs,Y+cs],[-1,0,X,Y,X,Y+cs]].forEach(([dx,dy,a,b,c,e])=>{if(!R.has((x+dx)+','+(y+dy))){z.moveTo(a,b);z.lineTo(c,e)}})});
 z.lineCap='round';z.setLineDash([6,4]);z.strokeStyle='rgba(4,30,34,.7)';z.lineWidth=3.8;z.stroke();z.strokeStyle='rgba(140,238,228,1)';z.lineWidth=2;z.stroke();z.setLineDash([]);z.lineCap='butt';
@@ -247,18 +248,19 @@ if(!u.p&&u.dr=='wisp'&&!artOk(tdArt(u)||'')){z.save();z.beginPath();z.arc(x,y,R*
 if(u.ht){const f=1-(ts-u.ht)/220;if(f>0){z.globalAlpha=al*Math.min(1,f)*.6;z.fillStyle='#fff';z.beginPath();z.arc(x,y,R*.9,0,7);z.fill()}}
 z.restore()}
 /* seconde passe (après tous les jetons, pour que rien ne les recouvre) : jauge de vie et niveau (chpb : même jauge que l'ancien rendu), statuts */
-function tdStat(z,u,x,y,al){const L=(u.st||[]).slice(0,4);if(!L.length)return;const w=L.length*12+4;z.save();z.globalAlpha=al;rrect(z,x-w/2,y-7,w,13,6.5);z.fillStyle='rgba(12,7,12,.78)';z.fill();z.font='10px serif';z.textAlign='center';z.textBaseline='middle';z.fillStyle='#f3e3c3';L.forEach((v,i)=>z.fillText(STX[v.k][0],x-(L.length-1)*6+i*12,y));z.restore()}
+function tdStat(z,u,x,y,al){const L=(u.st||[]).slice(0,6);if(!L.length)return;const w=L.length*14+5;z.save();z.globalAlpha=al;rrect(z,x-w/2,y-8,w,16,8);z.fillStyle='rgba(12,7,12,.9)';z.fill();z.strokeStyle='rgba(235,220,190,.7)';z.lineWidth=1;z.stroke();z.font='11px serif';z.textAlign='center';z.textBaseline='middle';z.fillStyle='#fff4d6';L.forEach((v,i)=>z.fillText((STX[v.k]||['•'])[0],x-(L.length-1)*7+i*14,y));z.restore()}
 function tdOver(z,u,dt){if(u.hp<=0||!u.ta)return;chpb(z,u,u.tx,u.ty-u.tr-7,dt,u.ta);tdStat(z,u,u.tx,u.ty+u.tr-3,u.ta)}
+function tdFields(z,ts){const cs=TD.cs;const paint=(x,y,kind,element,life)=>{const[a,b]=tdCenter(x,y),pulse=.82+.18*Math.sin(ts/150+x*2+y),col=element=='fire'?'#ff7838':element=='ice'?'#9feaff':element=='poison'?'#9cdc63':kind=='sanctuary'?'#ffe58c':'#b99cff';z.save();z.globalAlpha=.72;z.fillStyle=col;z.strokeStyle=col;z.lineWidth=Math.max(2,cs*.045);if(kind=='glyph'||kind=='sanctuary'){z.beginPath();for(let i=0;i<6;i++){const an=Math.PI/3*i-Math.PI/2,rx=a+Math.cos(an)*cs*.34,ry=b+Math.sin(an)*cs*.34;if(i)z.lineTo(rx,ry);else z.moveTo(rx,ry)}z.closePath();z.stroke();z.globalAlpha=.2;z.fill()}else{z.beginPath();z.ellipse(a,b,cs*.34,cs*.22,0,0,7);z.fill();z.globalAlpha=.85;z.beginPath();z.ellipse(a,b,cs*.38*pulse,cs*.25*pulse,0,0,7);z.stroke()}z.globalAlpha=.9;z.fillStyle='#fff4d6';z.font=`${Math.max(10,cs*.2)}px serif`;z.textAlign='center';z.textBaseline='middle';z.fillText(kind=='glyph'?'✧':kind=='ice'?'❄':kind=='trap'?'⌑':kind=='firezone'||kind=='embers'?'✦':kind=='sanctuary'?'✚':'·',a,b);z.restore()};if(C.ground)C.ground.forEach((life,k)=>{const[x,y]=k.split(',').map(Number);paint(x,y,'embers','fire',life)});if(C.fields)C.fields.forEach((f,k)=>{const[x,y]=k.split(',').map(Number);paint(x,y,f.kind,f.element,f.life)})}
 /* infobulle des dégâts prévus (sort choisi) : posée sur le bord bas du jeton ciblé, dans sa case */
-function tdChips(z){const s=TD.spl;if(!s||(s.k||'dmg')=='self')return;const r=dmgR(s),tx=r[0]+'–'+r[1],cs=TD.cs;C.en.forEach(u=>{if(u.hp<=0||!inRng(s,u))return;const[a,b]=pj(u.vx,u.vy);z.save();z.font='700 11px Cinzel,Georgia,serif';const w=z.measureText(tx).width+12;rrect(z,a-w/2,b+cs-17,w,16,8);z.fillStyle='rgba(30,10,12,.92)';z.fill();z.strokeStyle='#e0604f';z.lineWidth=1;z.stroke();z.fillStyle='#ffe0d0';z.textAlign='center';z.textBaseline='middle';z.fillText(tx,a,b+cs-8.5);z.restore()})}
+function tdChips(z){const s=TD.spl;if(!s||spellTarget(s)!='enemy')return;const r=dmgR(s),tx=r[0]+'–'+r[1],cs=TD.cs;C.en.forEach(u=>{if(u.hp<=0||!inRng(s,u))return;const[a,b]=pj(u.vx,u.vy);z.save();z.font='700 11px Cinzel,Georgia,serif';const w=z.measureText(tx).width+12;rrect(z,a-w/2,b+cs-17,w,16,8);z.fillStyle='rgba(30,10,12,.92)';z.fill();z.strokeStyle='#e0604f';z.lineWidth=1;z.stroke();z.fillStyle='#ffe0d0';z.textAlign='center';z.textBaseline='middle';z.fillText(tx,a,b+cs-8.5);z.restore()})}
 
 /* ── Image : même ordre que cdraw() (fond, surbrillances, unités, infobulles, effets, particules, ambiance, chiffres flottants, vignette, éclair de coup reçu, bandeau) ───────────────────────── */
 function tdDraw(ts){if(!C||!C.bg)return;const z=cz,W=CBT.W,H=CBT.H,dt=Math.min(.05,(ts-(CBT.lt||ts))/1000);CBT.lt=ts;let sx=0,sy=0;
 if(C.shk){const k=1-(ts-C.shk.t)/300;if(k>0){sx=(Math.random()-.5)*C.shk.m*k;sy=(Math.random()-.5)*C.shk.m*k}else C.shk=null}
-TD.spl=C.sel!=null?SP[P.cls][C.sel]:null;
-z.save();z.clearRect(0,0,W,H);z.translate(sx,sy);z.drawImage(C.bg,0,0,W,H);tdHll(z,ts);
-const U=[C.pl,...C.en].filter(u=>u.hp>0||(u.dt&&ts-u.dt<700));U.forEach(u=>cmv(u,dt));U.sort((p,q)=>p.vy-q.vy||p.vx-q.vx);
-U.forEach(u=>tdUnit(z,u,ts,dt));U.forEach(u=>tdOver(z,u,dt));
-tdChips(z);cfxl(z,ts);cptl(z,dt);caml(z,ts,dt);cftx(z,ts);z.restore();z.drawImage(C.vg,0,0,W,H);
+TD.spl=C.sel!=null?heroSpells()[C.sel]:null;
+z.save();z.clearRect(0,0,W,H);z.translate(sx,sy);z.drawImage(C.bg,0,0,W,H);tdFields(z,ts);tdHll(z,ts);
+const U=[C.pl,...C.en,...(C.ally||[])].filter(u=>u.hp>0||(u.dt&&ts-u.dt<700));U.forEach(u=>cmv(u,dt));U.sort((p,q)=>p.vy-q.vy||p.vx-q.vx);
+U.forEach(u=>tdUnit(z,u,ts,dt));
+tdChips(z);cfxl(z,ts);cptl(z,dt);caml(z,ts,dt);cftx(z,ts);U.forEach(u=>tdOver(z,u,dt));z.restore();z.drawImage(C.vg,0,0,W,H);
 if(C.hf){const a=1-(ts-C.hf)/480;if(a>0){const g=z.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.7);g.addColorStop(0,'rgba(190,20,20,0)');g.addColorStop(1,'rgba(190,20,20,'+.6*a+')');z.fillStyle=g;z.fillRect(0,0,W,H)}else C.hf=0}
 cban(z,ts)}
