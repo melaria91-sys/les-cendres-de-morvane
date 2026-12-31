@@ -1735,30 +1735,34 @@ html.rn-ui.pg.at #locCare .care-row button{flex:1 1 0}
 html.rn-ui.pg.at #locCare .care-row button:first-child{flex:1.35 1 0}
 html.rn-ui.pg.at #locCare .care-row button{height:22px;min-height:22px}
 </style><style>/* DEC-097 — combat « plateau plein écran », maquette validée par Quentin le
-   2026-12-31 après itération style vieux parchemin / encre. Portrait seulement :
+   2026-12-31 après itération style vieux parchemin / encre.
+   DEC-098 — correction sur sa photo iPhone : safe-areas réelles (boutons du bas
+   coupés), coverFoot masqué en combat, légende et didacticiel sous la carte
+   retirés, Fuir/Vitesse retirés, Fin du tour 48 px entièrement visible.
+   Portrait seulement :
    le combat sort de la page du grimoire pendant le combat (signets repliés,
    retour au grimoire après), plateau 376 px / cases 47 px à 414×896, aperçu
    net + Lancer toujours visibles (bande fixe 76 px), journal une ligne 30 px
    dépliable, sorts cartes parchemin 80 px. Le paysage garde la géométrie
    précédente. Bouton Combat de l'atlas intouché. */
-#clegend{display:none}
 @media (orientation:portrait){
 /* ---- Signets repliés pendant le combat, couverture/reliure/tranche visibles ---- */
 html.rn-ui.pg.fight nav button{transform:translateX(72px);pointer-events:none;opacity:.92}
-html.rn-ui.pg.fight #coverTitle{display:block;position:fixed;z-index:27;left:26px;right:26px;top:15px;text-align:center;pointer-events:none;
+html.rn-ui.pg.fight #coverFoot{display:none!important}
+html.rn-ui.pg.fight #coverTitle{display:block;position:fixed;z-index:27;left:26px;right:26px;top:max(15px,calc(env(safe-area-inset-top,0px) - 28px));text-align:center;pointer-events:none;
  font:700 11px Cinzel,Georgia,serif;letter-spacing:.34em;color:#c9a45c;text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden}
-html.rn-ui.pg.fight #sh,html.rn-ui.pg.fight body::after{left:0;right:0;top:40px;bottom:30px;width:auto;max-width:none;transform:none}
+html.rn-ui.pg.fight #sh,html.rn-ui.pg.fight body::after{left:0;right:0;top:max(40px,calc(env(safe-area-inset-top,0px) + 6px));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:auto;max-width:none;transform:none}
 html.rn-ui.pg.fight #sh{border-radius:0;overflow:hidden;padding:0;
  background:linear-gradient(90deg,#241708 0,#4a3420 10px,#2a1d11 14px,transparent 15px),
   repeating-linear-gradient(180deg,#cbbd97 0 3px,#8a7350 3px 4px,#d8c9a3 4px 7px,#6b5638 7px 8px) right/11px 100% no-repeat,
   radial-gradient(90% 60% at 20% 8%,rgba(90,66,42,.35),transparent 60%),linear-gradient(100deg,#3a2817,#241708 55%,#170f08);
  box-shadow:inset 0 0 70px rgba(0,0,0,.65)}
 html.rn-ui.pg.fight #shp{display:none}
-html.rn-ui.pg.fight #sh #cb{position:absolute;inset:0;max-width:none;margin:0;padding:8px 0 6px;background:transparent;z-index:1;overflow:hidden;
+html.rn-ui.pg.fight #sh #cb{position:absolute;inset:0;max-width:none;margin:0;padding:6px 0 8px;background:transparent;z-index:1;overflow:hidden;
  display:flex;flex-direction:column;align-items:center;gap:5px}
 html.rn-ui.pg.fight #cpn{display:contents}
 /* largeur commune : 390 px à 414 (plateau 376 + cadre), réduite aux petits écrans */
-html.rn-ui.pg.fight #ctop,html.rn-ui.pg.fight #cvw,html.rn-ui.pg.fight #clegend,
+html.rn-ui.pg.fight #ctop,html.rn-ui.pg.fight #cvw,
 html.rn-ui.pg.fight #cin,html.rn-ui.pg.fight #chr,html.rn-ui.pg.fight #act,
 html.rn-ui.pg.fight #turnbar,html.rn-ui.pg.fight #cl{width:min(390px,calc(100vw - 16px));flex:none;margin:0}
 /* ---- Cartouches du haut : tour, lieu, ennemis en parchemin, niveau sceau de cire ---- */
@@ -1779,21 +1783,15 @@ html.rn-ui.pg.fight #ctr .tk small{background:radial-gradient(circle at 38% 32%,
 html.rn-ui.pg.fight #ctr .tk u{background:rgba(90,60,25,.35)}
 html.rn-ui.pg.fight #ctr .tk u s{background:#7a3418}
 /* ---- Plateau : page de parchemin encadrée cuir ---- */
-html.rn-ui.pg.fight #cvw{order:2;width:min(392px,calc(100vw - 14px));height:min(calc(min(392px,calc(100vw - 14px)) + 10px),calc(100vh - 469px));min-height:240px;position:relative;border:1px solid #a8875a;border-radius:6px;overflow:hidden;
+html.rn-ui.pg.fight #cvw{order:2;width:min(392px,calc(100vw - 14px));height:min(calc(min(392px,calc(100vw - 14px)) + 10px),calc(100vh - 426px - max(0px,env(safe-area-inset-top,0px) - 34px) - env(safe-area-inset-bottom,0px)));height:min(calc(min(392px,calc(100vw - 14px)) + 10px),calc(100dvh - 426px - max(0px,env(safe-area-inset-top,0px) - 34px) - env(safe-area-inset-bottom,0px)));min-height:240px;position:relative;border:1px solid #a8875a;border-radius:6px;overflow:hidden;
  background:repeating-linear-gradient(93deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px),linear-gradient(160deg,#503a22,#2c2013 60%,#1a120a);
  box-shadow:inset 0 0 0 2px rgba(217,180,106,.4),inset 0 0 0 5px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.65)}
 html.rn-ui.pg.fight #cc{position:absolute;inset:0;display:block}
-/* ---- Légende encre ---- */
-html.rn-ui.pg.fight #clegend{order:3;height:20px;display:flex;align-items:center;justify-content:center;gap:12px;
- font-size:11px;font-style:italic;color:#e0cda4;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden}
-html.rn-ui.pg.fight #clegend i{display:inline-block;width:14px;height:10px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(60,38,16,.8)}
-html.rn-ui.pg.fight #clegend .lg-thr{background:repeating-linear-gradient(45deg,rgba(168,58,32,.75) 0 2px,transparent 2px 5px),rgba(168,58,32,.2)}
-html.rn-ui.pg.fight #clegend .lg-mov{background:rgba(216,164,60,.35);box-shadow:inset 0 0 0 2px #92661a}
-html.rn-ui.pg.fight #clegend .lg-tel{background:repeating-linear-gradient(-45deg,rgba(140,50,16,.8) 0 2px,transparent 2px 5px),rgba(196,84,26,.45)}
 /* ---- Journal une ligne, dépliable en surimpression vers le haut ---- */
 html.rn-ui.pg.fight #sh[data-t=fight] #cb #cl{order:4;flex:0 0 30px;height:30px;padding:5px 10px;overflow:hidden;cursor:pointer;position:relative;z-index:3;
  border:1px solid #6e5636;border-radius:4px;color:#33240f;font-size:12.5px;font-style:italic;line-height:18px;white-space:nowrap;text-overflow:ellipsis;
  background:linear-gradient(180deg,#e0cb9c,#c9ab74);box-shadow:inset 0 0 0 3px rgba(110,86,54,.3),inset 0 -6px 12px rgba(90,60,25,.3),0 3px 8px rgba(0,0,0,.5)}
+html.rn-ui.pg.fight #sh[data-t=fight] #cb #cl:not(:has(>div)){display:none}
 html.rn-ui.pg.fight #cl div{display:inline;margin:0}
 html.rn-ui.pg.fight #cl div+div::before{content:' · '}
 html.rn-ui.pg.fight #cl b{color:#7a2c12}
@@ -1855,16 +1853,17 @@ html.rn-ui.pg.fight #spl .sc.on{border-color:#a34a1c;transform:none;
  box-shadow:inset 0 0 0 3px rgba(110,86,54,.35),0 0 0 2px rgba(255,150,60,.85),0 0 18px rgba(255,130,50,.5)}
 html.rn-ui.pg.fight #spl .sc.on b{color:#7a2c12}
 html.rn-ui.pg.fight #spl .sc:disabled{opacity:.55;filter:saturate(.6)}
-/* ---- Fin du tour protégée, fuite, vitesse : cuir et fer à rivets ---- */
-html.rn-ui.pg.fight #turnbar{order:8;height:44px;display:flex;gap:6px}
-html.rn-ui.pg.fight #turnbar button{height:44px;min-height:44px;border:1px solid #8a6f4e;border-radius:6px;color:#e8dcc4;
+/* ---- Fin du tour protégée (48 px, safe-area basse) + Passer : cuir et fer ---- */
+html.rn-ui.pg.fight #turnbar{order:8;height:48px;flex:none;display:flex;gap:6px}
+html.rn-ui.pg.fight #turnbar button{height:48px;min-height:48px;border:1px solid #8a6f4e;border-radius:6px;color:#e8dcc4;
  font:700 13px Cinzel,Georgia,serif;letter-spacing:.03em;
  background:radial-gradient(circle at 7px 7px,rgba(217,180,106,.9) 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 7px) 7px,rgba(217,180,106,.9) 1.6px,transparent 2.2px),
   radial-gradient(circle at 7px calc(100% - 7px),rgba(217,180,106,.9) 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),rgba(217,180,106,.9) 1.6px,transparent 2.2px),
   linear-gradient(180deg,#3a2a1a,#241708);
  box-shadow:inset 0 1px 0 rgba(255,233,184,.18),0 4px 10px rgba(0,0,0,.5)}
 html.rn-ui.pg.fight #turnbar .turn-end{flex:1 1 auto}
-html.rn-ui.pg.fight #turnbar .turn-end.arm,html.rn-ui.pg.fight #turnbar .turn-flee.arm{background:linear-gradient(180deg,#a34a1c,#7a3418);color:#ffe9c4;outline:2px solid #ffb066}
+html.rn-ui.pg.fight #sh[data-t=fight] #cb #turnbar button{height:48px;min-height:48px}
+html.rn-ui.pg.fight #turnbar .turn-end.arm{background:linear-gradient(180deg,#a34a1c,#7a3418);color:#ffe9c4;outline:2px solid #ffb066}
 html.rn-ui.pg.fight #turnbar button:disabled{opacity:.5}
 }
 @media (orientation:portrait) and (max-width:380px){
@@ -1872,7 +1871,6 @@ html.rn-ui.pg.fight #turnbar button:disabled{opacity:.5}
  html.rn-ui.pg.fight #cin .ic>div,html.rn-ui.pg.fight #cin .ih{padding-right:150px}
  html.rn-ui.pg.fight #cin .cast-confirm{width:88px}
  html.rn-ui.pg.fight #cin .cast-cancel{width:52px;font-size:10.5px;letter-spacing:0}
- html.rn-ui.pg.fight #clegend{gap:7px;font-size:10px}
 }
 
 html.rn-ui.pg.fight #spl .scoming{flex:0 0 84px;height:80px;border:1px dashed #6e5636;border-radius:5px;color:#5d4726;
@@ -1890,7 +1888,7 @@ html.rn-ui.pg.fight #cin .tp{display:inline}
 <nav><button data-t="atl"><i>🧭</i>Atlas</button><button data-t="map"><i>🗺️</i>Carte</button><button data-t="fight" hidden><i>⚔️</i>Combat</button><button data-t="vil" hidden><i>🏘️</i>Village</button><button data-t="inv"><i>🎒</i>Sac</button><button data-t="st"><i>🧙</i>Héros</button><button data-t="sp"><i>📖</i>Sorts</button><button data-t="qu"><i>📜</i>Journal</button></nav>
 <div id="zn"><div id="znc"><h2 id="znt"></h2><div id="znv"></div><div id="znd"></div><div id="zno"></div></div></div>
 <div id="sh"><div id="shp"></div><div id="cb" style="display:none"><div id="ctop"><div id="crd"><b id="crn"></b><span id="cph"></span></div><span id="cz"></span><div id="ctr"></div></div>
-<div id="cvw"><canvas id="cc"></canvas></div><div id="clegend" aria-hidden="true"><span><i class="lg-thr"></i>menace au prochain tour</span><span><i class="lg-mov"></i>déplacement · coût PM</span><span><i class="lg-tel"></i>télégraphie</span></div><div id="cin"></div>
+<div id="cvw"><canvas id="cc"></canvas></div><div id="cin"></div>
 <div id="cpn"><div id="chr"><div id="chav"><span id="chi"></span><small id="chl"></small></div><div id="chs"><div id="chb"><u></u><i></i><span></span></div><div id="cpp"></div></div></div><div id="act"></div><div id="turnbar"></div><div id="cl"><button id="clRecent" type="button" hidden aria-label="Revenir aux messages récents">Messages récents ↓</button></div></div>
 <div id="cres"><div id="crc"></div><button id="cont">Continuer</button></div></div></div>
 <div id="sio" hidden><div id="sioc"></div></div>
@@ -1928,7 +1926,7 @@ html.rn-ui.pg.fight #cin .tp{display:inline}
         </button>
       </nav>
       <p id="homeNoSave" class="home-foot" hidden style="display:none">Aucune partie trouvée dans ce contexte d’ouverture. Si tu jouais depuis un autre fichier, un autre navigateur ou avant d’ajouter l’icône, ta partie peut toujours exister là-bas : exporte-la depuis l’ancien jeu, puis importe-la ici. Rien n’a été effacé ici.</p>
-      <p class="home-foot">L’atlas du Val — la brume garde le reste.<br><span class="game-version" data-game-version="short">Version DEC-097</span></p>
+      <p class="home-foot">L’atlas du Val — la brume garde le reste.<br><span class="game-version" data-game-version="short">Version DEC-098</span></p>
     </div>
   </div>
 </div>
@@ -1936,7 +1934,7 @@ html.rn-ui.pg.fight #cin .tp{display:inline}
   <div class="home-options-card">
     <h2 id="homeOptionsTitle">Options</h2>
     <p>Règle le son et la vitesse des déplacements.</p>
-    <p class="game-version" data-game-version>Version DEC-097 · 31 décembre 2026</p>
+    <p class="game-version" data-game-version>Version DEC-098 · 31 décembre 2026</p>
     <div class="home-option-row"><span>Son</span><button class="ib" id="mu" aria-label="Son">🔊</button></div>
     <div class="home-option-row"><span>Voyage sur cases connues</span><button class="ib" id="tm" aria-label="Mode de déplacement">⏱️ Normal</button></div>
     <button class="home-menu-button options-save" id="svio" type="button">
@@ -2000,9 +1998,9 @@ html.rn-ui.pg.fight #cin .tp{display:inline}
 const N=44,$=i=>document.getElementById(i);
 /* DEC-090 : version visible par le joueur, source unique pour l'accueil, les options
    et la fenêtre Sauvegarde. À incrémenter à chaque livraison, pour que Quentin sache
-   quelle version son icône ouvre. DEC-097 (31 décembre 2026) : combat « plateau plein écran »
-   validé par Quentin, vieux parchemin et encre, aperçu et Lancer toujours visibles. */
-const GAME_VERSION='DEC-097',GAME_VERSION_DATE='31 décembre 2026';
+   quelle version son icône ouvre. DEC-098 (31 décembre 2026) : correction sur photo iPhone de Quentin —
+   boutons du bas dans la safe-area, Fuir/Vitesse et didacticiel sous la carte retirés. */
+const GAME_VERSION='DEC-098',GAME_VERSION_DATE='31 décembre 2026';
 const gameVersionTxt=()=>'Version '+GAME_VERSION+' · '+GAME_VERSION_DATE;
 /* DEC-090 : échappement HTML global, défini avant toute interface. Toute donnée venue
    d'une sauvegarde importée et rendue dans du HTML passe par escH (texte sûr). */
@@ -2905,4 +2903,6 @@ const DMON={
 'Ancien du Givre':['Ancien du Givre','🧊',142,2,8,12,{role:'corrupter',pm:2,s:1.8,ar:1,au:'#86c8d4',bs:1,bm:'givre',fx:[['slow',1,2,.5]],ab:'Souffle télégraphié en cône : chaque coup ajoute une marque de gel (2 = −2 PM, 3 = gelé un tour puis remise à zéro ; les marques décroissent hors du souffle). Plaques de glace au sol. Sous 50 % de PV, armure de glace vulnérable au feu.',t:'Une silhouette prise dans la glace depuis les premières cendres.'}]
 };
 const DJ={
-moulin:{n:'Souterrains du 
+moulin:{n:'Souterrains du Moulin',nm:'Moulin de la Cendre',e:'🏚️',b:'c',l:9,sc:'d',t:"Les ailes du moulin tournent sans vent. Sous la meule, un escalier s'enfonce dans le noir.",
+rooms:[
+{n:'Le gr
