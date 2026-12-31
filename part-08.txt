@@ -1,4 +1,16 @@
-toFixed(2),
+le pont 20,7, dessiné et
+     réel (TRAIL) : le pion suit ce trait au lieu de filer droit en montagne. */
+  const cells=def.id==='torg'?[[27,10],[26,10],[25,10],[25,9],[24,9],[23,9],[23,8],[22,8],[21,8],[21,7],[20,7]]
+   :pSpurCells(def.cell);
+  if(def.id==='torg')cells.forEach(([x,y])=>TRAIL.add(x+','+y));
+  def.spurCells=cells;
+  def.spur=cells.length>1?pPathSpline(cells,{meander:.1,phase:def.x*1.7}):null;
+  def.spurLen=def.spur?+def.spur.total.toFixed(2):0}})();
+const P_PATH_META={branches:P_PATHS.length,
+ cells:[...RD].filter(k=>!P_CROSS_CELLS.has(k)).length,
+ totalLen:+P_PATHS.reduce((a,p)=>a+p.total,0).toFixed(1),
+ maxTurn:+Math.max(...P_PATHS.map(p=>p.maxTurn)).toFixed(3),
+ longestStraight:+Math.max(...P_PATHS.map(p=>p.longestStraight)).toFixed(2),
  spurs:P_PLACE_DEFS.filter(d=>d.spur).length,
  spurLen:+P_PLACE_DEFS.reduce((a,d)=>a+d.spurLen,0).toFixed(1),
  crossings:P_CROSSINGS.map(c=>({id:c.id,total:+c.total.toFixed(2),
@@ -3418,7 +3430,7 @@ function absorb(u,v){const s=stGet(u,'shield');if(!s||v<=0)return v;const a=Math
 const fightInt=v=>String(Math.round(Number(v)||0));
 function cl(s){const l=$('cl');let recent=l.querySelector('#clRecent');if(!recent){recent=document.createElement('button');recent.id='clRecent';recent.type='button';recent.textContent='Messages récents ↓';recent.setAttribute('aria-label','Revenir aux messages récents');l.appendChild(recent)}if(!l._clRecentBound){l.addEventListener('scroll',()=>{const b=l.querySelector('#clRecent');if(b)b.hidden=l.scrollHeight-l.scrollTop-l.clientHeight<=32});l._clRecentBound=true}recent.onclick=()=>{l.scrollTop=l.scrollHeight;recent.hidden=true};const follow=l.scrollHeight-l.scrollTop-l.clientHeight<=32,shown=String(s).replace(/-?\d+\.\d+/g,n=>fightInt(n));l.insertAdjacentHTML('beforeend','<div>'+shown+'</div>');if(follow){l.scrollTop=l.scrollHeight;recent.hidden=true}else recent.hidden=false}
 const dmgR=s=>{if(!s.d)return[0,0];const b=bonusOf(s),m=1+P.pp/100;return[Math.max(1,Math.floor((s.d[0]+b)*m)),Math.max(1,Math.ceil((s.d[1]+b)*m))]},rng=s=>s.a==s.b?s.a:s.a+'–'+s.b,scap=s=>{const t=spellTarget(s);return t=='self'||t=='selfarea'?'sur toi':t=='empty'?'case vide · portée '+rng(s):t=='cell'?'case ou zone · portée '+rng(s):'ennemi · portée '+rng(s)},pips=(v,m,c)=>Array.from({length:m},(_,i)=>`<s class="${c}${i<v?' on':''}"></s>`).join('');
-function cbuild(){$('act').innerHTML='<div id="spl">'+heroSpells().map((s,i)=>{const lk=(s.lv||1)>P.lv&&!specAbility(s.id),buy=!lk&&!specAbility(s.id)&&!spellKnown(s);return`<button class="sc${lk||buy?' lock':''}" data-s="${i}"${lk||buy?' disabled':''}>${lk||buy?'':`<em>${s.pa}</em>`}<i>${lk||buy?'🔒':s.i}</i><b>${s.n}</b><span>${lk?'niveau '+s.lv:buy?'à apprendre · '+SPELL_COST+' écus à la tour':scap(s)}</span><u class="cdb"></u></button>`}).join('')+'</div>';$('turnbar').innerHTML='<button type="button" class="turn-end" data-s="e"><span>⏭️</span> Fin du tour</button><button type="button" class="turn-flee" data-flee="1">🏃 Fuir</button><button type="button" class="turn-speed" data-speed="1" aria-label="Vitesse des animations du combat">Vitesse ×1</button><button type="button" class="turn-skip" data-skip="1" hidden>⏩ Passer</button>';
+function cbuild(){$('act').innerHTML='<div id="spl">'+heroSpells().map((s,i)=>{const lk=(s.lv||1)>P.lv&&!specAbility(s.id),buy=!lk&&!specAbility(s.id)&&!spellKnown(s);return`<button class="sc${lk||buy?' lock':''}" data-s="${i}"${lk||buy?' disabled':''}>${lk||buy?'':`<em>${s.pa}</em>`}<i>${lk||buy?'🔒':s.i}</i><b>${s.n}</b><span>${lk?'niveau '+s.lv:buy?'à apprendre · '+SPELL_COST+' écus à la tour':scap(s)}</span><u class="cdb"></u></button>`}).join('')+'</div>';$('turnbar').innerHTML='<button type="button" class="turn-end" data-s="e"><span>⏭️</span> Fin du tour</button><button type="button" class="turn-skip" data-skip="1" hidden>⏩ Passer</button>'; /* DEC-098 : Fuir et Vitesse retirés à la demande de Quentin (photo iPhone) ; mécaniques conservées sans entrée visible, Passer reste pendant les animations */
 artAv($('chi'),P.cls,C.pl.e);$('cz').textContent=C.nm||(B[C.b].e+' '+B[C.b].n+', niv. '+Math.min(...C.en.map(e=>e.lv))+' à '+Math.max(...C.en.map(e=>e.lv)));
 $('cont').textContent='Continuer'}
 function threat(e){const m=bfs(e,e.pm),t=new Map();for(const k of m.keys()){const[x,y]=k.split(',').map(Number);for(let a=-e.po;a<=e.po;a++)for(let b=-e.po;b<=e.po;b++){const d=Math.abs(a)+Math.abs(b),nx=x+a,ny=y+b;if(d>0&&d<=e.po&&nx>=0&&ny>=0&&nx<G&&ny<G&&!C.ob.has(nx+','+ny))t.set(nx+','+ny,1)}}return t}
@@ -3545,10 +3557,8 @@ $('cl').addEventListener('click',e=>{if(e.target.closest('button'))return;$('cl'
 let tst=0;function toast(m){const n=$('cin');n.innerHTML=`<div class="ih warn">${m}</div>`;n.className='on';clearTimeout(tst);tst=setTimeout(()=>{if(C)cinfo()},1500)}
 function ui(){if(!C||!C.pl)return;const pl=C.pl,hp=Math.max(0,P.hp),can=!C.busy&&!C.over;if(C.ins&&C.ins.hp<=0)C.ins=null;
 if(can&&!C.ep)combatBoost=0;
-const tb=$('turnbar');if(tb){const eb=tb.querySelector('[data-s="e"]'),fb=tb.querySelector('[data-flee]'),sb=tb.querySelector('[data-speed]'),kb=tb.querySelector('[data-skip]'),f=typeof fleeInfo=='function'?fleeInfo():null;
+const tb=$('turnbar');if(tb){const eb=tb.querySelector('[data-s="e"]'),kb=tb.querySelector('[data-skip]');
  if(eb){eb.disabled=!can;eb.innerHTML=C.endArm?'<span>⏭️</span> Confirmer la fin du tour':'<span>⏭️</span> Fin du tour';eb.classList.toggle('arm',!!C.endArm)}
- if(fb){fb.disabled=!can||C.ep;fb.textContent=f&&f.ok?'🏃 Fuir · '+f.chance+' %':'🏃 Fuir 🔒';fb.classList.toggle('arm',!!C.fleeArm)}
- if(sb)sb.textContent='Vitesse ×'+combatSpeed;
  if(kb){kb.hidden=!(C.busy&&!C.over);kb.disabled=!!combatBoost;kb.textContent=combatBoost?'⏩ Accéléré ×4':'⏩ Passer'}}
 $('crn').textContent='Tour '+C.rd;const ph=$('cph');ph.textContent=C.over?(C.fled?'Fuite':C.lost?'Défaite':'Victoire'):C.ep?'Les ennemis agissent':C.busy?'…':'À toi de jouer';ph.className=C.ep?'foe':'';
 const w=Math.min(100,hp/pl.hpm*100)+'%',hb=$('chb').children;hb[0].style.width=w;hb[1].style.width=w;hb[2].textContent=fightInt(hp)+' / '+fightInt(pl.hpm);$('chl').textContent=P.lv;
@@ -3602,12 +3612,7 @@ const m=C.rch||bfs(pl,pl.pm);
 if(!(m.get(x+','+y)>0)){const sn=snapCell(mx,my,(a,b)=>(m.get(a+','+b)||0)>0);if(sn){x=sn[0];y=sn[1]}}
 if(requestMove(x,y))return;
 if(C.moveAim||C.ins){C.moveAim=null;C.ins=null;ui()}};
-$('cpn').onclick=e=>{const sp=e.target.closest('button[data-speed]');if(sp){cycleCombatSpeed();return}
- const sk=e.target.closest('button[data-skip]');if(sk&&C&&C.busy&&!C.over){combatBoost=1;ui();return}
- const fl=e.target.closest('button[data-flee]');if(fl){if(!C||C.busy||C.over||C.ep||fl.disabled)return;const f=fleeInfo();
-  if(!f.ok){cl('🏃 <b>Fuite refusée.</b> '+f.reason);return toast(f.reason)}
-  if(C.pl.pa<f.cost)return toast('Fuir coûte '+f.cost+' PA : il ne t’en reste que '+C.pl.pa+'.');
-  C.fleeArm=C.fleeArm?0:1;C.endArm=0;C.moveAim=null;return ui()}
+$('cpn').onclick=e=>{ const sk=e.target.closest('button[data-skip]');if(sk&&C&&C.busy&&!C.over){combatBoost=1;ui();return}
  const b=e.target.closest('button[data-s]');if(!b||!C||C.busy||C.over||b.disabled)return;const s=b.dataset.s;if(s=='e')return requestEndTurn();const i=+s,sp2=heroSpells()[i],tg=spellTarget(sp2);
  if(C.sel==i)return cancelCombatSel();
  const inspected=C.ins&&C.ins.hp>0?C.ins:null;
@@ -3932,13 +3937,9 @@ function startCombat(b, o = {}) {
   $("cl").innerHTML = "";
   cbuild();
   cfit();
-  cl(
-    `<b>${xe ? "Combat !" : "Embuscade !"}</b> ${en.map((e) => e.e + " " + e.n + " (niv. " + e.lv + ")").join(", ")} — ${C.nm || B[b].n}.`,
-  );
-  if (typeof groupDecisionTxt == "function")
-    cl(`<b>Décision :</b> ${groupDecisionTxt(en)}.`);
-  if (typeof groupRoleTxt == "function" && groupRoleTxt(en))
-    cl(`<b>Rôles :</b> ${groupRoleTxt(en)}.`);
+  /* DEC-098 : plus de bande didactique Embuscade/Décision/Rôles sous la carte
+     (photo iPhone de Quentin) ; ennemis en cartouche du haut, menace et aperçu
+     net dans la bande de décision, journal une ligne pour les événements. */
   const eg = Math.max(...en.map((e) => e.lv - P.lv));
   if (eg >= 5)
     cl(
