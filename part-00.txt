@@ -1734,6 +1734,152 @@ html.rn-ui.pg.at #locCare .care-row{display:flex;gap:6px;width:100%}
 html.rn-ui.pg.at #locCare .care-row button{flex:1 1 0}
 html.rn-ui.pg.at #locCare .care-row button:first-child{flex:1.35 1 0}
 html.rn-ui.pg.at #locCare .care-row button{height:22px;min-height:22px}
+</style><style>/* DEC-097 — combat « plateau plein écran », maquette validée par Quentin le
+   2026-12-31 après itération style vieux parchemin / encre. Portrait seulement :
+   le combat sort de la page du grimoire pendant le combat (signets repliés,
+   retour au grimoire après), plateau 376 px / cases 47 px à 414×896, aperçu
+   net + Lancer toujours visibles (bande fixe 76 px), journal une ligne 30 px
+   dépliable, sorts cartes parchemin 80 px. Le paysage garde la géométrie
+   précédente. Bouton Combat de l'atlas intouché. */
+#clegend{display:none}
+@media (orientation:portrait){
+/* ---- Signets repliés pendant le combat, couverture/reliure/tranche visibles ---- */
+html.rn-ui.pg.fight nav button{transform:translateX(72px);pointer-events:none;opacity:.92}
+html.rn-ui.pg.fight #coverTitle{display:block;position:fixed;z-index:27;left:26px;right:26px;top:15px;text-align:center;pointer-events:none;
+ font:700 11px Cinzel,Georgia,serif;letter-spacing:.34em;color:#c9a45c;text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden}
+html.rn-ui.pg.fight #sh,html.rn-ui.pg.fight body::after{left:0;right:0;top:40px;bottom:30px;width:auto;max-width:none;transform:none}
+html.rn-ui.pg.fight #sh{border-radius:0;overflow:hidden;padding:0;
+ background:linear-gradient(90deg,#241708 0,#4a3420 10px,#2a1d11 14px,transparent 15px),
+  repeating-linear-gradient(180deg,#cbbd97 0 3px,#8a7350 3px 4px,#d8c9a3 4px 7px,#6b5638 7px 8px) right/11px 100% no-repeat,
+  radial-gradient(90% 60% at 20% 8%,rgba(90,66,42,.35),transparent 60%),linear-gradient(100deg,#3a2817,#241708 55%,#170f08);
+ box-shadow:inset 0 0 70px rgba(0,0,0,.65)}
+html.rn-ui.pg.fight #shp{display:none}
+html.rn-ui.pg.fight #sh #cb{position:absolute;inset:0;max-width:none;margin:0;padding:8px 0 6px;background:transparent;z-index:1;overflow:hidden;
+ display:flex;flex-direction:column;align-items:center;gap:5px}
+html.rn-ui.pg.fight #cpn{display:contents}
+/* largeur commune : 390 px à 414 (plateau 376 + cadre), réduite aux petits écrans */
+html.rn-ui.pg.fight #ctop,html.rn-ui.pg.fight #cvw,html.rn-ui.pg.fight #clegend,
+html.rn-ui.pg.fight #cin,html.rn-ui.pg.fight #chr,html.rn-ui.pg.fight #act,
+html.rn-ui.pg.fight #turnbar,html.rn-ui.pg.fight #cl{width:min(390px,calc(100vw - 16px));flex:none;margin:0}
+/* ---- Cartouches du haut : tour, lieu, ennemis en parchemin, niveau sceau de cire ---- */
+html.rn-ui.pg.fight #ctop{order:1;height:54px;min-height:54px;padding:5px 10px;gap:8px;border:1px solid #6e5636;border-radius:5px;color:#33240f;
+ background:radial-gradient(120% 180% at 15% 0%,rgba(255,246,214,.65),transparent 55%),linear-gradient(180deg,#e6d3a6,#cdb07c 75%,#bb9a62);
+ box-shadow:inset 0 0 0 3px rgba(110,86,54,.35),inset 0 -10px 16px rgba(90,60,25,.35),0 4px 12px rgba(0,0,0,.55)}
+html.rn-ui.pg.fight #crd{min-width:86px}
+html.rn-ui.pg.fight #crn{color:#5a3410;font-size:15px}
+html.rn-ui.pg.fight #cph{color:#5d4726;font-style:italic}
+html.rn-ui.pg.fight #cph.foe{color:#8a2c14;font-weight:700}
+html.rn-ui.pg.fight #cz{color:#5d4726;font-style:italic;white-space:normal;line-height:1.15}
+html.rn-ui.pg.fight #ctr{gap:6px}
+html.rn-ui.pg.fight #ctr .tk{width:44px;height:44px;border:1px solid #6e5636;border-radius:5px;color:#33240f;
+ background:radial-gradient(130% 150% at 50% 0%,rgba(255,248,222,.75),transparent 55%),linear-gradient(180deg,#e8d6ab,#cdb07c 72%,#b3925c);
+ box-shadow:inset 0 0 0 2px rgba(110,86,54,.35),0 3px 7px rgba(0,0,0,.5)}
+html.rn-ui.pg.fight #ctr .tk.on{outline:2px solid #a34a1c;outline-offset:1px}
+html.rn-ui.pg.fight #ctr .tk small{background:radial-gradient(circle at 38% 32%,#b04a30,#6e2113 75%);color:#ffe9c4;border:1px solid #d9b46a;border-radius:50%}
+html.rn-ui.pg.fight #ctr .tk u{background:rgba(90,60,25,.35)}
+html.rn-ui.pg.fight #ctr .tk u s{background:#7a3418}
+/* ---- Plateau : page de parchemin encadrée cuir ---- */
+html.rn-ui.pg.fight #cvw{order:2;width:min(392px,calc(100vw - 14px));height:min(calc(min(392px,calc(100vw - 14px)) + 10px),calc(100vh - 469px));min-height:240px;position:relative;border:1px solid #a8875a;border-radius:6px;overflow:hidden;
+ background:repeating-linear-gradient(93deg,rgba(0,0,0,.18) 0 2px,transparent 2px 7px),linear-gradient(160deg,#503a22,#2c2013 60%,#1a120a);
+ box-shadow:inset 0 0 0 2px rgba(217,180,106,.4),inset 0 0 0 5px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.65)}
+html.rn-ui.pg.fight #cc{position:absolute;inset:0;display:block}
+/* ---- Légende encre ---- */
+html.rn-ui.pg.fight #clegend{order:3;height:20px;display:flex;align-items:center;justify-content:center;gap:12px;
+ font-size:11px;font-style:italic;color:#e0cda4;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden}
+html.rn-ui.pg.fight #clegend i{display:inline-block;width:14px;height:10px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(60,38,16,.8)}
+html.rn-ui.pg.fight #clegend .lg-thr{background:repeating-linear-gradient(45deg,rgba(168,58,32,.75) 0 2px,transparent 2px 5px),rgba(168,58,32,.2)}
+html.rn-ui.pg.fight #clegend .lg-mov{background:rgba(216,164,60,.35);box-shadow:inset 0 0 0 2px #92661a}
+html.rn-ui.pg.fight #clegend .lg-tel{background:repeating-linear-gradient(-45deg,rgba(140,50,16,.8) 0 2px,transparent 2px 5px),rgba(196,84,26,.45)}
+/* ---- Journal une ligne, dépliable en surimpression vers le haut ---- */
+html.rn-ui.pg.fight #sh[data-t=fight] #cb #cl{order:4;flex:0 0 30px;height:30px;padding:5px 10px;overflow:hidden;cursor:pointer;position:relative;z-index:3;
+ border:1px solid #6e5636;border-radius:4px;color:#33240f;font-size:12.5px;font-style:italic;line-height:18px;white-space:nowrap;text-overflow:ellipsis;
+ background:linear-gradient(180deg,#e0cb9c,#c9ab74);box-shadow:inset 0 0 0 3px rgba(110,86,54,.3),inset 0 -6px 12px rgba(90,60,25,.3),0 3px 8px rgba(0,0,0,.5)}
+html.rn-ui.pg.fight #cl div{display:inline;margin:0}
+html.rn-ui.pg.fight #cl div+div::before{content:' · '}
+html.rn-ui.pg.fight #cl b{color:#7a2c12}
+html.rn-ui.pg.fight #sh[data-t=fight] #cb #cl.open{flex:0 0 150px;height:150px;margin-top:-120px;overflow-y:auto;white-space:normal;z-index:9;font-style:normal}
+html.rn-ui.pg.fight #cl.open div{display:block;margin-bottom:3px}
+html.rn-ui.pg.fight #cl.open div+div::before{content:none}
+html.rn-ui.pg.fight #clRecent{position:absolute;right:5px;bottom:4px;min-height:36px}
+/* ---- Aperçu net : bande fixe 76 px, Lancer toujours visible ---- */
+html.rn-ui.pg.fight #cin{order:5;position:relative;left:auto;right:auto;top:auto;flex:none;height:76px;opacity:1;transform:none;transition:none;overflow:visible;z-index:8}
+html.rn-ui.pg.fight #cin .ic,html.rn-ui.pg.fight #cin .ih{height:76px;max-height:76px;position:relative;align-items:flex-start;overflow:hidden;
+ padding:7px 10px;border:1px solid #6e5636;border-radius:4px;color:#33240f;font-size:13px;line-height:1.32;
+ background:radial-gradient(120% 180% at 15% 0%,rgba(255,246,214,.6),transparent 55%),linear-gradient(180deg,#e6d3a6,#cdb07c 75%,#bb9a62);
+ box-shadow:inset 0 0 0 3px rgba(110,86,54,.35),inset 0 -10px 16px rgba(90,60,25,.35),0 4px 12px rgba(0,0,0,.55)}
+html.rn-ui.pg.fight #cin .ic>i{display:none}
+html.rn-ui.pg.fight #cin .ic>div{flex:1;min-width:0;height:100%;overflow-y:auto;scrollbar-width:none;padding-right:186px}
+html.rn-ui.pg.fight #cin .ih{display:block;text-align:left;overflow-y:auto;scrollbar-width:none;padding-right:186px}
+html.rn-ui.pg.fight #cin .ih:not(:has(.cin-actions)),html.rn-ui.pg.fight #cin .ic:not(:has(.cin-actions))>div{padding-right:2px}
+html.rn-ui.pg.fight #cin .ic>div::-webkit-scrollbar,html.rn-ui.pg.fight #cin .ih::-webkit-scrollbar{display:none}
+html.rn-ui.pg.fight #cin b{color:#7a2c12}
+html.rn-ui.pg.fight #cin .foe b{color:#8a2c14}
+html.rn-ui.pg.fight #cin p,html.rn-ui.pg.fight #cin .tp{color:#33240f;font-size:12.5px;line-height:1.32;margin:2px 0 0}
+html.rn-ui.pg.fight #cin small{color:#5d4726;font-style:italic}
+html.rn-ui.pg.fight #cin .ic:not(.foe) .ch{display:none}
+html.rn-ui.pg.fight #cin .ch span{background:rgba(255,248,222,.55);border:1px solid rgba(110,86,54,.55);color:#33240f}
+html.rn-ui.pg.fight #cin .cin-actions{position:absolute;right:8px;top:10px;margin:0;display:flex;gap:6px;flex-wrap:nowrap}
+html.rn-ui.pg.fight #cin .cast-confirm{width:104px;height:56px;min-height:56px;margin:0;padding:4px 6px;border:1px solid #ffb066;border-radius:6px;
+ background:linear-gradient(180deg,#a34a1c,#7a3418);color:#ffe9c4;font:700 14px/1.15 Cinzel,Georgia,serif;
+ box-shadow:inset 0 1px 0 rgba(255,217,160,.5),0 4px 10px rgba(0,0,0,.5)}
+html.rn-ui.pg.fight #cin .cast-cancel{width:64px;height:56px;min-height:56px;margin:0;padding:4px 4px;border:1px solid #8a6f4e;border-radius:6px;
+ background:linear-gradient(180deg,#3a2a1a,#241708);color:#e8dcc4;font:700 12px/1.15 Cinzel,Georgia,serif}
+html.rn-ui.pg.fight #cin .cin-actions .cast-cancel:only-child{width:104px}
+html.rn-ui.pg.fight #cin .cin-more summary,html.rn-ui.pg.fight #cin .cin-help summary{min-height:30px;display:flex;align-items:center;cursor:pointer;
+ font:700 12px Cinzel,Georgia,serif;color:#6b4b1f}
+html.rn-ui.pg.fight #cin details[open]{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:10;max-height:230px;overflow-y:auto;
+ padding:10px 12px;border:1px solid #6e5636;border-radius:5px;color:#33240f;
+ background:linear-gradient(180deg,#e6d3a6,#c9ab74);box-shadow:inset 0 0 0 3px rgba(110,86,54,.35),0 10px 26px rgba(0,0,0,.65)}
+html.rn-ui.pg.fight #cin details[open] .ch{display:flex}
+/* ---- Héros : PV / PA / PM en une rangée cuir ---- */
+html.rn-ui.pg.fight #chr{order:6;height:46px;padding:5px 10px;gap:9px;border:1px solid #8a6f4e;border-radius:6px;color:#e8dcc4;
+ background:linear-gradient(180deg,#3a2a1a,#2a1e11);box-shadow:inset 0 1px 0 rgba(255,233,184,.16),0 4px 10px rgba(0,0,0,.5)}
+html.rn-ui.pg.fight #chav{width:36px;height:36px;flex:none}
+html.rn-ui.pg.fight #chs{flex:1;min-width:0}
+html.rn-ui.pg.fight #cpp{color:#e8dcc4;font-size:12px}
+html.rn-ui.pg.fight #cpp b{color:#d9b46a}
+/* ---- Sorts : cartes parchemin écrites à la main, sceau de cire PA ---- */
+html.rn-ui.pg.fight #act{order:7;height:80px;display:flex}
+html.rn-ui.pg.fight #spl{gap:8px;padding:2px 0;overflow-x:auto}
+html.rn-ui.pg.fight #sh[data-t=fight] #cb #spl .sc{flex:0 0 84px;height:80px;padding:6px 4px 4px;border:1px solid #6e5636;border-radius:5px;color:#33240f;position:relative;
+ background:radial-gradient(130% 150% at 50% 0%,rgba(255,248,222,.75),transparent 55%),linear-gradient(180deg,#e8d6ab,#cdb07c 72%,#b3925c)!important;
+ box-shadow:inset 0 0 0 3px rgba(110,86,54,.35),inset 0 -10px 14px rgba(90,60,25,.35),0 4px 10px rgba(0,0,0,.55)}
+html.rn-ui.pg.fight #spl .sc::after{content:'✦';position:absolute;left:7px;top:5px;color:rgba(122,44,18,.65);font-size:11px}
+html.rn-ui.pg.fight #spl .sc i{font-size:20px;filter:sepia(.45) saturate(.8) drop-shadow(0 1px 1px rgba(60,40,15,.6))}
+html.rn-ui.pg.fight #spl .sc b{font:700 11.5px/1.15 Cinzel,Georgia,serif;color:#33240f}
+html.rn-ui.pg.fight #spl .sc span{font-size:10px;font-style:italic;color:#5d4726;line-height:1.1}
+html.rn-ui.pg.fight #spl .sc em{right:3px;top:3px;min-width:22px;height:22px;border-radius:50%;border:1px solid #d9b46a;
+ background:radial-gradient(circle at 38% 32%,#b04a30,#6e2113 75%);color:#ffe9c4;font:700 12px/20px Cinzel,Georgia,serif;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+html.rn-ui.pg.fight #spl .sc.on{border-color:#a34a1c;transform:none;
+ background:radial-gradient(130% 150% at 50% 0%,rgba(255,240,200,.9),transparent 55%),linear-gradient(180deg,#f0dfba,#d9be8a)!important;
+ box-shadow:inset 0 0 0 3px rgba(110,86,54,.35),0 0 0 2px rgba(255,150,60,.85),0 0 18px rgba(255,130,50,.5)}
+html.rn-ui.pg.fight #spl .sc.on b{color:#7a2c12}
+html.rn-ui.pg.fight #spl .sc:disabled{opacity:.55;filter:saturate(.6)}
+/* ---- Fin du tour protégée, fuite, vitesse : cuir et fer à rivets ---- */
+html.rn-ui.pg.fight #turnbar{order:8;height:44px;display:flex;gap:6px}
+html.rn-ui.pg.fight #turnbar button{height:44px;min-height:44px;border:1px solid #8a6f4e;border-radius:6px;color:#e8dcc4;
+ font:700 13px Cinzel,Georgia,serif;letter-spacing:.03em;
+ background:radial-gradient(circle at 7px 7px,rgba(217,180,106,.9) 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 7px) 7px,rgba(217,180,106,.9) 1.6px,transparent 2.2px),
+  radial-gradient(circle at 7px calc(100% - 7px),rgba(217,180,106,.9) 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),rgba(217,180,106,.9) 1.6px,transparent 2.2px),
+  linear-gradient(180deg,#3a2a1a,#241708);
+ box-shadow:inset 0 1px 0 rgba(255,233,184,.18),0 4px 10px rgba(0,0,0,.5)}
+html.rn-ui.pg.fight #turnbar .turn-end{flex:1 1 auto}
+html.rn-ui.pg.fight #turnbar .turn-end.arm,html.rn-ui.pg.fight #turnbar .turn-flee.arm{background:linear-gradient(180deg,#a34a1c,#7a3418);color:#ffe9c4;outline:2px solid #ffb066}
+html.rn-ui.pg.fight #turnbar button:disabled{opacity:.5}
+}
+@media (orientation:portrait) and (max-width:380px){
+ html.rn-ui.pg.fight #cz{display:none}
+ html.rn-ui.pg.fight #cin .ic>div,html.rn-ui.pg.fight #cin .ih{padding-right:150px}
+ html.rn-ui.pg.fight #cin .cast-confirm{width:88px}
+ html.rn-ui.pg.fight #cin .cast-cancel{width:52px;font-size:10.5px;letter-spacing:0}
+ html.rn-ui.pg.fight #clegend{gap:7px;font-size:10px}
+}
+
+html.rn-ui.pg.fight #spl .scoming{flex:0 0 84px;height:80px;border:1px dashed #6e5636;border-radius:5px;color:#5d4726;
+ background:linear-gradient(180deg,rgba(232,214,171,.75),rgba(179,146,92,.75));box-shadow:inset 0 0 0 3px rgba(110,86,54,.25)}
+html.rn-ui.pg.fight #spl .scoming b{font:700 11px Cinzel,Georgia,serif;color:#5a3410}
+html.rn-ui.pg.fight #cin .ic>div>b{font-size:13px}
+html.rn-ui.pg.fight #cin .tp{display:inline}
 </style></head><body><div id="coverTitle" aria-hidden="true">LES CENDRES DE MORVANE</div><div id="coverFoot" aria-hidden="true">✦ GRIMOIRE DU VAL ✦</div>
 <header id="hd"><div id="av"><span id="ai">🛡️</span><small id="lv">1</small></div>
 <div id="hs"><div id="hn"><b id="nm"></b><span id="ck"></span><span id="svind" role="status" aria-label="État de la sauvegarde"></span><b id="ecu">🪙 15 écus</b></div><div class="bar" id="hb"><i></i><span></span></div><div class="bar x" id="xb"><i></i><span></span></div></div>
@@ -1744,7 +1890,7 @@ html.rn-ui.pg.at #locCare .care-row button{height:22px;min-height:22px}
 <nav><button data-t="atl"><i>🧭</i>Atlas</button><button data-t="map"><i>🗺️</i>Carte</button><button data-t="fight" hidden><i>⚔️</i>Combat</button><button data-t="vil" hidden><i>🏘️</i>Village</button><button data-t="inv"><i>🎒</i>Sac</button><button data-t="st"><i>🧙</i>Héros</button><button data-t="sp"><i>📖</i>Sorts</button><button data-t="qu"><i>📜</i>Journal</button></nav>
 <div id="zn"><div id="znc"><h2 id="znt"></h2><div id="znv"></div><div id="znd"></div><div id="zno"></div></div></div>
 <div id="sh"><div id="shp"></div><div id="cb" style="display:none"><div id="ctop"><div id="crd"><b id="crn"></b><span id="cph"></span></div><span id="cz"></span><div id="ctr"></div></div>
-<div id="cvw"><canvas id="cc"></canvas></div><div id="cin"></div>
+<div id="cvw"><canvas id="cc"></canvas></div><div id="clegend" aria-hidden="true"><span><i class="lg-thr"></i>menace au prochain tour</span><span><i class="lg-mov"></i>déplacement · coût PM</span><span><i class="lg-tel"></i>télégraphie</span></div><div id="cin"></div>
 <div id="cpn"><div id="chr"><div id="chav"><span id="chi"></span><small id="chl"></small></div><div id="chs"><div id="chb"><u></u><i></i><span></span></div><div id="cpp"></div></div></div><div id="act"></div><div id="turnbar"></div><div id="cl"><button id="clRecent" type="button" hidden aria-label="Revenir aux messages récents">Messages récents ↓</button></div></div>
 <div id="cres"><div id="crc"></div><button id="cont">Continuer</button></div></div></div>
 <div id="sio" hidden><div id="sioc"></div></div>
@@ -1782,7 +1928,7 @@ html.rn-ui.pg.at #locCare .care-row button{height:22px;min-height:22px}
         </button>
       </nav>
       <p id="homeNoSave" class="home-foot" hidden style="display:none">Aucune partie trouvée dans ce contexte d’ouverture. Si tu jouais depuis un autre fichier, un autre navigateur ou avant d’ajouter l’icône, ta partie peut toujours exister là-bas : exporte-la depuis l’ancien jeu, puis importe-la ici. Rien n’a été effacé ici.</p>
-      <p class="home-foot">L’atlas du Val — la brume garde le reste.<br><span class="game-version" data-game-version="short">Version DEC-096</span></p>
+      <p class="home-foot">L’atlas du Val — la brume garde le reste.<br><span class="game-version" data-game-version="short">Version DEC-097</span></p>
     </div>
   </div>
 </div>
@@ -1790,7 +1936,7 @@ html.rn-ui.pg.at #locCare .care-row button{height:22px;min-height:22px}
   <div class="home-options-card">
     <h2 id="homeOptionsTitle">Options</h2>
     <p>Règle le son et la vitesse des déplacements.</p>
-    <p class="game-version" data-game-version>Version DEC-096 · 31 décembre 2026</p>
+    <p class="game-version" data-game-version>Version DEC-097 · 31 décembre 2026</p>
     <div class="home-option-row"><span>Son</span><button class="ib" id="mu" aria-label="Son">🔊</button></div>
     <div class="home-option-row"><span>Voyage sur cases connues</span><button class="ib" id="tm" aria-label="Mode de déplacement">⏱️ Normal</button></div>
     <button class="home-menu-button options-save" id="svio" type="button">
@@ -1854,9 +2000,9 @@ html.rn-ui.pg.at #locCare .care-row button{height:22px;min-height:22px}
 const N=44,$=i=>document.getElementById(i);
 /* DEC-090 : version visible par le joueur, source unique pour l'accueil, les options
    et la fenêtre Sauvegarde. À incrémenter à chaque livraison, pour que Quentin sache
-   quelle version son icône ouvre. DEC-096 (31 décembre 2026) : atlas « carte d'abord »
-   validé par Quentin, zoom gestuel, encadré allégé, signets cuir lisibles. */
-const GAME_VERSION='DEC-096',GAME_VERSION_DATE='31 décembre 2026';
+   quelle version son icône ouvre. DEC-097 (31 décembre 2026) : combat « plateau plein écran »
+   validé par Quentin, vieux parchemin et encre, aperçu et Lancer toujours visibles. */
+const GAME_VERSION='DEC-097',GAME_VERSION_DATE='31 décembre 2026';
 const gameVersionTxt=()=>'Version '+GAME_VERSION+' · '+GAME_VERSION_DATE;
 /* DEC-090 : échappement HTML global, défini avant toute interface. Toute donnée venue
    d'une sauvegarde importée et rendue dans du HTML passe par escH (texte sûr). */
@@ -2759,75 +2905,4 @@ const DMON={
 'Ancien du Givre':['Ancien du Givre','🧊',142,2,8,12,{role:'corrupter',pm:2,s:1.8,ar:1,au:'#86c8d4',bs:1,bm:'givre',fx:[['slow',1,2,.5]],ab:'Souffle télégraphié en cône : chaque coup ajoute une marque de gel (2 = −2 PM, 3 = gelé un tour puis remise à zéro ; les marques décroissent hors du souffle). Plaques de glace au sol. Sous 50 % de PV, armure de glace vulnérable au feu.',t:'Une silhouette prise dans la glace depuis les premières cendres.'}]
 };
 const DJ={
-moulin:{n:'Souterrains du Moulin',nm:'Moulin de la Cendre',e:'🏚️',b:'c',l:9,sc:'d',t:"Les ailes du moulin tournent sans vent. Sous la meule, un escalier s'enfonce dans le noir.",
-rooms:[
-{n:'Le grenier',e:'🌾',t:"Des sacs éventrés, des grains partout. Des dizaines d'yeux brillent dans l'ombre.",en:[['Gros rat',7],['Gros rat',7],['Rat',7]],rw:{r:[['Épi de blé','🌾',2]]}},
-{n:'La serre aux graines',e:'🌻',t:"Des tournesols géants se tournent vers toi sans qu'aucune lumière n'entre.",en:[['Tournesol',8],['Tournesol',8],['Vigne sauvage',8]],rest:1},
-{n:'La cave aux racines',e:'🍇',t:"Des racines parcourent les murs comme des veines. Quelque chose bouge dans le sol.",en:[['Vigne sauvage',9],['Gros rat',9],['Gros rat',9]],rw:{r:[['Herbe sombre','🌿',2]]}},
-{n:'La salle des épouvantails',e:'🎃',t:"Des épouvantails alignés contre le mur. Les corbeaux se taisent. Puis les têtes se tournent vers toi.",en:[['Épouvantail',9],['Épouvantail',9],['Corbeau',9]],rest:1}],
-boss:{n:'La meule noire',e:'👑',t:"Au centre, sous la meule fendue, une silhouette en croix brûle sans se consumer.",en:[["L'Épouvantail des Cendres",11]]},
-rw:{x:260,r:[['Épi de blé','🌾',5]],i:['chapeau_epouvantail','cape_paille']},rw2:{x:120,r:[['Épi de blé','🌾',3]],i:['chapeau_epouvantail','cape_paille'],ch:.2}},
-racines:{n:'Sanctuaire des Racines',nm:'Sanctuaire des Racines',e:'🌳',b:'f',l:12,sc:'d',t:'Sous les arbres de la Forêt de Morvane, une borne ancienne est presque avalée par un réseau de racines.',rooms:[
-{n:'Le seuil moussu',e:'🌱',t:'Des racines rampent sous la mousse et saisissent les bottes.',en:[['Racine animée',11],['Racine animée',11],['Araignée',11]],obn:5},
-{n:'La galerie des veines',e:'🕸️',t:'Les racines forment des couloirs étroits où les araignées attendent.',en:[['Araignée',12],['Racine animée',12],['Racine animée',12]],obn:8},
-{n:'La clairière captive',e:'🍃',t:'Les insectes cuirassés protègent les racines les plus anciennes.',en:[['Veilleur de sève',12],['Racine animée',12],['Araignée',12]],rest:1,obn:4},
-{n:'La borne enfouie',e:'🪨',t:'La borne du Val apparaît au centre d’un enchevêtrement vivant.',en:[['Veilleur de sève',13],['Racine animée',13],['Racine animée',13]],obn:6}],
-boss:{n:'Le Cœur noueux',e:'🌳',t:'Le Gardien s’est formé autour de la borne. Sa sève noire palpite au rythme de la cloche muette.',en:[['Gardien du Nœud',14],['Veilleur de sève',12],['Racine animée',12]]},rw:{x:340,r:[['Herbe sombre','🌿',4]],i:['ceinture_chaines','racine_gardien']},rw2:{x:150,r:[['Herbe sombre','🌿',2]],i:['racine_gardien'],ch:.2}},
-nid:{n:'Nid des Corbeaux',nm:'Nid des Corbeaux',e:'🪶',b:'f',l:14,sc:'d',t:'Dans la Forêt des Corbeaux, des appels réguliers conduisent à un nid bâti sur les ruines d’un ancien poste de guet.',rooms:[
-{n:'Le sentier des plumes',e:'🪶',t:'Les oiseaux guettent le sentier et se dispersent dès qu’on approche.',en:[['Corbeau cendreux',13],['Corbeau cendreux',13],['Araignée',13]],obn:4},
-{n:'Les passerelles rompues',e:'🪵',t:'Les planches en hauteur ouvrent des lignes de tir au-dessus des débris.',en:[['Chasseur des bois',14],['Corbeau cendreux',14],['Corbeau cendreux',14]],obn:9},
-{n:'Les nids bas',e:'🥚',t:'Les chasseurs défendent les nids pendant que les corbeaux harcèlent à distance.',en:[['Chasseur des bois',14],['Corbeau cendreux',14],['Chasseur des bois',14]],rest:1,obn:5},
-{n:'Le vieux observatoire',e:'🔭',t:'Le dernier poste de guet est devenu un perchoir. Les tirs viennent de chaque ouverture.',en:[['Chasseur des bois',15],['Corbeau cendreux',15],['Corbeau cendreux',15]],obn:8}],
-boss:{n:'La Mère aux Yeux de Cendre',e:'🪶',t:'L’oiseau colossal protège le nid et défend le poste de guet avec un corbeau cendreux.',en:[['Mère aux Yeux de Cendre',16],['Corbeau cendreux',14]]},rw:{x:390,r:[['Herbe sombre','🌿',4]],i:['cape_corbeau','plume_mere']},rw2:{x:170,r:[['Herbe sombre','🌿',2]],i:['plume_mere'],ch:.2}},
-mine:{n:'Mine des Veilleurs',nm:'Mine des Veilleurs',e:'⛏️',b:'m',l:16,sc:'d',t:'Sous les Pics de Cendre, une mine condamnée porte encore les marques des mineurs de Torg.',rooms:[
-{n:'La galerie fendue',e:'🪨',t:'Les parois éclatées rendent le passage difficile et les mineurs altérés défendent l’entrée.',en:[['Mineur altéré',15],['Mineur altéré',15],['Nain rebelle',15]],obn:9},
-{n:'Le dépôt d’outils',e:'⛏️',t:'Des outils abandonnés forment des couverts au milieu de la galerie.',en:[['Mineur altéré',16],['Golem fissuré',16],['Nain rebelle',16]],obn:8},
-{n:'Le filon instable',e:'💎',t:'La roche se détache par plaques autour du filon noir.',en:[['Golem fissuré',16],['Mineur altéré',16],['Golem de pierre',16]],rest:1,obn:5},
-{n:'La salle de levage',e:'⚙️',t:'Les treuils bloqués séparent les mineurs des golems qui gardent la descente.',en:[['Golem fissuré',17],['Nain rebelle',17],['Mineur altéré',17]],obn:9}],
-boss:{n:'La chambre de basalte',e:'🪨',t:'Le contremaître attend près du dernier treuil, protégé par un golem fissuré.',en:[['Contremaître de Basalte',18],['Golem fissuré',16]]},rw:{x:440,r:[['Minerai de fer','🪨',5]],i:['plastron_pierre','basalte_veilleur']},rw2:{x:190,r:[['Minerai de fer','🪨',2]],i:['basalte_veilleur'],ch:.2}},
-givre:{n:'Cavernes du Souffle Blanc',nm:'Cavernes du Souffle Blanc',e:'❄️',b:'m',l:19,sc:'d',t:'Dans les Pics de Cendre, un courant d’air glacé sort d’une caverne que les anciennes cartes ne mentionnent pas.',rooms:[
-{n:'La bouche gelée',e:'❄️',t:'Le sol glacé ralentit les pas et les esprits attendent à l’entrée.',en:[['Esprit de givre',18],['Esprit de givre',18],['Ours des neiges',18]],obn:5},
-{n:'La corniche du vent',e:'🌬️',t:'La corniche est étroite ; les bêtes des cols chargent le long des parois.',en:[['Bête des cols',19],['Esprit de givre',19],['Bête des cols',19]],obn:8},
-{n:'Le lac souterrain',e:'🧊',t:'La glace craque autour du lac. Les esprits ralentissent ceux qui restent dans les passages.',en:[['Esprit de givre',19],['Esprit de givre',19],['Ours des neiges',19]],rest:1,obn:4},
-{n:'La chambre du souffle',e:'🌫️',t:'Le vent traverse la salle en rafales et pousse les créatures vers les passages.',en:[['Bête des cols',20],['Esprit de givre',20],['Ours des neiges',20]],obn:7}],
-boss:{n:'L’Ancien du Givre',e:'🧊',t:'Une silhouette sous la glace se lève lorsque le battant de la cloche résonne au loin.',en:[['Ancien du Givre',21],['Esprit de givre',19],['Ours des neiges',19]]},rw:{x:500,r:[['Minerai de fer','🪨',5]],i:['cape_ours','cristal_ancien']},rw2:{x:220,r:[['Minerai de fer','🪨',2]],i:['cristal_ancien'],ch:.2}}
-};
-
-/* Données : plan de Cendrebourg (chantier C, V1 puis V2). PURE DONNÉE : aucune règle de jeu ici, rien n'est sauvegardé.
-   Lu par src/ui/village.js (onglet « Village » du grimoire, rendu « ui » seulement) et par src/world/atlas-village.js (dessin, avec les outils de l'Atlas).
-   Repères du village de la carte d'exploration : 13 cases, départ en 3,3 ; l'auberge est la seule maison éclairée (LOOK.aub) ; le clocher fissuré est au sud-est de l'auberge (LOOK.tower).
-   Natures d'un lieu (k) :
-     act  = ouvre une interaction du village qui EXISTE déjà (voir villageTap dans ui/village.js)
-     pnj  = comme « act » ; avant la rencontre (QM), le bâtiment reste visible et étiqueté avec son PNJ, verrouillé avec raison (DEC-073)
-     rec  = comme « act » ; sans récolte ouverte sur la case du héros, les friches restent visibles, verrouillées avec raison
-     deco = décor : jamais touchable
-   a = action (auberge · atelier · gens · pnj · recolte · commandes) · np = PNJ lié (clé de QN) · n = nom affiché
-   x,y = centre · w,h = taille (la zone tactile ET l'emprise du dessin ; au moins 56 unités pour un lieu touchable, soit ≥ 44 px sur un petit iPhone)
-   t = type de dessin (atlas-village.js) · r = couleur du toit d'une maison décorative (indice de ATL_ROOF)
-   T = textes du plan (cartouche, nord, légendes) : écrits par le calque SVG de ui/village.js, avec la police du grimoire. */
-const VILLE={w:420,h:500,L:[
- {id:'place',n:'Place du village',k:'act',a:'gens',np:'aldric',x:210,y:245,w:108,h:90,t:'place'},
- {id:'commandes',n:'Commandes',k:'act',a:'commandes',x:175,y:350,w:64,h:64,t:'panneau'},
- {id:'auberge',n:'Auberge',k:'act',a:'auberge',np:'maelle',x:330,y:205,w:96,h:84,t:'auberge'},
- {id:'atelier',n:'Atelier',k:'act',a:'atelier',x:72,y:350,w:96,h:82,t:'atelier'},
- {id:'herbo',n:'Herboriste',k:'pnj',a:'pnj',np:'hesper',x:88,y:112,w:90,h:70,t:'chaumiere'},
- {id:'marchand',n:'Marchand',k:'act',a:'marchand',x:208,y:108,w:92,h:72,t:'echoppe'},
- {id:'clocher',n:'Clocher',k:'pnj',a:'pnj',np:'brun',x:330,y:382,w:92,h:120,t:'clocher'},
- {id:'patures',n:'Friches',k:'rec',a:'recolte',x:330,y:108,w:94,h:62,t:'patures'},
- {id:'moulin',n:'Moulin',k:'act',a:'moulin',x:374,y:288,w:64,h:56,t:'moulin'},   /* chantier 7 : moulin de Cendrebourg, à l'est du village (case 5,3 de l'atlas) ; Colin y enseigne le métier de cultivateur */
- {id:'pretesse',k:'deco',x:200,y:454,w:84,h:66,t:'reserve'}   /* fondations sans service : dessinées, ni étiquetées ni touchables (DEC-073) */,
- {id:'d1',k:'deco',x:45,y:260,w:40,h:36,t:'maison',r:1},
- {id:'d2',k:'deco',x:260,y:455,w:48,h:44,t:'maison',r:2},
- {id:'d3',k:'deco',x:145,y:180,w:40,h:40,t:'maison',r:0},
- {id:'d4',k:'deco',x:125,y:448,w:48,h:40,t:'ruine',r:1}
-],T:[
- {t:'CENDREBOURG',x:210,y:34,c:'vil-title',s:18},
- {t:'N',x:38,y:45,c:'vil-n',s:9},
- {t:'Champs de cendre',x:405,y:270,c:'vil-cap',s:9.5,rot:90},
- {t:'Chemin du sud',x:210,y:484,c:'vil-cap',s:9.5}
-]};
-
-/* GÉNÉRÉ par tools/make_sprites.py — ne pas modifier à la main (relancer l'outil).
-   Contient les PNG de assets/sprites/ en data: URI : le jeu en un seul fichier (dist/morvane.html) et index.html (file://) n'ont ainsi aucun fichier d'image à aller chercher. */
-const ARTPK={
-cloche:'data:image/png;base64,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
+moulin:{n:'Souterrains du 
